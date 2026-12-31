@@ -1,5 +1,5 @@
 // Optional on-device model (the browser's LanguageModel API). Any failure,
-// unavailability or unusable output returns undefined so a script is used.
+// unavailability, abort or unusable output returns undefined so a script is used.
 
 export const PASS_SIGNAL = 'PASS'
 
@@ -19,6 +19,13 @@ function buildSystemPrompt(personaRole, moodName) {
     ' sensitive output exactly PASS.'
 }
 
+// Models do not always answer exactly "PASS": "Pass.", "**PASS**" and "PASS!"
+// mean the same, so only the letters are compared.
+function isPassSignal(reply) {
+  const lettersOnly = reply.replace(/[^a-z]/gi, '').toUpperCase()
+  return lettersOnly === PASS_SIGNAL
+}
+
 function isUsableReply(reply, recentReplies) {
   return reply.length > MIN_REPLY_LENGTH &&
     reply.length < MAX_REPLY_LENGTH &&
@@ -31,23 +38,36 @@ export async function askBrowserModel({
   prompt,
   personaRole,
   moodName,
-  recentReplies
+  recentReplies,
+  signal
 }) {
   if (!languageModelApi) return
   let session
+  let destroyed = false
+  const destroySession = () => {
+    if (!session || destroyed) return
+    destroyed = true
+    session.destroy()
+  }
+  signal?.addEventListener('abort', destroySession, { once: true })
   try {
     if (await languageModelApi.availability(ENGLISH_ONLY) !== 'available') return
+    if (signal?.aborted) return
     const systemPrompt = buildSystemPrompt(personaRole, moodName)
     session = await languageModelApi.create({
       ...ENGLISH_ONLY,
-      initialPrompts: [{ role: 'system', content: systemPrompt }]
+      initialPrompts: [{ role: 'system', content: systemPrompt }],
+      signal
     })
-    const reply = (await session.prompt('Comedy premise: ' + prompt)).trim()
-    if (reply === PASS_SIGNAL) return PASS_SIGNAL
+    if (signal?.aborted) return
+    const rawReply = await session.prompt('Comedy premise: ' + prompt, { signal })
+    const reply = rawReply.trim()
+    if (isPassSignal(reply)) return PASS_SIGNAL
     if (isUsableReply(reply, recentReplies)) return reply
   } catch {
     // Fall back to a scripted reply.
   } finally {
-    session?.destroy()
+    signal?.removeEventListener('abort', destroySession)
+    destroySession()
   }
 }

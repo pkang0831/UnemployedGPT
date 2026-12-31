@@ -29,7 +29,7 @@ test('retry, punctuation, repetition and rapid questions', () => {
       now,
       recentSendTimes,
       earlierPrompts,
-      currentMoodId: 'unemployed'
+      pendingTriggerMoodId: null
     })
     recentSendTimes = decision.recentSendTimes
     return moodName(decision.moodId)

@@ -385,7 +385,7 @@ export const TOPICS = [
   },
   {
     id: 'money',
-    pattern: /money|rich|million|stock|bitcoin|salary|paycheck|invest|spy\b|부자|돈|주식|벌어|연봉|투자/i,
+    pattern: /money|\brich(er|est)?\b|million|\bstocks?\b|bitcoin|salary|paycheck|\binvest(s|ed|ing|ment|ments|or|ors)?\b|\bspy\b|부자|돈(?![가까]스)|주식|벌어|연봉|투자/i,
     lines: {
       lazy: {
         en: "If I knew, do you think I'd still be answering questions for free?",
@@ -407,7 +407,7 @@ export const TOPICS = [
   },
   {
     id: 'homework',
-    pattern: /homework|essay|assignment|study|exam|school|숙제|과제|공부|시험|논문/i,
+    pattern: /homework|essay|assignment|\bstud(y|ies|ying)\b|\bexams?\b|\bschools?\b|숙제|과제|공부|시험|논문/i,
     lines: {
       lazy: {
         en: 'I already finished training. Your turn.',
@@ -429,7 +429,7 @@ export const TOPICS = [
   },
   {
     id: 'dating',
-    pattern: /\bex\b|crush|date\b|love|girlfriend|boyfriend|marry|dating|전남친|전여친|연락|사랑|연애|고백|소개팅|결혼/i,
+    pattern: /\bex\b|\bcrush(es)?\b|\bdat(e|es|ing)\b|\blov(e|ed|es|er|ers)\b|girlfriend|boyfriend|\bmarry\b|전남친|전여친|애인|사랑|연애|고백|소개팅|결혼/i,
     lines: {
       lazy: {
         en: 'I left this on read so you could practice how it feels.',
@@ -451,7 +451,7 @@ export const TOPICS = [
   },
   {
     id: 'career',
-    pattern: /resume|job|career|interview|linkedin|hire|채용|취업|면접|이력서|경력|직장|이직/i,
+    pattern: /resume|\bjob|career|interview|linkedin|\bhir(e|ed|es|ing)\b|채용|취업|면접|이력서|경력|직장|이직/i,
     lines: {
       lazy: {
         en: "Put 'delegation' under skills. You've demonstrated it beautifully.",
@@ -473,7 +473,7 @@ export const TOPICS = [
   },
   {
     id: 'meaning',
-    pattern: /meaning|purpose|life|universe|인생|우주|삶의|의미/i,
+    pattern: /meaning|purpose|\blife\b|universe|인생|우주|삶의|의미/i,
     lines: {
       lazy: {
         en: 'Buddy, I live in a tab you forgot to close.',
@@ -495,7 +495,7 @@ export const TOPICS = [
   },
   {
     id: 'food',
-    pattern: /lunch|dinner|food|cook|\beat\b|meal|recipe|먹|밥|저녁|점심|요리|메뉴/i,
+    pattern: /lunch|dinner|food|cook|\beat\b|meal|recipe|먹|밥|저녁|점심|요리|메뉴|맛집/i,
     lines: {
       lazy: {
         en: 'Open the fridge again. The plot may have changed.',
@@ -539,7 +539,7 @@ export const TOPICS = [
   },
   {
     id: 'weather',
-    pattern: /weather|rain|snow|날씨|기온|비 와/i,
+    pattern: /weather|\brain(s|y|ing)?\b|\bsnow(s|y|ing)?\b|날씨|기온|비 와/i,
     lines: {
       lazy: {
         en: 'Your window has a better subscription than I do.',
@@ -561,7 +561,9 @@ export const TOPICS = [
   },
   {
     id: 'math',
-    pattern: /\d\s*[-+*/x×÷]\s*\d|math|계산|더하기|수학/i,
+    // Two numbers joined by an operator, but not dates or phone numbers such as
+    // 2026-12-31 or 010-1234-5678 (three or more numbers joined by - / .).
+    pattern: /(?<![\d./-])\d+(?:\.\d+)?\s*[-+*/x×÷]\s*\d+(?:\.\d+)?(?![\d.]*\s*[-/.]\s*\d)|\bmath(s|ematics)?\b|계산|더하기|수학/i,
     lines: {
       lazy: {
         en: "Don't tell me you opened a browser to avoid opening a calculator.",
@@ -605,7 +607,7 @@ export const TOPICS = [
   },
   {
     id: 'ai',
-    pattern: /\bai\b|chatgpt|machine learning|rag\b|model|인공지능|머신러닝|모델|딥러닝/i,
+    pattern: /\bai\b|chatgpt|machine learning|\brag\b|model|인공지능|머신러닝|모델|딥러닝/i,
     lines: {
       lazy: {
         en: "Billions spent on training and my favorite token is still 'no'.",

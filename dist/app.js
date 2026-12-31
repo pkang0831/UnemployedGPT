@@ -6,7 +6,14 @@ import { decideMood } from './behavior.js'
 import { isUrgentMessage } from './safety.js'
 import { pickScriptedReply } from './humor.js'
 import { askBrowserModel, PASS_SIGNAL } from './model.js'
-import { loadSavedState, saveState, loadAppearance, saveAppearance } from './storage.js'
+import {
+  loadSavedState,
+  saveState,
+  loadAppearance,
+  saveAppearance,
+  HISTORY_LIMIT
+} from './storage.js'
+import { normalizeForMatching } from './text.js'
 import { icon } from './icons.js'
 import { drawMascot } from './art.js'
 import { drawShareCard } from './share-card.js'
@@ -18,15 +25,18 @@ export const TIMING = {
   toastMs: 2_200
 }
 
-const HISTORY_LIMIT = 60
 const CHAT_LIMIT = 60
 const LONG_DRAFT_LENGTH = 35
 const MOBILE_MAX_WIDTH = 780 // keep in sync with the CSS media query
 const RECENT_CHAT_REPLY_COUNT = 6
 const RECENT_PERSONA_REPLY_COUNT = 12
 const RECENT_MODEL_REPLY_COUNT = 8
-const HANGUL_PATTERN = /[가-힣ㄱ-ㅎ]/
+// Syllables plus standalone consonants and vowels, so "ㅋㅋ" or "ㅠㅠ" count.
+const HANGUL_PATTERN = /[가-힣ㄱ-ㅎㅏ-ㅣ]/
 const IDEA_ICONS = ['book', 'cash', 'dev', 'heart']
+// Serious mode overrides every personality setting: this name, a neutral icon.
+const SERIOUS_MOOD_ID = 'unemployed'
+const SERIOUS_ICON = 'face'
 
 const moodIndexOf = moodId => MOODS.findIndex(mood => mood.id === moodId)
 
@@ -39,15 +49,16 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
   const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)')
   const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds))
 
-  const savedState = loadSavedState(storage)
+  const { savedState, removedTurnCount } = loadSavedState(storage)
   const state = {
-    koreanUi: savedState.ko || false,
-    personaIndex: savedState.mode || 0,
-    history: savedState.list || [],
+    koreanUi: savedState.ko,
+    personaIndex: savedState.mode,
+    history: savedState.list,
     chat: [],
     busy: false,
     currentMoodId: 'unemployed',
     pinnedMoodId: null,
+    pendingTriggerMoodId: null,
     recentSendTimes: [],
     temporary: false,
     chatGroup: now(),
@@ -116,9 +127,14 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
 
   // ---- Automatic names -----------------------------------------------------
 
+  // Shows a name unless the user pinned one.
   function changeMood(moodId) {
-    state.currentMoodId = state.pinnedMoodId ?? moodId
-    const mood = MOODS[moodIndexOf(state.currentMoodId)]
+    showMood(state.pinnedMoodId ?? moodId)
+  }
+
+  function showMood(moodId) {
+    state.currentMoodId = moodId
+    const mood = MOODS[moodIndexOf(moodId)]
     document.title = mood.name
     $('#model').innerHTML = mood.name + icon('down')
     $('#model').title = t(mood.trigger.en, mood.trigger.ko)
@@ -127,10 +143,17 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
       : t(mood.greeting.en, mood.greeting.ko)
   }
 
+  // Idle time, a tab switch, a downvote, an erased draft or a persona switch:
+  // shown at once, and used for the next reply only.
+  function registerTrigger(moodId) {
+    state.pendingTriggerMoodId = moodId
+    changeMood(moodId)
+  }
+
   function resetIdleTimer() {
     clearTimeout(idleTimer)
     idleTimer = setTimeout(() => {
-      if (!state.busy && !dialog.open) changeMood('brb')
+      if (!state.busy && !dialog.open) registerTrigger('brb')
     }, TIMING.idleMs)
   }
 
@@ -141,7 +164,7 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
       now: now(),
       recentSendTimes: state.recentSendTimes,
       earlierPrompts: state.chat.map(turn => turn.q),
-      currentMoodId: state.currentMoodId
+      pendingTriggerMoodId: state.pendingTriggerMoodId
     })
     state.recentSendTimes = decision.recentSendTimes
     return decision.moodId
@@ -297,11 +320,10 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
   }
 
   function renderTurn(thread, turn) {
-    // Saved turns may hold an unknown persona index; that shows no icon.
-    const personaIcon = PERSONAS[turn.m]?.icon
-    const moodName = MOODS[turn.n || 0].name
+    const turnIcon = turn.safe ? SERIOUS_ICON : PERSONAS[turn.m].icon
+    const moodName = MOODS[turn.n].name
     const article = document.createElement('article')
-    article.innerHTML = '<p></p><strong>' + icon(personaIcon) + moodName +
+    article.innerHTML = '<p></p><strong>' + icon(turnIcon) + moodName +
       '<small></small></strong><h3></h3><div class="actions"></div>'
     thread.append(article)
     article.querySelector('p').textContent = turn.q
@@ -328,7 +350,7 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
     const label = vote === 1 ? t('Funny', '웃김') : t('Meh', '별로')
     const button = createButton(actions, iconName, label, () => {
       turn.v = turn.v === vote ? 0 : vote
-      if (turn.v === -1) changeMood('chat404')
+      if (turn.v === -1) registerTrigger('chat404')
       save()
       refresh()
     }, false)
@@ -360,7 +382,7 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
       const persona = PERSONAS[personaIndex]
       const button = createButton(dialogOptions, persona.icon, label, () => {
         state.personaIndex = personaIndex
-        changeMood('fml')
+        registerTrigger('fml')
         save()
         render()
         dialog.close()
@@ -408,6 +430,7 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
     state.temporary = temporary
     state.chatGroup = now()
     state.recentSendTimes = []
+    state.pendingTriggerMoodId = null
     state.chat = []
     input.value = ''
     state.longDraft = false
@@ -428,9 +451,10 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
     state.chatGroup = state.chatGroup || now()
     turn.g = state.chatGroup
     state.recentSendTimes = []
+    state.pendingTriggerMoodId = null
     state.personaIndex = turn.m
     input.value = ''
-    changeMood(MOODS[turn.n || 0].id)
+    changeMood(MOODS[turn.n].id)
     render()
     dialog.close()
     closeMobileSidebar()
@@ -526,28 +550,39 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
     state.longDraft = false
     if (!isRetry) input.value = ''
 
-    const language = HANGUL_PATTERN.test(prompt) || state.koreanUi ? 'ko' : 'en'
+    const isKoreanPrompt = HANGUL_PATTERN.test(normalizeForMatching(prompt))
+    const language = isKoreanPrompt || state.koreanUi ? 'ko' : 'en'
     const turn = { q: prompt, m: personaIndex, v: 0, g: state.chatGroup }
     const urgent = isUrgentMessage(prompt)
-    changeMood(urgent ? 'unemployed' : decideNextMood(prompt, isRetry))
+    if (urgent) {
+      turn.safe = true
+      showMood(SERIOUS_MOOD_ID)
+    } else {
+      changeMood(decideNextMood(prompt, isRetry))
+    }
+    // Any send uses up a pending trigger, even when another rule won.
+    state.pendingTriggerMoodId = null
     turn.n = moodIndexOf(state.currentMoodId)
     state.chat.push(turn)
     state.chat = state.chat.slice(-CHAT_LIMIT)
     refresh()
     scrollThreadToBottom()
 
-    // The model is tried only for English, alongside the display delay. The
-    // timeout stops waiting but does not cancel generation.
-    const modelAttempt = !urgent && language === 'en'
-      ? Promise.race([askModel(turn), wait(TIMING.modelTimeoutMs)])
-      : null
+    // The model is tried only for English, alongside the display delay.
+    const modelAttempt = !urgent && language === 'en' ? askModelWithTimeout(turn) : null
     const [modelReply] = await Promise.all([modelAttempt, wait(TIMING.displayDelayMs)])
 
     turn.safe = urgent || modelReply === PASS_SIGNAL
     turn.ai = !!modelReply && !turn.safe
-    if (turn.safe) turn.a = SERIOUS_REPLY[language]
-    else turn.a = modelReply || scriptedReply(turn, language)
-    if (!state.temporary) {
+    if (turn.safe) {
+      turn.n = moodIndexOf(SERIOUS_MOOD_ID)
+      turn.a = SERIOUS_REPLY[language]
+      showMood(SERIOUS_MOOD_ID)
+    } else {
+      turn.a = modelReply || scriptedReply(turn, language)
+    }
+    // A serious exchange is shown but never saved. Earlier turns stay saved.
+    if (!state.temporary && !turn.safe) {
       state.history.unshift(turn)
       state.history.length = Math.min(state.history.length, HISTORY_LIMIT)
       save()
@@ -558,14 +593,31 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
     resetIdleTimer()
   }
 
-  function askModel(turn) {
+  // Resolves with the model's reply, or undefined after the timeout. The
+  // timeout also aborts generation so a late model never keeps running.
+  function askModelWithTimeout(turn) {
+    const abortController = new AbortController()
+    let timeoutId
+    const timeout = new Promise(resolve => {
+      timeoutId = setTimeout(() => {
+        abortController.abort()
+        resolve(undefined)
+      }, TIMING.modelTimeoutMs)
+    })
+    const modelReply = askModel(turn, abortController.signal)
+      .finally(() => clearTimeout(timeoutId))
+    return Promise.race([modelReply, timeout])
+  }
+
+  function askModel(turn, signal) {
     const recentSavedTurns = state.history.slice(0, RECENT_MODEL_REPLY_COUNT)
     return askBrowserModel({
       languageModelApi: window.LanguageModel,
       prompt: turn.q,
-      personaRole: PERSONAS[turn.m]?.modelRole,
+      personaRole: PERSONAS[turn.m].modelRole,
       moodName: MOODS[turn.n].name,
-      recentReplies: recentSavedTurns.map(saved => saved.a)
+      recentReplies: recentSavedTurns.map(saved => saved.a),
+      signal
     })
   }
 
@@ -600,7 +652,7 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
       mascotCanvas,
       prompt: turn.q,
       reply: turn.a,
-      moodName: MOODS[turn.n || 0].name,
+      moodName: MOODS[turn.n].name,
       personaName: personaLabels()[turn.m],
       footerText: $('#about').textContent,
       dark: isDark()
@@ -633,6 +685,10 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
 
   drawMascot(mascotCanvas)
 
+  // Rewrite storage when loading dropped turns (unreadable ones, or serious
+  // exchanges saved by an older version), so they do not stay on the device.
+  if (removedTurnCount > 0) save()
+
   $('#close').onclick = () => dialog.close()
   dialog.onclick = event => {
     const bounds = dialog.getBoundingClientRect()
@@ -646,7 +702,7 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
   document.addEventListener('keydown', resetIdleTimer)
   document.addEventListener('pointerdown', resetIdleTimer)
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && !state.busy) changeMood('afk')
+    if (document.hidden && !state.busy) registerTrigger('afk')
     else resetIdleTimer()
   })
 
@@ -657,7 +713,7 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
     if (input.value.length >= LONG_DRAFT_LENGTH) state.longDraft = true
     if (!input.value && state.longDraft) {
       state.longDraft = false
-      changeMood('ghost')
+      registerTrigger('ghost')
     }
     resizeInput()
   }

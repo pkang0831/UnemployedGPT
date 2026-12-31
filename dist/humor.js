@@ -4,6 +4,7 @@
 
 import { MOODS, TOPICS, TEMPLATES, SPECIAL_LINES } from './content.js'
 import { LONG_PROMPT_LENGTH, PUNCTUATION_PILE_PATTERN } from './behavior.js'
+import { normalizeForMatching, isSamePrompt } from './text.js'
 
 const KEYWORD_MAX_CHARACTERS = 24
 
@@ -11,7 +12,8 @@ const KEYWORD_MAX_CHARACTERS = 24
 const TOPIC_FIRST_MOOD_IDS = ['not-my-job', 'whatever', 'nope', 'cant']
 
 export function findTopic(prompt) {
-  return TOPICS.find(topic => topic.pattern.test(prompt)) ?? null
+  const text = normalizeForMatching(prompt)
+  return TOPICS.find(topic => topic.pattern.test(text)) ?? null
 }
 
 // The longest word of the prompt, used to fill "@" in templates.
@@ -73,15 +75,17 @@ export function generateCandidates({
   return candidates
 }
 
+// Repeats are compared like the mood rules compare them: normalized, any case.
 function findSpecialLine({ prompt, moodId, earlierPrompts }) {
-  const isFirstTimeAsked = earlierPrompts.every(earlier => earlier !== prompt)
+  const text = normalizeForMatching(prompt)
+  const earlierRepeats = earlierPrompts.filter(earlier => isSamePrompt(earlier, prompt))
+  const timesAskedBefore = earlierRepeats.length
+
   const isPunctuationPile =
-    prompt.length <= LONG_PROMPT_LENGTH && PUNCTUATION_PILE_PATTERN.test(prompt)
-  if (moodId === 'wtf' && isFirstTimeAsked && isPunctuationPile) {
+    text.length <= LONG_PROMPT_LENGTH && PUNCTUATION_PILE_PATTERN.test(text)
+  if (moodId === 'wtf' && timesAskedBefore === 0 && isPunctuationPile) {
     return SPECIAL_LINES.punctuationPile
   }
-
-  const timesAskedBefore = earlierPrompts.filter(earlier => earlier === prompt).length
   if (moodId === 'gtfo' && timesAskedBefore === 1) return SPECIAL_LINES.exactRepeat
 
   return null

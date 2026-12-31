@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { bootApp, APP_TIMING } from './harness.mjs'
 
 // Locks what the app does today so a restructuring can be checked against it.
-// Behavior that an approved decision will change lives in known-bugs.test.mjs.
+// Phase 3 fixes and their edge cases live in regressions.test.mjs.
 // When a behavior change is intended, update the matching test in the same change.
 
 const SPACED_OUT_MS = APP_TIMING.rapidWindowMs + 1_000
@@ -120,8 +120,8 @@ describe('names that depend on chat history', () => {
 })
 
 describe('behavior triggers', () => {
-  // One-shot behavior must keep this: the trigger shows in the header and
-  // shapes the next reply. Whether it lasts longer is bug 1 in known-bugs.
+  // The trigger shows in the header and shapes the next reply. That it stops
+  // after one reply is covered in regressions.test.mjs (bug 1).
   const triggers = [
     { name: 'ChatBRB', cause: '30 s without input' },
     { name: 'ChatAFK', cause: 'switching tabs' },

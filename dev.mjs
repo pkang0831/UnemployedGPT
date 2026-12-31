@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises'
 // links in index.html.
 const javascriptModules = [
   'main.js', 'app.js', 'content.js', 'behavior.js', 'safety.js', 'humor.js',
-  'model.js', 'storage.js', 'icons.js', 'art.js', 'share-card.js'
+  'model.js', 'storage.js', 'text.js', 'icons.js', 'art.js', 'share-card.js'
 ]
 const types = new Map([
   ['/index.html', 'text/html'],
