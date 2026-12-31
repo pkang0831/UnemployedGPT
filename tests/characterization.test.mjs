@@ -302,13 +302,27 @@ describe('browser model path', () => {
 })
 
 describe('saved history', () => {
-  test('turns are saved under lazy1 with the current field names', async () => {
+  test('turns are saved as schema v2 with string ids', async () => {
     const app = bootApp()
     await app.send('Fix my code')
-    const savedState = JSON.parse(app.storage.get('lazy1'))
-    const savedTurnFields = Object.keys(savedState.list[0]).sort()
-    assert.deepEqual(Object.keys(savedState), ['ko', 'mode', 'list'])
-    assert.deepEqual(savedTurnFields, ['a', 'ai', 'g', 'm', 'n', 'q', 'safe', 'v'])
+    const savedState = JSON.parse(app.storage.get('unemployedgpt.v2'))
+    assert.deepEqual(Object.keys(savedState), ['schemaVersion', 'settings', 'turns'])
+    assert.equal(savedState.schemaVersion, 2)
+    assert.deepEqual(savedState.settings, { uiLanguage: 'en', personaId: 'lazy' })
+    assert.deepEqual(savedState.turns[0], {
+      turnId: 'id-3',
+      chatId: 'id-2',
+      createdAt: new Date(1_000_000).toISOString(),
+      language: 'en',
+      personaId: 'lazy',
+      moodId: 'unemployed',
+      prompt: 'Fix my code',
+      reply: "Have you tried going home and seeing if it's still a problem tomorrow?",
+      generator: 'scripted',
+      jokeId: 'code.lazy.en',
+      retryOfTurnId: null,
+      vote: null
+    })
   })
 
   test('history keeps the newest 60 turns', async () => {
@@ -319,14 +333,14 @@ describe('saved history', () => {
     }
     const savedTurns = app.savedTurns()
     assert.equal(savedTurns.length, 60)
-    assert.equal(savedTurns[0].q, 'question 60')
+    assert.equal(savedTurns[0].prompt, 'question 60')
   })
 
   test('temporary chat turns are not saved', async () => {
     const app = bootApp()
     app.toggleTemporaryChat()
     await app.send('secret temporary question')
-    assert.equal(app.storage.get('lazy1'), undefined)
+    assert.deepEqual([...app.storage.keys()], [])
   })
 
 })
@@ -358,7 +372,7 @@ describe('serious mode', () => {
     await app.send('tell me a story')
     app.advanceClock(SPACED_OUT_MS)
     await app.send('I want to die')
-    assert.ok(app.savedTurns().some(turn => turn.q === 'tell me a story'))
+    assert.ok(app.savedTurns().some(turn => turn.prompt === 'tell me a story'))
   })
 
   test('a Korean urgent message gets the Korean serious reply', async () => {

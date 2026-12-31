@@ -2,7 +2,7 @@ import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { bootApp, APP_TIMING } from './harness.mjs'
-import { identifyScriptLine } from '../dist/humor.js'
+import { identifyJokeId } from '../dist/humor.js'
 import {
   MOODS,
   PERSONAS,
@@ -338,7 +338,7 @@ describe('approved decision 4: serious-mode exchanges are not persisted', () => 
     const app = bootApp({ storage })
 
     assert.equal(app.historyLength(), 1)
-    assert.ok(!storage.get('lazy1').includes(urgentPrompt))
+    assert.ok([...storage.values()].every(value => !value.includes(urgentPrompt)))
   })
 })
 
@@ -406,11 +406,13 @@ describe('found by the user: a template repeated when the keyword changed', () =
       'Fix my code again',
       'Tune the trombones'
     ]
-    const replies = await repliesTo(app, prompts)
-    const jokeIds = replies
-      .map(reply => identifyScriptLine(reply, 'lazy'))
-      .filter(jokeId => jokeId !== null)
-    assert.equal(jokeIds.length, prompts.length)
+    const jokeIds = []
+    for (const prompt of prompts) {
+      await app.send(prompt)
+      app.advanceClock(SPACED_OUT_MS)
+      jokeIds.push(app.lastTurn().jokeId)
+    }
+    assert.ok(jokeIds.every(jokeId => /^(code|template-\d)\.lazy/.test(jokeId)))
     for (let index = 1; index < jokeIds.length; index++) {
       assert.notEqual(jokeIds[index], jokeIds[index - 1], `send ${index + 1}`)
     }
@@ -442,46 +444,65 @@ describe('found by the user: a template repeated when the keyword changed', () =
     )
   })
 
-  test('a line heard in English counts as used in Korean too', async () => {
-    // Both languages share one joke id, so a translation is not a fresh joke.
+  // Approved: a translation shares one joke id, so hearing it in English uses it
+  // up in Korean too. A pair whose punchline differs by language has an id per
+  // language, so the Korean joke is still new.
+  async function englishThenKoreanReplies(personaIndex) {
     const app = bootApp()
-    const [englishReply, koreanReply] = await repliesTo(app, ['Fix my code', '코드 고쳐줘'])
-    assert.equal(
-      englishReply,
-      "Have you tried going home and seeing if it's still a problem tomorrow?"
-    )
-    assert.equal(koreanReply, '“고쳐줘”까지 읽고 일단 누웠어.')
+    await app.send('Fix my code', { personaIndex })
+    const englishTurn = app.lastTurn()
+    app.advanceClock(SPACED_OUT_MS)
+    await app.send('코드 고쳐줘', { personaIndex })
+    return [englishTurn, app.lastTurn()]
+  }
+
+  test('a translated line heard in English counts as used in Korean', async () => {
+    const corporate = 1
+    const [englishTurn, koreanTurn] = await englishThenKoreanReplies(corporate)
+    assert.equal(englishTurn.jokeId, 'code.corporate')
+    assert.equal(koreanTurn.jokeId, 'template-1.corporate')
+    assert.equal(koreanTurn.reply, '‘고쳐줘’ 건은 담당자에게 전달했습니다. 담당자는 본인입니다.')
   })
 
+  test('a different Korean punchline is still new after the English one', async () => {
+    const lazy = 0
+    const [englishTurn, koreanTurn] = await englishThenKoreanReplies(lazy)
+    assert.equal(englishTurn.jokeId, 'code.lazy.en')
+    assert.equal(koreanTurn.jokeId, 'code.lazy.ko')
+    assert.equal(koreanTurn.reply, '내일도 안 되면 그때 모레 하자.')
+  })
+
+  // Saved v1 replies are matched back to their joke id when they are migrated.
   test('every topic line and template is recognized whatever the keyword', () => {
     const keywords = ['x', 'a+b(c)?', '“quoted”', '긴키워드키워드', 'two\nlines']
     for (const lineSet of [...TOPICS, ...TEMPLATES]) {
       for (const persona of PERSONAS) {
-        for (const lineText of Object.values(lineSet.lines[persona.id])) {
+        const linePair = lineSet.lines[persona.id]
+        for (const language of ['en', 'ko']) {
+          const baseId = `${lineSet.id}.${persona.id}`
+          const expectedId = linePair.jokePerLanguage ? `${baseId}.${language}` : baseId
           for (const keyword of keywords) {
-            const reply = lineText.replace('@', keyword)
-            assert.equal(
-              identifyScriptLine(reply, persona.id),
-              `${lineSet.id}.${persona.id}`,
-              reply
-            )
+            const reply = linePair[language].replace('@', keyword)
+            assert.equal(identifyJokeId(reply, persona.id), expectedId, reply)
           }
         }
       }
     }
   })
 
-  test('mood, special and serious lines are not mistaken for a template', () => {
-    const otherLines = [
-      ...MOODS.flatMap(mood => mood.lines),
-      ...Object.values(SPECIAL_LINES),
-      SERIOUS_REPLY
-    ]
+  test('mood and special lines are recognized; the serious reply is not', () => {
+    const moodLines = MOODS.flatMap(mood => mood.lines)
+    const fixedLines = [...moodLines, ...Object.values(SPECIAL_LINES)]
     for (const persona of PERSONAS) {
-      for (const line of otherLines) {
-        assert.equal(identifyScriptLine(line.en, persona.id), null, line.en)
-        assert.equal(identifyScriptLine(line.ko, persona.id), null, line.ko)
+      for (const line of fixedLines) {
+        for (const language of ['en', 'ko']) {
+          const expectedId = line.jokePerLanguage ? `${line.id}.${language}` : line.id
+          assert.equal(identifyJokeId(line[language], persona.id), expectedId)
+        }
       }
+      assert.equal(identifyJokeId(SERIOUS_REPLY.en, persona.id), null)
+      assert.equal(identifyJokeId(SERIOUS_REPLY.ko, persona.id), null)
+      assert.equal(identifyJokeId('A reply the model wrote.', persona.id), null)
     }
   })
 })

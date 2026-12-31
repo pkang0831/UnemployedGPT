@@ -2,6 +2,9 @@
 // unavailability, abort or unusable output returns undefined so a script is used.
 
 export const PASS_SIGNAL = 'PASS'
+// The browser does not report which model it runs, so the logged generator
+// version names this file's prompt and limits. Change it when they change.
+export const MODEL_GENERATOR_VERSION = 'browser-model-prompt-v1'
 
 const ENGLISH_ONLY = {
   expectedInputs: [{ type: 'text', languages: ['en'] }],

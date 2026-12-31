@@ -6,6 +6,11 @@ import { MOODS, TOPICS, TEMPLATES, SPECIAL_LINES } from './content.js'
 import { LONG_PROMPT_LENGTH, PUNCTUATION_PILE_PATTERN } from './behavior.js'
 import { normalizeForMatching, isSamePrompt } from './text.js'
 
+// Logged with every scripted reply. Change the generator version when the way
+// candidates are built changes, and the ranking version when the order changes.
+export const SCRIPTED_GENERATOR_VERSION = 'scripted-v1'
+export const RANKING_POLICY_VERSION = 'recency-v1'
+
 const KEYWORD_MAX_CHARACTERS = 24
 
 // These names keep the topic line when a topic matches, instead of their own lines.
@@ -23,6 +28,17 @@ export function extractKeyword(prompt) {
   return longestFirst[0] || prompt
 }
 
+// A translation shares its joke id; a pair with a different punchline in each
+// language (jokePerLanguage) gets one id per language.
+export function jokeIdFor(baseId, linePair, language) {
+  return linePair.jokePerLanguage ? `${baseId}.${language}` : baseId
+}
+
+// A topic line or template has one base id per persona.
+function scriptBaseId(lineSetId, personaId) {
+  return `${lineSetId}.${personaId}`
+}
+
 // Each candidate records the dimensions it depends on, so topic, mood and
 // persona stay independent inputs.
 export function generateCandidates({
@@ -37,7 +53,7 @@ export function generateCandidates({
   const specialLine = findSpecialLine({ prompt, moodId, earlierPrompts })
   if (specialLine) {
     candidates.push({
-      jokeId: specialLine.id,
+      jokeId: jokeIdFor(specialLine.id, specialLine, language),
       text: specialLine[language],
       source: 'special',
       moodId
@@ -46,14 +62,20 @@ export function generateCandidates({
 
   const mood = MOODS.find(candidateMood => candidateMood.id === moodId)
   for (const line of mood.lines) {
-    candidates.push({ jokeId: line.id, text: line[language], source: 'mood', moodId })
+    candidates.push({
+      jokeId: jokeIdFor(line.id, line, language),
+      text: line[language],
+      source: 'mood',
+      moodId
+    })
   }
 
   const topic = findTopic(prompt)
   if (topic) {
+    const linePair = topic.lines[personaId]
     candidates.push({
-      jokeId: scriptJokeId(topic.id, personaId),
-      text: topic.lines[personaId][language],
+      jokeId: jokeIdFor(scriptBaseId(topic.id, personaId), linePair, language),
+      text: linePair[language],
       source: 'topic',
       topicId: topic.id,
       personaId
@@ -63,10 +85,10 @@ export function generateCandidates({
   const keywordCharacters = Array.from(extractKeyword(prompt))
   const keyword = keywordCharacters.slice(0, KEYWORD_MAX_CHARACTERS).join('')
   for (const template of TEMPLATES) {
-    const templateText = template.lines[personaId][language]
+    const linePair = template.lines[personaId]
     candidates.push({
-      jokeId: scriptJokeId(template.id, personaId),
-      text: templateText.replace('@', () => keyword),
+      jokeId: jokeIdFor(scriptBaseId(template.id, personaId), linePair, language),
+      text: linePair[language].replace('@', () => keyword),
       source: 'template',
       personaId
     })
@@ -75,27 +97,29 @@ export function generateCandidates({
   return candidates
 }
 
-// A topic line or template has one id per persona, shared by both languages.
-function scriptJokeId(lineSetId, personaId) {
-  return `${lineSetId}.${personaId}`
-}
+// Storage v1 kept only the finished sentence, so migration matches a saved reply
+// back to the line it came from: mood and special lines as written, topic lines
+// and templates of the turn's persona with any text in place of "@".
+const LINE_PATTERNS = buildLinePatterns()
 
-// Saved turns keep only the finished sentence, so a past reply is matched back
-// to the line it came from: topic lines as written, templates with any text in
-// place of "@". A template filled with a new keyword is still the same joke.
-const SCRIPT_LINE_PATTERNS = buildScriptLinePatterns()
-
-function buildScriptLinePatterns() {
+function buildLinePatterns() {
   const patterns = []
+  const addPair = (baseId, linePair, personaId) => {
+    for (const language of ['en', 'ko']) {
+      patterns.push({
+        jokeId: jokeIdFor(baseId, linePair, language),
+        personaId,
+        pattern: patternForLine(linePair[language])
+      })
+    }
+  }
+  const moodLines = MOODS.flatMap(mood => mood.lines)
+  for (const line of [...moodLines, ...Object.values(SPECIAL_LINES)]) {
+    addPair(line.id, line, null)
+  }
   for (const lineSet of [...TOPICS, ...TEMPLATES]) {
-    for (const [personaId, linesByLanguage] of Object.entries(lineSet.lines)) {
-      for (const lineText of Object.values(linesByLanguage)) {
-        patterns.push({
-          jokeId: scriptJokeId(lineSet.id, personaId),
-          personaId,
-          pattern: patternForLine(lineText)
-        })
-      }
+    for (const [personaId, linePair] of Object.entries(lineSet.lines)) {
+      addPair(scriptBaseId(lineSet.id, personaId), linePair, personaId)
     }
   }
   return patterns
@@ -108,11 +132,12 @@ function patternForLine(lineText) {
   return new RegExp(`^${escapedText.replace('@', keywordSlot)}$`, 's')
 }
 
-// Returns the id of the topic line or template a past reply came from, or null
-// for mood lines, model replies and anything else.
-export function identifyScriptLine(replyText, personaId) {
-  const matchingLine = SCRIPT_LINE_PATTERNS.find(
-    line => line.personaId === personaId && line.pattern.test(replyText)
+// Returns the joke id of a saved scripted reply, or null for model replies and
+// anything else that is not a current line.
+export function identifyJokeId(replyText, personaId) {
+  const matchingLine = LINE_PATTERNS.find(line =>
+    (line.personaId === null || line.personaId === personaId) &&
+    line.pattern.test(replyText)
   )
   return matchingLine ? matchingLine.jokeId : null
 }
@@ -133,7 +158,7 @@ function findSpecialLine({ prompt, moodId, earlierPrompts }) {
   return null
 }
 
-// Current policy:
+// Current policy, comparing joke ids, never finished sentences:
 // 1. a special line, when one applies;
 // 2. the mood's own lines not used in the recent chat, unless the mood has no
 //    voice of its own here (the plain name, or a topic-first name with a topic);
@@ -141,7 +166,7 @@ function findSpecialLine({ prompt, moodId, earlierPrompts }) {
 //    recently, then the one used longest ago.
 export function rankCandidates(
   candidates,
-  { moodId, personaId, recentChatReplies, recentPersonaReplies }
+  { moodId, recentChatJokeIds, recentPersonaJokeIds }
 ) {
   const specialLines = candidates.filter(candidate => candidate.source === 'special')
   const moodLines = candidates.filter(candidate => candidate.source === 'mood')
@@ -153,28 +178,24 @@ export function rankCandidates(
   const moodHasVoice =
     moodId !== 'unemployed' && !(TOPIC_FIRST_MOOD_IDS.includes(moodId) && hasTopic)
 
-  const isFreshInChat = candidate => !recentChatReplies.includes(candidate.text)
+  const isFreshInChat = candidate => !recentChatJokeIds.includes(candidate.jokeId)
   const freshMoodLines = moodHasVoice ? moodLines.filter(isFreshInChat) : []
   const remainingMoodLines = moodLines.filter(line => !freshMoodLines.includes(line))
 
   return [
     ...specialLines,
     ...freshMoodLines,
-    ...rankScriptLines(scriptLines, recentPersonaReplies, personaId),
+    ...rankScriptLines(scriptLines, recentPersonaJokeIds),
     ...remainingMoodLines
   ]
 }
 
-// Compared by joke id, not by the finished sentence, so a template filled with
-// a different keyword does not look unused.
-function rankScriptLines(scriptLines, recentPersonaReplies, personaId) {
-  // Newest first, like recentPersonaReplies.
-  const recentJokeIds = recentPersonaReplies.map(reply =>
-    identifyScriptLine(reply, personaId)
-  )
+// recentPersonaJokeIds is newest first. A template filled with a different
+// keyword has the same id, so it does not look unused.
+function rankScriptLines(scriptLines, recentPersonaJokeIds) {
   const lowerPenaltyFirst = (first, second) =>
-    recencyPenalty(first.jokeId, recentJokeIds) -
-    recencyPenalty(second.jokeId, recentJokeIds)
+    recencyPenalty(first.jokeId, recentPersonaJokeIds) -
+    recencyPenalty(second.jokeId, recentPersonaJokeIds)
   // sort is stable, so unused lines keep their generated order.
   return [...scriptLines].sort(lowerPenaltyFirst)
 }
@@ -188,7 +209,12 @@ function recencyPenalty(jokeId, recentJokeIds) {
   return recentJokeIds.length - usageIndex
 }
 
+// All candidates, best first. The ranking has no randomness: the first one is
+// always the reply.
+export function rankScriptedReplies(context) {
+  return rankCandidates(generateCandidates(context), context)
+}
+
 export function pickScriptedReply(context) {
-  const candidates = generateCandidates(context)
-  return rankCandidates(candidates, context)[0]
+  return rankScriptedReplies(context)[0]
 }

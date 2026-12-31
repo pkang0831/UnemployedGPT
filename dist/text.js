@@ -20,6 +20,13 @@ export function normalizeForMatching(text) {
     .trim()
 }
 
+// Syllables plus standalone consonants and vowels, so "ㅋㅋ" or "ㅠㅠ" count.
+const HANGUL_PATTERN = /[가-힣ㄱ-ㅎㅏ-ㅣ]/
+
+export function containsHangul(text) {
+  return HANGUL_PATTERN.test(normalizeForMatching(text))
+}
+
 // Case-insensitive comparison of two prompts after normalization.
 export function isSamePrompt(first, second) {
   const normalizedFirst = normalizeForMatching(first).toLowerCase()

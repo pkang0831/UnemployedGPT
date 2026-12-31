@@ -1,19 +1,27 @@
 // Screen, state and event wiring. All mutable state lives inside startApp, and
 // the browser is passed in, so tests can start isolated copies with fakes.
 
-import { MOODS, PERSONAS, SERIOUS_REPLY } from './content.js'
-import { decideMood } from './behavior.js'
+import { MOODS, PERSONAS, SERIOUS_REPLY, CONTENT_VERSION } from './content.js'
+import { decideMood, describePromptLength } from './behavior.js'
 import { isUrgentMessage } from './safety.js'
-import { pickScriptedReply } from './humor.js'
-import { askBrowserModel, PASS_SIGNAL } from './model.js'
+import {
+  findTopic,
+  rankScriptedReplies,
+  SCRIPTED_GENERATOR_VERSION,
+  RANKING_POLICY_VERSION
+} from './humor.js'
+import { askBrowserModel, PASS_SIGNAL, MODEL_GENERATOR_VERSION } from './model.js'
 import {
   loadSavedState,
   saveState,
+  completeLegacyMigration,
+  removeLegacyHistory,
   loadAppearance,
   saveAppearance,
   HISTORY_LIMIT
 } from './storage.js'
-import { normalizeForMatching } from './text.js'
+import { createEventLog } from './events.js'
+import { containsHangul } from './text.js'
 import { icon } from './icons.js'
 import { drawMascot } from './art.js'
 import { drawShareCard } from './share-card.js'
@@ -31,16 +39,28 @@ const MOBILE_MAX_WIDTH = 780 // keep in sync with the CSS media query
 const RECENT_CHAT_REPLY_COUNT = 6
 const RECENT_PERSONA_REPLY_COUNT = 12
 const RECENT_MODEL_REPLY_COUNT = 8
-// Syllables plus standalone consonants and vowels, so "ㅋㅋ" or "ㅠㅠ" count.
-const HANGUL_PATTERN = /[가-힣ㄱ-ㅎㅏ-ㅣ]/
 const IDEA_ICONS = ['book', 'cash', 'dev', 'heart']
 // Serious mode overrides every personality setting: this name, a neutral icon.
 const SERIOUS_MOOD_ID = 'unemployed'
 const SERIOUS_ICON = 'face'
+// Logged with every event. Keep in sync with package.json (a test checks).
+export const APP_VERSION = '0.4.0'
+// The model's output is not a choice among known candidates, so it is logged
+// as one candidate with this id.
+const MODEL_CANDIDATE_ID = 'model'
 
-const moodIndexOf = moodId => MOODS.findIndex(mood => mood.id === moodId)
+const moodById = moodId => MOODS.find(mood => mood.id === moodId)
+const personaById = personaId => PERSONAS.find(persona => persona.id === personaId)
 
-export function startApp({ document, window, storage, now, setTimeout, clearTimeout }) {
+export function startApp({
+  document,
+  window,
+  storage,
+  now,
+  createId,
+  setTimeout,
+  clearTimeout
+}) {
   const $ = selector => document.querySelector(selector)
   const input = $('textarea')
   const dialog = $('dialog')
@@ -49,11 +69,13 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
   const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)')
   const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds))
 
-  const { savedState, removedTurnCount } = loadSavedState(storage)
+  const { savedState, removedTurnCount, isFromLegacy } =
+    loadSavedState(storage, createId)
+  const eventLog = createEventLog({ storage, now, createId, appVersion: APP_VERSION })
   const state = {
-    koreanUi: savedState.ko,
-    personaIndex: savedState.mode,
-    history: savedState.list,
+    koreanUi: savedState.uiLanguage === 'ko',
+    personaId: savedState.personaId,
+    history: savedState.turns,
     chat: [],
     busy: false,
     currentMoodId: 'unemployed',
@@ -61,26 +83,38 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
     pendingTriggerMoodId: null,
     recentSendTimes: [],
     temporary: false,
-    chatGroup: now(),
+    chatId: createId(),
     longDraft: false,
     appearance: loadAppearance(storage)
   }
   let toastTimer
   let idleTimer
+  let legacyMigrationPending = isFromLegacy
 
   // ---- Small helpers -------------------------------------------------------
 
   const t = (english, korean) => (state.koreanUi ? korean : english)
-  const personaLabels = () =>
-    PERSONAS.map(persona => t(persona.label.en, persona.label.ko))
+  const personaLabel = personaId => {
+    const persona = personaById(personaId)
+    return t(persona.label.en, persona.label.ko)
+  }
 
+  // History loaded from storage v1 is written as v2 by the first save, which
+  // removes v1 only once the v2 copy is verified.
   function save() {
-    const saved = saveState(storage, {
-      ko: state.koreanUi,
-      mode: state.personaIndex,
-      list: state.history
-    })
-    if (!saved) notify(t('History unavailable', '기록 저장 불가'))
+    const saved = legacyMigrationPending
+      ? completeLegacyMigration(storage, currentSavedState())
+      : saveState(storage, currentSavedState())
+    if (saved) legacyMigrationPending = false
+    else notify(t('History unavailable', '기록 저장 불가'))
+  }
+
+  function currentSavedState() {
+    return {
+      uiLanguage: state.koreanUi ? 'ko' : 'en',
+      personaId: state.personaId,
+      turns: state.history
+    }
   }
 
   function notify(message) {
@@ -134,7 +168,7 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
 
   function showMood(moodId) {
     state.currentMoodId = moodId
-    const mood = MOODS[moodIndexOf(moodId)]
+    const mood = moodById(moodId)
     document.title = mood.name
     $('#model').innerHTML = mood.name + icon('down')
     $('#model').title = t(mood.trigger.en, mood.trigger.ko)
@@ -163,7 +197,7 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
       isRetry,
       now: now(),
       recentSendTimes: state.recentSendTimes,
-      earlierPrompts: state.chat.map(turn => turn.q),
+      earlierPrompts: state.chat.map(turn => turn.prompt),
       pendingTriggerMoodId: state.pendingTriggerMoodId
     })
     state.recentSendTimes = decision.recentSendTimes
@@ -253,8 +287,8 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
     setLabel('#plus', 'plus', 'More options', '추가 옵션')
     setLabel('#shuffle', 'dice', 'Surprise me', '랜덤 질문')
     setLabel('#send', 'up', 'Send', '보내기')
-    const personaLabel = personaLabels()[state.personaIndex]
-    setLabel('#persona', 'tune', personaLabel, personaLabel, true)
+    const chosenPersonaLabel = personaLabel(state.personaId)
+    setLabel('#persona', 'tune', chosenPersonaLabel, chosenPersonaLabel, true)
     $('#plan').textContent = t('Free plan', '무료 플랜')
     $('#rec').textContent = t('Your chats', '내 채팅')
     input.placeholder = t('Ask anything', '무엇이든 물어보세요')
@@ -275,7 +309,7 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
     )
     $('#ideas').replaceChildren()
     ideas.forEach((idea, index) => {
-      const sendIdea = () => submit(idea, state.personaIndex)
+      const sendIdea = () => submit(idea, state.personaId)
       createButton($('#ideas'), IDEA_ICONS[index], idea, sendIdea)
     })
   }
@@ -294,24 +328,25 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
       target.append(emptyNote)
     }
     for (const turn of turns) {
-      const button = createButton(target, '', turn.q, () => openSavedChat(turn), false)
+      const openChat = () => openSavedChat(turn)
+      const button = createButton(target, '', turn.prompt, openChat, false)
       const promptText = document.createElement('span')
-      promptText.textContent = turn.q
+      promptText.textContent = turn.prompt
       button.append(promptText)
-      if (turn.g === state.chatGroup && state.chatGroup) button.className = 'chosen'
+      if (turn.chatId === state.chatId) button.className = 'chosen'
     }
   }
 
   function renderRecentChats() {
     // History is newest first, so the last turn kept per chat is its first question.
     const firstTurnByChat = new Map()
-    for (const turn of state.history) firstTurnByChat.set(turn.g || turn, turn)
+    for (const turn of state.history) firstTurnByChat.set(turn.chatId, turn)
     renderHistoryRows($('#recent'), [...firstTurnByChat.values()])
   }
 
   function refresh() {
     document.body.classList.toggle('talking', !!state.chat.length)
-    $('#topshare').hidden = !state.chat.some(turn => turn.a && !turn.safe)
+    $('#topshare').hidden = !state.chat.some(isShareable)
     resizeInput()
     renderRecentChats()
     const thread = $('#thread')
@@ -319,53 +354,73 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
     for (const turn of state.chat) renderTurn(thread, turn)
   }
 
+  function isShareable(turn) {
+    return !!turn.reply && turn.generator !== 'serious'
+  }
+
   function renderTurn(thread, turn) {
-    const turnIcon = turn.safe ? SERIOUS_ICON : PERSONAS[turn.m].icon
-    const moodName = MOODS[turn.n].name
+    const isSerious = turn.generator === 'serious'
+    const turnIcon = isSerious ? SERIOUS_ICON : personaById(turn.personaId).icon
+    const moodName = moodById(turn.moodId).name
     const article = document.createElement('article')
     article.innerHTML = '<p></p><strong>' + icon(turnIcon) + moodName +
       '<small></small></strong><h3></h3><div class="actions"></div>'
     thread.append(article)
-    article.querySelector('p').textContent = turn.q
-    article.querySelector('h3').textContent = turn.a || t('Looking busy…', '바쁜 척하는 중…')
-    if (!turn.a) return
+    article.querySelector('p').textContent = turn.prompt
+    article.querySelector('h3').textContent =
+      turn.reply || t('Looking busy…', '바쁜 척하는 중…')
+    if (!turn.reply) return
 
-    article.querySelector('small').textContent = turn.safe
-      ? t('Serious mode', '진지 모드')
-      : turn.ai ? t('On-device AI', '기기 내 AI') : t('Scripted', '각본 모드')
+    article.querySelector('small').textContent = generatorLabel(turn.generator)
     const actions = article.lastChild
-    if (!turn.safe) {
-      for (const vote of [1, -1]) addVoteButton(actions, turn, vote)
+    if (!isSerious) {
+      for (const vote of ['funny', 'meh']) addVoteButton(actions, turn, vote)
       createButton(actions, 'again', t('Try again', '다시 답변'),
-        () => submit(turn.q, turn.m, true), false)
+        () => submit(turn.prompt, turn.personaId, turn.turnId), false)
     }
     createButton(actions, 'copy', t('Copy', '복사'), () => copyReply(turn), false)
-    if (!turn.safe) {
-      createButton(actions, 'share', t('Share', '공유'), () => openShareDialog(turn))
+    if (!isSerious) {
+      createButton(actions, 'share', t('Share', '공유'),
+        () => openShareDialog(turn, 'reply_button'))
     }
+  }
+
+  function generatorLabel(generator) {
+    if (generator === 'serious') return t('Serious mode', '진지 모드')
+    if (generator === 'model') return t('On-device AI', '기기 내 AI')
+    return t('Scripted', '각본 모드')
   }
 
   function addVoteButton(actions, turn, vote) {
-    const iconName = vote === 1 ? 'yes' : 'no'
-    const label = vote === 1 ? t('Funny', '웃김') : t('Meh', '별로')
+    const iconName = vote === 'funny' ? 'yes' : 'no'
+    const label = vote === 'funny' ? t('Funny', '웃김') : t('Meh', '별로')
     const button = createButton(actions, iconName, label, () => {
-      turn.v = turn.v === vote ? 0 : vote
-      if (turn.v === -1) registerTrigger('chat404')
+      const previousVote = turn.vote
+      turn.vote = turn.vote === vote ? null : vote
+      if (turn.vote === 'meh') registerTrigger('chat404')
+      recordEvent('vote_changed', turn, {
+        jokeId: turn.jokeId,
+        previousVote,
+        vote: turn.vote
+      })
       save()
       refresh()
     }, false)
-    button.classList.toggle('active', vote === turn.v)
-    button.ariaPressed = String(vote === turn.v)
+    button.classList.toggle('active', vote === turn.vote)
+    button.ariaPressed = String(vote === turn.vote)
   }
 
   async function copyReply(turn) {
+    let method = 'clipboard'
     try {
-      await window.navigator.clipboard.writeText(turn.a)
+      await window.navigator.clipboard.writeText(turn.reply)
       notify(t('Copied', '복사했어'))
     } catch {
+      method = 'fallback_dialog'
       openDialog(t('Copy', '복사'))
-      dialogOptions.textContent = turn.a
+      dialogOptions.textContent = turn.reply
     }
+    recordEvent('reply_copied', turn, { jokeId: turn.jokeId, method })
   }
 
   // ---- Menus and chats -----------------------------------------------------
@@ -378,10 +433,10 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
 
   function openPersonaMenu() {
     openDialog(t('Choose your disappointment', '어떤 실망을 원해?'))
-    personaLabels().forEach((label, personaIndex) => {
-      const persona = PERSONAS[personaIndex]
+    for (const persona of PERSONAS) {
+      const label = personaLabel(persona.id)
       const button = createButton(dialogOptions, persona.icon, label, () => {
-        state.personaIndex = personaIndex
+        state.personaId = persona.id
         registerTrigger('fml')
         save()
         render()
@@ -389,15 +444,15 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
       }, false)
       const tagline = t(persona.tagline.en, persona.tagline.ko)
       button.innerHTML += '<div>' + label + '<small>' + tagline + '</small></div>'
-      if (state.personaIndex === personaIndex) button.className = 'chosen'
-    })
+      if (state.personaId === persona.id) button.className = 'chosen'
+    }
   }
 
   function openAbout() {
     openDialog(t('Behind the nap', '낮잠의 원리'))
     dialogOptions.textContent = t(
-      'Each question stands alone. English prompts can use an already available browser AI model. Otherwise we pick a written joke by topic and character. Korean replies use written jokes. No downloads or cloud AI. The last 60 exchanges and ratings stay in this browser. Clear them in Settings. This comedy toy is not an advice service.',
-      '질문 하나씩 독립적으로 답해. 영어는 브라우저에 준비된 AI가 있으면 사용하고, 나머지는 주제와 성격에 맞게 미리 쓴 농담을 골라. 한국어는 각본 모드야. 클라우드 AI 호출이나 모델 다운로드는 없어. 최근 대화 60개와 평가는 이 브라우저에만 저장돼. 설정에서 지울 수 있어. 상담용이 아닌 코미디 앱이야.'
+      'Each question stands alone. English prompts can use an already available browser AI model. Otherwise we pick a written joke by topic and character. Korean replies use written jokes. No downloads or cloud AI. The last 60 exchanges, your ratings and a usage log (which joke was shown, never your words) stay in this browser. Clear them in Settings. This comedy toy is not an advice service.',
+      '질문 하나씩 독립적으로 답해. 영어는 브라우저에 준비된 AI가 있으면 사용하고, 나머지는 주제와 성격에 맞게 미리 쓴 농담을 골라. 한국어는 각본 모드야. 클라우드 AI 호출이나 모델 다운로드는 없어. 최근 대화 60개, 평가, 사용 기록(어떤 농담이 나왔는지만, 네가 쓴 말은 빼고)은 이 브라우저에만 저장돼. 설정에서 지울 수 있어. 상담용이 아닌 코미디 앱이야.'
     )
   }
 
@@ -411,7 +466,7 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
     searchField.oninput = () => {
       const query = searchField.value.toLowerCase()
       const matches = state.history.filter(turn =>
-        (turn.q + ' ' + turn.a).toLowerCase().includes(query)
+        (turn.prompt + ' ' + turn.reply).toLowerCase().includes(query)
       )
       renderHistoryRows(resultRows, matches)
     }
@@ -422,13 +477,14 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
   function openFavorites() {
     closeMobileSidebar()
     openDialog(t('Favorites · liked replies', '즐겨찾기 · 좋아요 표시한 답변'))
-    renderHistoryRows(dialogOptions, state.history.filter(turn => turn.v === 1))
+    const likedTurns = state.history.filter(turn => turn.vote === 'funny')
+    renderHistoryRows(dialogOptions, likedTurns)
   }
 
   function startFreshChat(temporary = false) {
     if (state.busy) return
     state.temporary = temporary
-    state.chatGroup = now()
+    state.chatId = createId()
     state.recentSendTimes = []
     state.pendingTriggerMoodId = null
     state.chat = []
@@ -443,18 +499,13 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
   function openSavedChat(turn) {
     if (state.busy) return
     state.temporary = false
-    state.chatGroup = turn.g
-    state.chat = state.chatGroup
-      ? state.history.filter(saved => saved.g === state.chatGroup).reverse()
-      : [turn]
-    // Turns saved before chat groups existed get a group now.
-    state.chatGroup = state.chatGroup || now()
-    turn.g = state.chatGroup
+    state.chatId = turn.chatId
+    state.chat = state.history.filter(saved => saved.chatId === turn.chatId).reverse()
     state.recentSendTimes = []
     state.pendingTriggerMoodId = null
-    state.personaIndex = turn.m
+    state.personaId = turn.personaId
     input.value = ''
-    changeMood(MOODS[turn.n].id)
+    changeMood(turn.moodId)
     render()
     dialog.close()
     closeMobileSidebar()
@@ -483,6 +534,8 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
     if (!window.confirm(question)) return
     state.history = []
     save()
+    removeLegacyHistory(storage)
+    eventLog.clear()
     startFreshChat()
     dialog.close()
   }
@@ -544,25 +597,28 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
 
   // ---- Sending -------------------------------------------------------------
 
-  async function submit(prompt, personaIndex, isRetry = false) {
+  // retryOfTurnId is the turn whose "Try again" button was pressed, if any.
+  async function submit(prompt, personaId, retryOfTurnId = null) {
     if (state.busy || !prompt) return
     state.busy = true
     state.longDraft = false
+    const isRetry = retryOfTurnId !== null
     if (!isRetry) input.value = ''
+    const submittedAt = now()
 
-    const isKoreanPrompt = HANGUL_PATTERN.test(normalizeForMatching(prompt))
-    const language = isKoreanPrompt || state.koreanUi ? 'ko' : 'en'
-    const turn = { q: prompt, m: personaIndex, v: 0, g: state.chatGroup }
+    const language = containsHangul(prompt) || state.koreanUi ? 'ko' : 'en'
+    const turn = createTurn({ prompt, personaId, language, retryOfTurnId })
     const urgent = isUrgentMessage(prompt)
+    let moodSource = null
     if (urgent) {
-      turn.safe = true
+      turn.generator = 'serious'
       showMood(SERIOUS_MOOD_ID)
     } else {
-      changeMood(decideNextMood(prompt, isRetry))
+      moodSource = showMoodForSend(prompt, isRetry)
     }
     // Any send uses up a pending trigger, even when another rule won.
     state.pendingTriggerMoodId = null
-    turn.n = moodIndexOf(state.currentMoodId)
+    turn.moodId = state.currentMoodId
     state.chat.push(turn)
     state.chat = state.chat.slice(-CHAT_LIMIT)
     refresh()
@@ -570,96 +626,190 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
 
     // The model is tried only for English, alongside the display delay.
     const modelAttempt = !urgent && language === 'en' ? askModelWithTimeout(turn) : null
-    const [modelReply] = await Promise.all([modelAttempt, wait(TIMING.displayDelayMs)])
+    const [modelResult] = await Promise.all([modelAttempt, wait(TIMING.displayDelayMs)])
+    const modelReply = modelResult?.modelReply
+    const modelOutcome = modelResult?.modelOutcome ?? 'not_tried'
 
-    turn.safe = urgent || modelReply === PASS_SIGNAL
-    turn.ai = !!modelReply && !turn.safe
-    if (turn.safe) {
-      turn.n = moodIndexOf(SERIOUS_MOOD_ID)
-      turn.a = SERIOUS_REPLY[language]
+    let rankedCandidates = []
+    if (urgent || modelReply === PASS_SIGNAL) {
+      turn.generator = 'serious'
+      turn.moodId = SERIOUS_MOOD_ID
+      turn.reply = SERIOUS_REPLY[language]
       showMood(SERIOUS_MOOD_ID)
+    } else if (modelReply) {
+      turn.generator = 'model'
+      turn.reply = modelReply
     } else {
-      turn.a = modelReply || scriptedReply(turn, language)
+      rankedCandidates = rankScriptedRepliesFor(turn)
+      turn.generator = 'scripted'
+      turn.reply = rankedCandidates[0].text
+      turn.jokeId = rankedCandidates[0].jokeId
     }
+    turn.createdAt = new Date(now()).toISOString()
+
     // A serious exchange is shown but never saved. Earlier turns stay saved.
-    if (!state.temporary && !turn.safe) {
+    if (!state.temporary && turn.generator !== 'serious') {
       state.history.unshift(turn)
       state.history.length = Math.min(state.history.length, HISTORY_LIMIT)
       save()
     }
+    recordReplyShown(turn, {
+      moodSource,
+      modelOutcome,
+      rankedCandidates,
+      responseLatencyMs: now() - submittedAt
+    })
     state.busy = false
     refresh()
     scrollThreadToBottom()
     resetIdleTimer()
   }
 
-  // Resolves with the model's reply, or undefined after the timeout. The
-  // timeout also aborts generation so a late model never keeps running.
+  // Fields match storage v2. The reply fields are filled in when it is ready.
+  function createTurn({ prompt, personaId, language, retryOfTurnId }) {
+    return {
+      turnId: createId(),
+      chatId: state.chatId,
+      createdAt: null,
+      language,
+      personaId,
+      moodId: state.currentMoodId,
+      prompt,
+      reply: null,
+      generator: null,
+      jokeId: null,
+      retryOfTurnId,
+      vote: null
+    }
+  }
+
+  // Shows the name for this send and returns where it came from, for the log.
+  function showMoodForSend(prompt, isRetry) {
+    const pendingTriggerMoodId = state.pendingTriggerMoodId
+    const decidedMoodId = decideNextMood(prompt, isRetry)
+    changeMood(decidedMoodId)
+    if (state.pinnedMoodId) return 'pinned'
+    if (isRetry) return 'retry'
+    if (pendingTriggerMoodId && decidedMoodId === pendingTriggerMoodId) return 'trigger'
+    return decidedMoodId === 'unemployed' ? 'default' : 'rule'
+  }
+
+  // Resolves with the model's reply and what happened. The timeout also aborts
+  // generation so a late model never keeps running.
   function askModelWithTimeout(turn) {
     const abortController = new AbortController()
     let timeoutId
     const timeout = new Promise(resolve => {
       timeoutId = setTimeout(() => {
         abortController.abort()
-        resolve(undefined)
+        resolve({ modelReply: undefined, modelOutcome: 'timeout' })
       }, TIMING.modelTimeoutMs)
     })
-    const modelReply = askModel(turn, abortController.signal)
+    const modelAnswer = askModel(turn, abortController.signal)
+      .then(modelReply => ({
+        modelReply,
+        modelOutcome: modelReply ? 'replied' : 'no_reply'
+      }))
       .finally(() => clearTimeout(timeoutId))
-    return Promise.race([modelReply, timeout])
+    return Promise.race([modelAnswer, timeout])
   }
 
   function askModel(turn, signal) {
     const recentSavedTurns = state.history.slice(0, RECENT_MODEL_REPLY_COUNT)
     return askBrowserModel({
       languageModelApi: window.LanguageModel,
-      prompt: turn.q,
-      personaRole: PERSONAS[turn.m].modelRole,
-      moodName: MOODS[turn.n].name,
-      recentReplies: recentSavedTurns.map(saved => saved.a),
+      prompt: turn.prompt,
+      personaRole: personaById(turn.personaId).modelRole,
+      moodName: moodById(turn.moodId).name,
+      recentReplies: recentSavedTurns.map(saved => saved.reply),
       signal
     })
   }
 
-  function scriptedReply(turn, language) {
+  function rankScriptedRepliesFor(turn) {
     // In a temporary chat nothing is saved, so the chat itself is the history.
     const replySource = state.temporary ? state.chat.slice().reverse() : state.history
-    const recentPersonaReplies = replySource
-      .filter(saved => saved.m === turn.m)
+    const recentPersonaJokeIds = replySource
+      .filter(saved => saved.personaId === turn.personaId)
       .slice(0, RECENT_PERSONA_REPLY_COUNT)
-      .map(saved => saved.a)
+      .map(saved => saved.jokeId)
     // The chat already ends with this turn, which has no reply yet.
     const earlierTurns = state.chat.slice(0, -1)
     const recentChatTurns = state.chat.slice(-RECENT_CHAT_REPLY_COUNT)
-    const reply = pickScriptedReply({
-      prompt: turn.q,
-      moodId: MOODS[turn.n].id,
-      personaId: PERSONAS[turn.m].id,
-      language,
-      earlierPrompts: earlierTurns.map(saved => saved.q),
-      recentChatReplies: recentChatTurns.map(saved => saved.a),
-      recentPersonaReplies
+    return rankScriptedReplies({
+      prompt: turn.prompt,
+      moodId: turn.moodId,
+      personaId: turn.personaId,
+      language: turn.language,
+      earlierPrompts: earlierTurns.map(saved => saved.prompt),
+      recentChatJokeIds: recentChatTurns.map(saved => saved.jokeId),
+      recentPersonaJokeIds
     })
-    return reply.text
+  }
+
+  // ---- Event log -----------------------------------------------------------
+
+  // Only saved turns are logged. Temporary chats and serious-mode turns are
+  // never saved, so they never produce events. Events carry ids, not text.
+  function recordEvent(eventType, turn, details) {
+    if (!state.history.includes(turn)) return
+    eventLog.record(eventType, { chatId: turn.chatId, turnId: turn.turnId, ...details })
+  }
+
+  function recordReplyShown(turn, generation) {
+    const { moodSource, modelOutcome, rankedCandidates, responseLatencyMs } = generation
+    const isScripted = turn.generator === 'scripted'
+    const candidateIds = isScripted
+      ? rankedCandidates.map(candidate => candidate.jokeId)
+      : [MODEL_CANDIDATE_ID]
+    recordEvent('reply_shown', turn, {
+      context: {
+        language: turn.language,
+        personaId: turn.personaId,
+        moodId: turn.moodId,
+        moodSource,
+        topicId: findTopic(turn.prompt)?.id ?? null,
+        promptLengthBucket: describePromptLength(turn.prompt),
+        retryOfTurnId: turn.retryOfTurnId
+      },
+      generator: turn.generator,
+      generatorVersion: isScripted
+        ? SCRIPTED_GENERATOR_VERSION
+        : MODEL_GENERATOR_VERSION,
+      rankingPolicyVersion: isScripted ? RANKING_POLICY_VERSION : null,
+      contentVersion: isScripted ? CONTENT_VERSION : null,
+      candidateIds,
+      selectedCandidateId: candidateIds[0],
+      // The scripted ranking has no randomness, so its pick has probability 1.
+      // The chance that the model writes this exact reply is unknown, so none
+      // is made up.
+      selectionProbability: isScripted ? 1 : null,
+      modelOutcome,
+      responseLatencyMs
+    })
   }
 
   // ---- Sharing -------------------------------------------------------------
 
-  function openShareDialog(turn) {
+  // Opening the dialog is only a click. Saving the PNG starts a download (the page
+  // cannot see whether the file was kept), and a share counts as completed only
+  // when the share sheet reports success.
+  function openShareDialog(turn, trigger) {
     openDialog(t('Share this exchange', '이 대화 공유'))
+    recordEvent('share_clicked', turn, { jokeId: turn.jokeId, trigger })
     const cardCanvas = drawShareCard({
       document,
       mascotCanvas,
-      prompt: turn.q,
-      reply: turn.a,
-      moodName: MOODS[turn.n].name,
-      personaName: personaLabels()[turn.m],
+      prompt: turn.prompt,
+      reply: turn.reply,
+      moodName: moodById(turn.moodId).name,
+      personaName: personaLabel(turn.personaId),
       footerText: $('#about').textContent,
       dark: isDark()
     })
     const cardImage = document.createElement('img')
     cardImage.src = cardCanvas.toDataURL()
-    cardImage.alt = turn.q + ' ' + turn.a
+    cardImage.alt = turn.prompt + ' ' + turn.reply
     dialogOptions.append(cardImage)
 
     const downloadCard = () => {
@@ -667,6 +817,7 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
       downloadLink.href = cardImage.src
       downloadLink.download = 'artificial-incompetence.png'
       downloadLink.click()
+      recordEvent('share_image_downloaded', turn, { jokeId: turn.jokeId })
     }
     const saveLabel = t('Save PNG', 'PNG 저장')
     const saveButton = createButton(dialogOptions, 'share', saveLabel, downloadCard)
@@ -676,8 +827,14 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
       if (!blob || !dialog.open || !cardImage.isConnected) return
       const files = [new window.File([blob], 'incompetence.png', { type: 'image/png' })]
       if (!window.navigator.canShare?.({ files })) return
-      createButton(dialogOptions, 'share', t('Share image', '이미지 공유'),
-        () => window.navigator.share({ files }).catch(() => {}))
+      const shareImage = () => window.navigator.share({ files })
+        .then(() => recordEvent('share_completed', turn, {
+          jokeId: turn.jokeId,
+          method: 'web_share'
+        }))
+        // Cancelling the share sheet rejects; nothing was shared.
+        .catch(() => {})
+      createButton(dialogOptions, 'share', t('Share image', '이미지 공유'), shareImage)
     })
   }
 
@@ -685,9 +842,10 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
 
   drawMascot(mascotCanvas)
 
-  // Rewrite storage when loading dropped turns (unreadable ones, or serious
-  // exchanges saved by an older version), so they do not stay on the device.
-  if (removedTurnCount > 0) save()
+  // Write storage at once when loading converted v1 history or dropped turns
+  // (unreadable ones, or serious exchanges saved by an older version), so they
+  // do not stay on the device.
+  if (isFromLegacy || removedTurnCount > 0) save()
 
   $('#close').onclick = () => dialog.close()
   dialog.onclick = event => {
@@ -726,7 +884,7 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
   }
   $('form').onsubmit = event => {
     event.preventDefault()
-    submit(input.value.trim(), state.personaIndex)
+    submit(input.value.trim(), state.personaId)
   }
 
   $('#lang').onclick = toggleLanguage
@@ -744,8 +902,8 @@ export function startApp({ document, window, storage, now, setTimeout, clearTime
   $('#temporary').onclick = () => startFreshChat(!state.temporary)
   $('#settings').onclick = openSettings
   $('#topshare').onclick = () => {
-    const latestShareableTurn = state.chat.findLast(turn => turn.a && !turn.safe)
-    openShareDialog(latestShareableTurn)
+    const latestShareableTurn = state.chat.findLast(isShareable)
+    openShareDialog(latestShareableTurn, 'header_button')
   }
   $('#shuffle').onclick = surpriseMe
   $('#plus').onclick = openChatOptions

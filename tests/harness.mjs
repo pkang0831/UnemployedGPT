@@ -4,6 +4,8 @@ import { startApp, TIMING } from '../dist/app.js'
 import { RAPID_WINDOW_MS } from '../dist/behavior.js'
 import { MOODS, PERSONAS, TOPICS, TEMPLATES } from '../dist/content.js'
 import { findTopic } from '../dist/humor.js'
+import { HISTORY_KEY } from '../dist/storage.js'
+import { EVENTS_KEY } from '../dist/events.js'
 
 export const APP_TIMING = {
   idleMs: TIMING.idleMs,
@@ -11,15 +13,27 @@ export const APP_TIMING = {
   modelTimeoutMs: TIMING.modelTimeoutMs
 }
 
+// A 2D context that accepts any drawing call. measureText reports zero width.
+function fakeCanvasContext() {
+  return new Proxy({}, {
+    get: (context, property) =>
+      property in context ? context[property] : () => ({ width: 0 })
+  })
+}
+
 function fakeElementFactory(onCreate = () => {}) {
   return function fakeElement() {
     const element = {
       value: '', style: {}, dataset: {}, scrollHeight: 0, open: false,
+      isConnected: true,
       classList: { toggle() {}, remove() {}, add() {} },
-      getContext: () => ({ fillRect() {}, clearRect() {} }),
+      getContext: fakeCanvasContext,
+      toDataURL: () => 'data:image/png;base64,',
+      // Real canvases call back later, so this does too.
+      toBlob(callback) { queueMicrotask(() => callback({ type: 'image/png' })) },
       querySelector: fakeElement,
       get lastChild() { return fakeElement() },
-      setAttribute() {}, append() {}, replaceChildren() {}, focus() {},
+      setAttribute() {}, append() {}, replaceChildren() {}, focus() {}, click() {},
       showModal() { this.open = true },
       close() { this.open = false }
     }
@@ -31,12 +45,15 @@ function fakeElementFactory(onCreate = () => {}) {
 // Starts the real app with minimal browser stand-ins, a fake clock and fake
 // timers. Tests talk to the returned driver, not to app internals, so the driver
 // is the only file to update when the app's internals are restructured.
+// writeFailsFor lists storage keys whose writes throw, like a full storage.
 export function bootApp({
   storage = new Map(),
   browserWindow = {},
-  startTime = 1_000_000
+  startTime = 1_000_000,
+  writeFailsFor = []
 } = {}) {
   const clock = { now: startTime }
+  let createdIdCount = 0
   const pendingTimers = new Map()
   let nextTimerId = 1
   const documentListeners = new Map()
@@ -67,6 +84,7 @@ export function bootApp({
     innerWidth: 1200,
     confirm: () => true,
     navigator: {},
+    File: class FakeFile {},
     ...browserWindow
   }
 
@@ -75,9 +93,14 @@ export function bootApp({
     window: fakeWindow,
     storage: {
       getItem: key => storage.get(key) ?? null,
-      setItem: (key, value) => storage.set(key, value)
+      setItem(key, value) {
+        if (writeFailsFor.includes(key)) throw new Error('QuotaExceededError')
+        storage.set(key, value)
+      },
+      removeItem: key => storage.delete(key)
     },
     now: () => clock.now,
+    createId: () => 'id-' + ++createdIdCount,
     setTimeout(callback, delay) {
       // The display delay runs right away so a send resolves within the test.
       if (delay === TIMING.displayDelayMs) {
@@ -107,27 +130,42 @@ export function bootApp({
     storage,
 
     send(text, { personaIndex = 0 } = {}) {
-      return app.submit(text, personaIndex)
+      return app.submit(text, PERSONAS[personaIndex].id)
     },
     retryLatestReply() { return clickLatestButton('Try again') },
+    upvoteLatestReply() { return clickLatestButton('Funny') },
     downvoteLatestReply() { return clickLatestButton('Meh') },
+    copyLatestReply() { return clickLatestButton('Copy') },
+    shareLatestReply() { return clickLatestButton('Share') },
+    shareFromHeader() { return clickToolbarButton('#topshare') },
+    saveSharedImage() { return clickLatestButton('Save PNG') },
+    shareImageThroughSheet() { return clickLatestButton('Share image') },
+    clearHistory() {
+      clickToolbarButton('#settings')
+      clickLatestButton('Clear history and favorites')
+    },
 
     lastTurn() {
       const turn = app.state.chat.at(-1)
       return turn && {
-        prompt: turn.q,
-        reply: turn.a,
-        name: MOODS[turn.n].name,
-        personaIndex: turn.m,
-        safe: turn.safe,
-        generator: turn.safe ? 'serious' : turn.ai ? 'browser-model' : 'scripted'
+        prompt: turn.prompt,
+        reply: turn.reply,
+        name: moodName(turn.moodId),
+        personaIndex: PERSONAS.findIndex(persona => persona.id === turn.personaId),
+        safe: turn.generator === 'serious',
+        generator: turn.generator === 'model' ? 'browser-model' : turn.generator,
+        jokeId: turn.jokeId,
+        turnId: turn.turnId
       }
     },
-    turnNames() { return app.state.chat.map(turn => MOODS[turn.n].name) },
+    turnNames() { return app.state.chat.map(turn => moodName(turn.moodId)) },
     headerName() { return fakeDocument.title },
     themeOnRoot() { return fakeDocument.documentElement.dataset.theme },
     historyLength() { return app.state.history.length },
-    savedTurns() { return JSON.parse(storage.get('lazy1') ?? '{"list":[]}').list },
+    savedTurns() {
+      return JSON.parse(storage.get(HISTORY_KEY) ?? '{"turns":[]}').turns
+    },
+    events() { return JSON.parse(storage.get(EVENTS_KEY) ?? '{"events":[]}').events },
     openSavedChat(prompt) { clickLatestButton(prompt) },
     contentInventory() {
       const languagesPerLine = 2
@@ -198,6 +236,10 @@ export function bootApp({
     }
   }
   return driver
+}
+
+function moodName(moodId) {
+  return MOODS.find(mood => mood.id === moodId).name
 }
 
 // Runs the inline pre-paint theme script from index.html against the given

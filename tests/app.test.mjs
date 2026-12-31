@@ -61,8 +61,8 @@ test('scripted coverage across 16 names, 4 personas and both languages', () => {
           personaId: persona.id,
           language,
           earlierPrompts: [],
-          recentChatReplies: [],
-          recentPersonaReplies: []
+          recentChatJokeIds: [],
+          recentPersonaJokeIds: []
         })
         assert.ok(reply?.text.trim())
         assert.equal(/[가-힣]/.test(reply.text), language === 'ko')
@@ -82,13 +82,13 @@ test('script fallback, history and temporary chat isolation', async () => {
   const storage = new Map()
   const app = bootApp({ storage })
   await app.send('코드 고쳐줘', { personaIndex: 2 })
-  assert.equal(app.savedTurns()[0].ai, false)
-  assert.match(app.savedTurns()[0].a, /테스트/)
+  assert.equal(app.savedTurns()[0].generator, 'scripted')
+  assert.match(app.savedTurns()[0].reply, /테스트/)
 
   app.toggleTemporaryChat()
   await app.send('temporary message')
   assert.equal(bootApp({ storage }).historyLength(), 1)
-  assert.ok(!storage.get('lazy1').includes('temporary message'))
+  assert.ok([...storage.values()].every(value => !value.includes('temporary message')))
 })
 
 test('a recognized urgent phrase bypasses jokes', async () => {

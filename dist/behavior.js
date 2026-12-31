@@ -60,3 +60,12 @@ function chooseMoodId({ text, rapidSendCount, isRepeat, pendingTriggerMoodId }) 
   if (HELP_PATTERN.test(text)) return 'cant'
   return 'unemployed'
 }
+
+// A coarse prompt length for the event log, on the same limits as the rules
+// above (WhateverGPT, ChatWTF), so the log never needs the prompt itself.
+export function describePromptLength(prompt) {
+  const length = normalizeForMatching(prompt).length
+  if (length < SHORT_PROMPT_LENGTH) return 'tiny'
+  if (length > LONG_PROMPT_LENGTH) return 'long'
+  return 'normal'
+}

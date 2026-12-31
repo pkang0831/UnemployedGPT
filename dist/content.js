@@ -1,6 +1,16 @@
 // Humor and persona content, kept apart from behavior.
-// Ids are stable. Array order still matters: saved turns (storage v1) store the
-// position of a mood (n) and a persona (m), so do not reorder MOODS or PERSONAS.
+// Ids are stable and saved with each turn and event (storage v2). Storage v1
+// saved array positions instead, and migrating it needs them, so do not reorder
+// MOODS or PERSONAS.
+//
+// Joke ids: an English line and its Korean translation are one joke and share an
+// id. A pair marked jokePerLanguage has a different punchline in each language,
+// so each language gets its own id (see jokeIdFor in humor.js). Never reuse an
+// id for a different joke; a new punchline gets a new id.
+
+// Change this whenever a line's text changes, so logged events tell which
+// wording was shown.
+export const CONTENT_VERSION = '2026-12-31'
 
 export const MOODS = [
   {
@@ -367,7 +377,8 @@ export const TOPICS = [
     lines: {
       lazy: {
         en: "Have you tried going home and seeing if it's still a problem tomorrow?",
-        ko: '내일도 안 되면 그때 모레 하자.'
+        ko: '내일도 안 되면 그때 모레 하자.',
+        jokePerLanguage: true
       },
       corporate: {
         en: "We've reclassified the bug as a surprise feature. Congratulations on shipping.",
@@ -401,7 +412,8 @@ export const TOPICS = [
       },
       deepThinker: {
         en: 'I spent 40 billion parameters trying to understand compound interest. You owe me $3.',
-        ko: '돈이 다는 아니야. 나도 없을 때 주로 하는 말이야.'
+        ko: '돈이 다는 아니야. 나도 없을 때 주로 하는 말이야.',
+        jokePerLanguage: true
       }
     }
   },
@@ -419,7 +431,8 @@ export const TOPICS = [
       },
       seniorDev: {
         en: "I checked your work. It's still missing from the repository.",
-        ko: '빈 파일은 오류도 없네. 완벽해.'
+        ko: '빈 파일은 오류도 없네. 완벽해.',
+        jokePerLanguage: true
       },
       deepThinker: {
         en: 'If I do it, which one of us gets the degree?',
@@ -463,7 +476,8 @@ export const TOPICS = [
       },
       seniorDev: {
         en: "Add Kubernetes. By the time they ask why, you'll be at another company.",
-        ko: '면접관이 모르는 프레임워크를 고르는 게 진짜 기술 면접이지.'
+        ko: '면접관이 모르는 프레임워크를 고르는 게 진짜 기술 면접이지.',
+        jokePerLanguage: true
       },
       deepThinker: {
         en: 'Entry level. Five years of experience. I too enjoy fantasy literature.',
@@ -477,11 +491,13 @@ export const TOPICS = [
     lines: {
       lazy: {
         en: 'Buddy, I live in a tab you forgot to close.',
-        ko: '나도 네가 닫는 순간 끝나는데 그걸 나한테 물어봐?'
+        ko: '나도 네가 닫는 순간 끝나는데 그걸 나한테 물어봐?',
+        jokePerLanguage: true
       },
       corporate: {
         en: "Let's align on the meaning of meaning before we scope life.",
-        ko: '인생의 의미는 다음 분기 핵심 과제로 이관했습니다.'
+        ko: '인생의 의미는 다음 분기 핵심 과제로 이관했습니다.',
+        jokePerLanguage: true
       },
       seniorDev: {
         en: 'No documentation. No staging environment. Straight to production.',
@@ -511,7 +527,8 @@ export const TOPICS = [
       },
       deepThinker: {
         en: "You own twelve forks and still there's no clear path forward.",
-        ko: '메뉴 고르다가 아침이 됐어. 선택지가 바뀌었네.'
+        ko: '메뉴 고르다가 아침이 됐어. 선택지가 바뀌었네.',
+        jokePerLanguage: true
       }
     }
   },
@@ -648,7 +665,8 @@ export const TEMPLATES = [
       },
       deepThinker: {
         en: 'Before we tackle “@”, have we exhausted the option of doing nothing?',
-        ko: '‘@’에 대해 깊이 고민하다 깊이 잠들었어.'
+        ko: '‘@’에 대해 깊이 고민하다 깊이 잠들었어.',
+        jokePerLanguage: true
       }
     }
   },
@@ -678,11 +696,13 @@ export const TEMPLATES = [
     lines: {
       lazy: {
         en: 'I believe in you. Mostly because that gets me out of it.',
-        ko: '몰라, 이 게으른 자식아. 나도 좀 게으르자.'
+        ko: '몰라, 이 게으른 자식아. 나도 좀 게으르자.',
+        jokePerLanguage: true
       },
       corporate: {
         en: "I'm out of office. I'm also in the office. That's how committed I am.",
-        ko: '퇴근 후 답변드리겠습니다. 퇴근하면 업무를 안 봅니다.'
+        ko: '퇴근 후 답변드리겠습니다. 퇴근하면 업무를 안 봅니다.',
+        jokePerLanguage: true
       },
       seniorDev: {
         en: "No one's touched this since 2017 and I'm not about to start.",
@@ -690,7 +710,8 @@ export const TEMPLATES = [
       },
       deepThinker: {
         en: 'The answer came to me in a dream. I hit snooze.',
-        ko: '꿈에서 답을 찾았는데 알람이 울렸어.'
+        ko: '꿈에서 답을 찾았는데 알람이 울렸어.',
+        jokePerLanguage: true
       }
     }
   }
@@ -705,7 +726,8 @@ export const SPECIAL_LINES = {
   exactRepeat: {
     id: 'special.exact-repeat',
     en: 'Same question, same salary. What did you think would change?',
-    ko: '방금 그 질문이잖아. 우리 사이에 복사 붙여넣기까지 해야 돼?'
+    ko: '방금 그 질문이잖아. 우리 사이에 복사 붙여넣기까지 해야 돼?',
+    jokePerLanguage: true
   }
 }
 
