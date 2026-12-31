@@ -52,7 +52,7 @@ export function generateCandidates({
   const topic = findTopic(prompt)
   if (topic) {
     candidates.push({
-      jokeId: `${topic.id}.${personaId}`,
+      jokeId: scriptJokeId(topic.id, personaId),
       text: topic.lines[personaId][language],
       source: 'topic',
       topicId: topic.id,
@@ -65,7 +65,7 @@ export function generateCandidates({
   for (const template of TEMPLATES) {
     const templateText = template.lines[personaId][language]
     candidates.push({
-      jokeId: `${template.id}.${personaId}`,
+      jokeId: scriptJokeId(template.id, personaId),
       text: templateText.replace('@', () => keyword),
       source: 'template',
       personaId
@@ -73,6 +73,48 @@ export function generateCandidates({
   }
 
   return candidates
+}
+
+// A topic line or template has one id per persona, shared by both languages.
+function scriptJokeId(lineSetId, personaId) {
+  return `${lineSetId}.${personaId}`
+}
+
+// Saved turns keep only the finished sentence, so a past reply is matched back
+// to the line it came from: topic lines as written, templates with any text in
+// place of "@". A template filled with a new keyword is still the same joke.
+const SCRIPT_LINE_PATTERNS = buildScriptLinePatterns()
+
+function buildScriptLinePatterns() {
+  const patterns = []
+  for (const lineSet of [...TOPICS, ...TEMPLATES]) {
+    for (const [personaId, linesByLanguage] of Object.entries(lineSet.lines)) {
+      for (const lineText of Object.values(linesByLanguage)) {
+        patterns.push({
+          jokeId: scriptJokeId(lineSet.id, personaId),
+          personaId,
+          pattern: patternForLine(lineText)
+        })
+      }
+    }
+  }
+  return patterns
+}
+
+function patternForLine(lineText) {
+  const escapedText = lineText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const keywordSlot = '.+'
+  // The "s" flag lets the keyword slot match any character, line breaks too.
+  return new RegExp(`^${escapedText.replace('@', keywordSlot)}$`, 's')
+}
+
+// Returns the id of the topic line or template a past reply came from, or null
+// for mood lines, model replies and anything else.
+export function identifyScriptLine(replyText, personaId) {
+  const matchingLine = SCRIPT_LINE_PATTERNS.find(
+    line => line.personaId === personaId && line.pattern.test(replyText)
+  )
+  return matchingLine ? matchingLine.jokeId : null
 }
 
 // Repeats are compared like the mood rules compare them: normalized, any case.
@@ -91,7 +133,7 @@ function findSpecialLine({ prompt, moodId, earlierPrompts }) {
   return null
 }
 
-// Current policy, unchanged from the original app:
+// Current policy:
 // 1. a special line, when one applies;
 // 2. the mood's own lines not used in the recent chat, unless the mood has no
 //    voice of its own here (the plain name, or a topic-first name with a topic);
@@ -99,7 +141,7 @@ function findSpecialLine({ prompt, moodId, earlierPrompts }) {
 //    recently, then the one used longest ago.
 export function rankCandidates(
   candidates,
-  { moodId, recentChatReplies, recentPersonaReplies }
+  { moodId, personaId, recentChatReplies, recentPersonaReplies }
 ) {
   const specialLines = candidates.filter(candidate => candidate.source === 'special')
   const moodLines = candidates.filter(candidate => candidate.source === 'mood')
@@ -118,20 +160,32 @@ export function rankCandidates(
   return [
     ...specialLines,
     ...freshMoodLines,
-    ...rankScriptLines(scriptLines, recentPersonaReplies),
+    ...rankScriptLines(scriptLines, recentPersonaReplies, personaId),
     ...remainingMoodLines
   ]
 }
 
-function rankScriptLines(scriptLines, recentPersonaReplies) {
-  const isFresh = candidate => !recentPersonaReplies.includes(candidate.text)
-  const freshLines = scriptLines.filter(isFresh)
-  // recentPersonaReplies is newest first, so a higher index means used longer ago.
-  const usageAge = candidate => recentPersonaReplies.indexOf(candidate.text)
-  const usedLongestAgoFirst = scriptLines
-    .filter(candidate => !isFresh(candidate))
-    .sort((first, second) => usageAge(second) - usageAge(first))
-  return [...freshLines, ...usedLongestAgoFirst]
+// Compared by joke id, not by the finished sentence, so a template filled with
+// a different keyword does not look unused.
+function rankScriptLines(scriptLines, recentPersonaReplies, personaId) {
+  // Newest first, like recentPersonaReplies.
+  const recentJokeIds = recentPersonaReplies.map(reply =>
+    identifyScriptLine(reply, personaId)
+  )
+  const lowerPenaltyFirst = (first, second) =>
+    recencyPenalty(first.jokeId, recentJokeIds) -
+    recencyPenalty(second.jokeId, recentJokeIds)
+  // sort is stable, so unused lines keep their generated order.
+  return [...scriptLines].sort(lowerPenaltyFirst)
+}
+
+// 0 for a line the persona has not used recently. Otherwise, the more recent
+// the use, the higher the penalty: the line used last always ranks last, and
+// when every line was used, the one used longest ago comes back first.
+function recencyPenalty(jokeId, recentJokeIds) {
+  const usageIndex = recentJokeIds.indexOf(jokeId)
+  if (usageIndex === -1) return 0
+  return recentJokeIds.length - usageIndex
 }
 
 export function pickScriptedReply(context) {

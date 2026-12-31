@@ -2,6 +2,15 @@ import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { bootApp, APP_TIMING } from './harness.mjs'
+import { identifyScriptLine } from '../dist/humor.js'
+import {
+  MOODS,
+  PERSONAS,
+  TOPICS,
+  TEMPLATES,
+  SPECIAL_LINES,
+  SERIOUS_REPLY
+} from '../dist/content.js'
 
 // Regression tests for the bugs fixed in Phase 3, numbered as in the
 // 2026-12-31 review, plus the approved serious-mode decisions and bugs found
@@ -347,4 +356,132 @@ describe('found while testing: every module reaches the browser', () => {
       assert.ok(indexHtml.includes(`href="${moduleName}"`), 'missing from index.html')
     })
   }
+})
+
+describe('found by the user: a template repeated when the keyword changed', () => {
+  // Lines were compared as finished sentences, so "I read “maybe”…" and
+  // "I read “probelm”…" looked unused and the nap template won every time.
+  // They are now compared by joke id.
+  async function repliesTo(app, prompts) {
+    const replies = []
+    for (const prompt of prompts) {
+      await app.send(prompt)
+      app.advanceClock(SPACED_OUT_MS)
+      replies.push(app.lastTurn().reply)
+    }
+    return replies
+  }
+
+  test('the reported IDGAFGPT chat rotates templates instead of napping', async () => {
+    const app = bootApp()
+    app.pinName('IDGAFGPT')
+    const prompts = [
+      'maybe',
+      'solve some probelm for me',
+      'what time is it',
+      'tell me something',
+      'nah'
+    ]
+    assert.deepEqual(await repliesTo(app, prompts), [
+      'We could start a club. Neither of us would show up.',
+      'I read “probelm” and immediately needed a nap.',
+      "“what” I see we're both trying to get out of doing this.",
+      'I believe in you. Mostly because that gets me out of it.',
+      // Every template was used, so the one used longest ago comes back.
+      'I read “nah” and immediately needed a nap.'
+    ])
+  })
+
+  test('no topic line or template comes twice in a row', async () => {
+    const app = bootApp()
+    const prompts = [
+      'Organize my sprockets',
+      'Polish the doorknobs',
+      'Count the teaspoons',
+      'Sort the paperclips',
+      'Dust the lampshades',
+      'Untangle the shoelaces',
+      'Fix my code',
+      'Fold the umbrellas',
+      'Fix my code again',
+      'Tune the trombones'
+    ]
+    const replies = await repliesTo(app, prompts)
+    const jokeIds = replies
+      .map(reply => identifyScriptLine(reply, 'lazy'))
+      .filter(jokeId => jokeId !== null)
+    assert.equal(jokeIds.length, prompts.length)
+    for (let index = 1; index < jokeIds.length; index++) {
+      assert.notEqual(jokeIds[index], jokeIds[index - 1], `send ${index + 1}`)
+    }
+  })
+
+  test('a temporary chat keeps its own rotation, in both directions', async () => {
+    const app = bootApp()
+    const [savedReply] = await repliesTo(app, ['Organize my sprockets'])
+
+    app.toggleTemporaryChat()
+    const temporaryReplies = await repliesTo(app, [
+      'Polish the doorknobs',
+      'Sort the paperclips'
+    ])
+
+    app.toggleTemporaryChat()
+    const [laterSavedReply] = await repliesTo(app, ['Dust the lampshades'])
+
+    assert.equal(savedReply, 'I read “sprockets” and immediately needed a nap.')
+    // The saved chat does not count as used inside the temporary chat...
+    assert.deepEqual(temporaryReplies, [
+      'I read “doorknobs” and immediately needed a nap.',
+      "“paperclips” I see we're both trying to get out of doing this."
+    ])
+    // ...and the temporary chat does not count as used afterwards.
+    assert.equal(
+      laterSavedReply,
+      "“lampshades” I see we're both trying to get out of doing this."
+    )
+  })
+
+  test('a line heard in English counts as used in Korean too', async () => {
+    // Both languages share one joke id, so a translation is not a fresh joke.
+    const app = bootApp()
+    const [englishReply, koreanReply] = await repliesTo(app, ['Fix my code', '코드 고쳐줘'])
+    assert.equal(
+      englishReply,
+      "Have you tried going home and seeing if it's still a problem tomorrow?"
+    )
+    assert.equal(koreanReply, '“고쳐줘”까지 읽고 일단 누웠어.')
+  })
+
+  test('every topic line and template is recognized whatever the keyword', () => {
+    const keywords = ['x', 'a+b(c)?', '“quoted”', '긴키워드키워드', 'two\nlines']
+    for (const lineSet of [...TOPICS, ...TEMPLATES]) {
+      for (const persona of PERSONAS) {
+        for (const lineText of Object.values(lineSet.lines[persona.id])) {
+          for (const keyword of keywords) {
+            const reply = lineText.replace('@', keyword)
+            assert.equal(
+              identifyScriptLine(reply, persona.id),
+              `${lineSet.id}.${persona.id}`,
+              reply
+            )
+          }
+        }
+      }
+    }
+  })
+
+  test('mood, special and serious lines are not mistaken for a template', () => {
+    const otherLines = [
+      ...MOODS.flatMap(mood => mood.lines),
+      ...Object.values(SPECIAL_LINES),
+      SERIOUS_REPLY
+    ]
+    for (const persona of PERSONAS) {
+      for (const line of otherLines) {
+        assert.equal(identifyScriptLine(line.en, persona.id), null, line.en)
+        assert.equal(identifyScriptLine(line.ko, persona.id), null, line.ko)
+      }
+    }
+  })
 })
