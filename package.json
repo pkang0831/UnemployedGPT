@@ -1,0 +1,11 @@
+{
+  "name": "unemployed-gpt",
+  "version": "0.3.0",
+  "private": true,
+  "engines": {"node": ">=20"},
+  "scripts": {
+    "dev": "node dev.mjs",
+    "start": "node dev.mjs",
+    "test": "node --check dist/app.js && node --check dist/jokes.js && node --test tests/*.test.mjs"
+  }
+}

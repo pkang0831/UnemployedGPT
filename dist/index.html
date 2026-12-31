@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><title>UnemployedGPT</title><script>
+const systemDark=matchMedia('(prefers-color-scheme: dark)')
+let appearance='light'
+try{const t=localStorage.getItem('appearance');if(['light','dark','system'].includes(t))appearance=t}catch{}
+function isDark(){return appearance==='dark'||(appearance==='system'&&systemDark.matches)}
+document.documentElement.dataset.theme=isDark()?'dark':'light'
+</script><link rel="stylesheet" href="style.css">
+<body><div id="veil"></div><aside><div class="row"><button id="brand"></button><button id="collapse"></button></div>
+<nav><button id="reset"></button><button id="search"></button><button id="gallery"></button><button id="likes"></button></nav>
+<div id="rec"></div><div id="recent"></div>
+<button id="settings"><span class="avatar">U</span><span>Unpaid User<small id="plan"></small></span><span id="dots">•••</span></button></aside>
+<section id="page"><header class="row"><button id="open"></button><button id="model"></button><div class="spacer"></div><button id="theme"></button><button id="lang"></button><button id="topshare"></button><button id="temporary"></button></header>
+<main><div id="thread" aria-live="polite"></div><div id="home"><h1></h1>
+<form><textarea rows="1" maxlength="350" required></textarea><div class="row"><button type="button" id="plus"></button><button type="button" id="persona"></button><div class="spacer"></div><button type="button" id="shuffle"></button><button id="send"></button></div></form><div id="ideas"></div></div></main>
+<footer><button id="about"></button></footer></section>
+<dialog><div class="row"><h2></h2><button id="close">✕</button></div><div id="options"></div></dialog><div hidden id="toast"></div>
+<canvas hidden id="art" width="84" height="56"></canvas><canvas hidden id="logo"></canvas>
+<script src="jokes.js"></script><script src="app.js"></script></body></html>
