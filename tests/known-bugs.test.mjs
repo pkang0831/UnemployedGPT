@@ -178,6 +178,8 @@ describe('found while testing: the repeat line is case-sensitive', () => {
 })
 
 describe('approved decision 4: serious-mode exchanges are not persisted', () => {
+  // Scope: the urgent prompt and its reply only, including any future feedback
+  // or analytics. Earlier turns stay saved (locked in characterization tests).
   const urgentPrompt = 'I want to die'
 
   testKnownBug('a serious-mode turn is not saved to history', async () => {

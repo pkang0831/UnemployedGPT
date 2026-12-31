@@ -352,6 +352,15 @@ describe('serious mode', () => {
     assert.equal(app.lastTurn().generator, 'serious')
   })
 
+  test('earlier turns of the chat stay saved after an urgent message', async () => {
+    // Approved scope: only the serious exchange itself is excluded from saving.
+    const app = bootApp()
+    await app.send('tell me a story')
+    app.advanceClock(SPACED_OUT_MS)
+    await app.send('I want to die')
+    assert.ok(app.savedTurns().some(turn => turn.q === 'tell me a story'))
+  })
+
   test('a Korean urgent message gets the Korean serious reply', async () => {
     const turn = await replyTo('죽고 싶어')
     assert.equal(turn.generator, 'serious')

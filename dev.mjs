@@ -1,11 +1,16 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 
+// Only these files are served. Add new modules here and to the modulepreload
+// links in index.html.
+const javascriptModules = [
+  'main.js', 'app.js', 'content.js', 'behavior.js', 'safety.js', 'humor.js',
+  'model.js', 'storage.js', 'icons.js', 'art.js', 'share-card.js'
+]
 const types = new Map([
   ['/index.html', 'text/html'],
-  ['/app.js', 'text/javascript'],
-  ['/jokes.js', 'text/javascript'],
-  ['/style.css', 'text/css']
+  ['/style.css', 'text/css'],
+  ...javascriptModules.map(name => ['/' + name, 'text/javascript'])
 ])
 const port = Number(process.env.PORT || 4173)
 createServer(async (request, response) => {
