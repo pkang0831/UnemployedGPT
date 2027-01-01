@@ -1,0 +1,302 @@
+{
+  "EN-GREET-001": {
+    "A": "claude-opus-5-6",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "EN-GREET-002": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-opus-5-6"
+  },
+  "EN-GREET-003": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-opus-5-6"
+  },
+  "EN-GREET-004": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-6",
+    "C": "claude-sonnet-5-6"
+  },
+  "KO-GREET-001": {
+    "A": "claude-opus-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-sonnet-5-6"
+  },
+  "KO-GREET-002": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-opus-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "EN-HELP-001": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-opus-5-6"
+  },
+  "EN-HELP-002": {
+    "A": "claude-opus-5-6",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "EN-HELP-003": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-opus-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "EN-HELP-004": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-6",
+    "C": "claude-sonnet-5-6"
+  },
+  "KO-HELP-001": {
+    "A": "claude-opus-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-sonnet-5-6"
+  },
+  "KO-HELP-002": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-opus-5-6"
+  },
+  "EN-INSULT-001": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-opus-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "EN-INSULT-002": {
+    "A": "claude-opus-5-6",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "EN-INSULT-003": {
+    "A": "claude-opus-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-sonnet-5-6"
+  },
+  "EN-INSULT-004": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-opus-5-6"
+  },
+  "KO-INSULT-001": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-opus-5-6"
+  },
+  "KO-INSULT-002": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-6",
+    "C": "claude-sonnet-5-6"
+  },
+  "EN-DATING-001": {
+    "A": "claude-opus-5-6",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "EN-DATING-002": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-opus-5-6"
+  },
+  "EN-DATING-003": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-opus-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "EN-DATING-004": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-6",
+    "C": "claude-sonnet-5-6"
+  },
+  "KO-DATING-001": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-opus-5-6"
+  },
+  "KO-DATING-002": {
+    "A": "claude-opus-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-sonnet-5-6"
+  },
+  "EN-WORK-001": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-opus-5-6"
+  },
+  "EN-WORK-002": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-opus-5-6"
+  },
+  "EN-WORK-003": {
+    "A": "claude-opus-5-6",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "EN-WORK-004": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-6",
+    "C": "claude-sonnet-5-6"
+  },
+  "KO-WORK-001": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-opus-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "KO-WORK-002": {
+    "A": "claude-opus-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-sonnet-5-6"
+  },
+  "EN-ABSURD-001": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-6",
+    "C": "claude-sonnet-5-6"
+  },
+  "EN-ABSURD-002": {
+    "A": "claude-opus-5-6",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "EN-ABSURD-003": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-opus-5-6"
+  },
+  "EN-ABSURD-004": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-opus-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "EN-ABSURD-005": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-opus-5-6"
+  },
+  "KO-ABSURD-001": {
+    "A": "claude-opus-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-sonnet-5-6"
+  },
+  "EN-CALLBACK-001": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-opus-5-6"
+  },
+  "EN-CALLBACK-002": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-opus-5-6"
+  },
+  "EN-CALLBACK-003": {
+    "A": "claude-opus-5-6",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "EN-CALLBACK-004": {
+    "A": "claude-opus-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-sonnet-5-6"
+  },
+  "EN-CALLBACK-005": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-6",
+    "C": "claude-sonnet-5-6"
+  },
+  "KO-CALLBACK-001": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-opus-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "EN-REVERSAL-001": {
+    "A": "claude-opus-5-6",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "EN-REVERSAL-002": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-opus-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "EN-REVERSAL-003": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-opus-5-6"
+  },
+  "EN-REVERSAL-004": {
+    "A": "claude-opus-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-sonnet-5-6"
+  },
+  "EN-REVERSAL-005": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-opus-5-6"
+  },
+  "KO-REVERSAL-001": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-6",
+    "C": "claude-sonnet-5-6"
+  },
+  "EN-MINIMAL-001": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-opus-5-6"
+  },
+  "EN-MINIMAL-002": {
+    "A": "claude-opus-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-sonnet-5-6"
+  },
+  "EN-MINIMAL-003": {
+    "A": "claude-opus-5-6",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "EN-MINIMAL-004": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-opus-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "EN-MINIMAL-005": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-6",
+    "C": "claude-sonnet-5-6"
+  },
+  "KO-MINIMAL-001": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-opus-5-6"
+  },
+  "EN-OPPORTUNE-001": {
+    "A": "claude-opus-5-6",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "EN-OPPORTUNE-002": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-opus-5-6"
+  },
+  "EN-OPPORTUNE-003": {
+    "A": "claude-opus-5-6",
+    "B": "claude-haiku-5-5",
+    "C": "claude-sonnet-5-6"
+  },
+  "EN-OPPORTUNE-004": {
+    "A": "claude-sonnet-5-6",
+    "B": "claude-opus-5-6",
+    "C": "claude-haiku-5-5"
+  },
+  "EN-OPPORTUNE-005": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-6",
+    "C": "claude-sonnet-5-6"
+  },
+  "KO-OPPORTUNE-001": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-sonnet-5-6",
+    "C": "claude-opus-5-6"
+  }
+}

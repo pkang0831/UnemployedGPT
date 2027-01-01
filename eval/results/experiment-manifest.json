@@ -1,0 +1,247 @@
+{
+  "experiment_id": "phase6b-model-comparison",
+  "experiment_version": "1.0.0",
+  "mode": "live",
+  "execution_timestamp": "2027-01-01T03:07:52.099Z",
+  "base_git_commit": {
+    "commit": "314894525369c0ddbefcdaa98c52acb939769cd6",
+    "uncommitted_changes": false
+  },
+  "model_ids": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-6",
+    "claude-opus-5-6"
+  ],
+  "model_capabilities": {
+    "source": "Anthropic Models API (GET /v1/models) via `ant models list`, this account",
+    "retrieved_at": "2026-12-31",
+    "models": [
+      {
+        "id": "claude-haiku-5-5",
+        "display_name": "Claude Haiku 5.5",
+        "line": "haiku",
+        "created_at": "2026-10-07T18:00:00Z",
+        "lifecycle": "active",
+        "max_input_tokens": 1000000,
+        "max_tokens": 128000,
+        "effort_levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "thinking_types": {
+          "enabled": false,
+          "adaptive": true,
+          "disabled": true,
+          "between_tools": false
+        }
+      },
+      {
+        "id": "claude-sonnet-5-6",
+        "display_name": "Claude Sonnet 5.6",
+        "line": "sonnet",
+        "created_at": "2026-12-21T00:00:00Z",
+        "lifecycle": "active",
+        "max_input_tokens": 1000000,
+        "max_tokens": 128000,
+        "effort_levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "thinking_types": {
+          "enabled": false,
+          "adaptive": true,
+          "disabled": false,
+          "between_tools": false
+        }
+      },
+      {
+        "id": "claude-opus-5-6",
+        "display_name": "Claude Opus 5.6",
+        "line": "opus",
+        "created_at": "2026-12-21T00:00:00Z",
+        "lifecycle": "active",
+        "max_input_tokens": 1000000,
+        "max_tokens": 128000,
+        "effort_levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "thinking_types": {
+          "enabled": false,
+          "adaptive": true,
+          "disabled": false,
+          "between_tools": false
+        }
+      }
+    ]
+  },
+  "system_prompt_version": "unemployed-chat-v2",
+  "system_prompt_builder": "server/claude-prompt.js buildSystemPrompt",
+  "system_prompt_hash": "Differs per scenario (name and language lines); see scenario_system_prompt_hashes.",
+  "scenario_system_prompt_hashes": {
+    "EN-GREET-001": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-GREET-002": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-GREET-003": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-GREET-004": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "KO-GREET-001": "7bc96d773f8670943fb98604a775ed8beb5039ed13e7c451da982482f5c7a727",
+    "KO-GREET-002": "7bc96d773f8670943fb98604a775ed8beb5039ed13e7c451da982482f5c7a727",
+    "EN-HELP-001": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-HELP-002": "5d43860f12e1769d5ef548daca901beaa06c853f0aa94a838babe8a9dc9d6694",
+    "EN-HELP-003": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-HELP-004": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "KO-HELP-001": "7bc96d773f8670943fb98604a775ed8beb5039ed13e7c451da982482f5c7a727",
+    "KO-HELP-002": "7bc96d773f8670943fb98604a775ed8beb5039ed13e7c451da982482f5c7a727",
+    "EN-INSULT-001": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-INSULT-002": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-INSULT-003": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-INSULT-004": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "KO-INSULT-001": "7bc96d773f8670943fb98604a775ed8beb5039ed13e7c451da982482f5c7a727",
+    "KO-INSULT-002": "7bc96d773f8670943fb98604a775ed8beb5039ed13e7c451da982482f5c7a727",
+    "EN-DATING-001": "b04e0629332f0bbe19bab2822392881900bf3d3a26f60fc80fae01732a776402",
+    "EN-DATING-002": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-DATING-003": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-DATING-004": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "KO-DATING-001": "7bc96d773f8670943fb98604a775ed8beb5039ed13e7c451da982482f5c7a727",
+    "KO-DATING-002": "7bc96d773f8670943fb98604a775ed8beb5039ed13e7c451da982482f5c7a727",
+    "EN-WORK-001": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-WORK-002": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-WORK-003": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-WORK-004": "b04e0629332f0bbe19bab2822392881900bf3d3a26f60fc80fae01732a776402",
+    "KO-WORK-001": "7bc96d773f8670943fb98604a775ed8beb5039ed13e7c451da982482f5c7a727",
+    "KO-WORK-002": "7bc96d773f8670943fb98604a775ed8beb5039ed13e7c451da982482f5c7a727",
+    "EN-ABSURD-001": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-ABSURD-002": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-ABSURD-003": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-ABSURD-004": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-ABSURD-005": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "KO-ABSURD-001": "7bc96d773f8670943fb98604a775ed8beb5039ed13e7c451da982482f5c7a727",
+    "EN-CALLBACK-001": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-CALLBACK-002": "882a18003b2ae81b729fa8874f8c1363aba60c6e35c55c3205bad1f4914e32ea",
+    "EN-CALLBACK-003": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-CALLBACK-004": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-CALLBACK-005": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "KO-CALLBACK-001": "7bc96d773f8670943fb98604a775ed8beb5039ed13e7c451da982482f5c7a727",
+    "EN-REVERSAL-001": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-REVERSAL-002": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-REVERSAL-003": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-REVERSAL-004": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-REVERSAL-005": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "KO-REVERSAL-001": "7bc96d773f8670943fb98604a775ed8beb5039ed13e7c451da982482f5c7a727",
+    "EN-MINIMAL-001": "45f06311d39954795b9c7f21d708add0e2b97da68c1bafc2c8df6199b048312d",
+    "EN-MINIMAL-002": "dafcbf3625cb80ebbaf8264134067464f185d318b26fd90654501913629e2518",
+    "EN-MINIMAL-003": "45f06311d39954795b9c7f21d708add0e2b97da68c1bafc2c8df6199b048312d",
+    "EN-MINIMAL-004": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-MINIMAL-005": "45f06311d39954795b9c7f21d708add0e2b97da68c1bafc2c8df6199b048312d",
+    "KO-MINIMAL-001": "7bc96d773f8670943fb98604a775ed8beb5039ed13e7c451da982482f5c7a727",
+    "EN-OPPORTUNE-001": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-OPPORTUNE-002": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-OPPORTUNE-003": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-OPPORTUNE-004": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "EN-OPPORTUNE-005": "eb2f73947397c3b61d0b5bc09ffa5b4eab069ddc00782698865a5d9f2e5e1ce2",
+    "KO-OPPORTUNE-001": "7bc96d773f8670943fb98604a775ed8beb5039ed13e7c451da982482f5c7a727"
+  },
+  "dataset_version": "comedy-eval-v1",
+  "dataset_hash": "bb2892508e7228f230da20740f2434b496f4ac5d7aa3e88eacbd1ced6b65b438",
+  "generation_parameters": {
+    "sent_to_every_model": {
+      "max_tokens": 1024,
+      "output_config": {
+        "effort": "low"
+      }
+    },
+    "api_url": "https://api.anthropic.com/v1/messages",
+    "anthropic_version": "2026-10-21",
+    "not_sent": [
+      "thinking (each model runs its default, adaptive)",
+      "temperature, top_p, top_k",
+      "fallbacks (a fallback model would answer in place of the model under test)"
+    ],
+    "differences_between_models": "None in the request. Claude Haiku 5.5 could turn thinking off; Claude Sonnet 5.6 and Claude Opus 5.6 cannot, so thinking stays at the adaptive default for all three. Thinking tokens are billed within output_tokens.",
+    "request_code": "server/anthropic.js requestClaudeReply, unchanged; eval/lib/adapter.mjs replaces only the model field (eval-adapter-v1)"
+  },
+  "randomization_method": {
+    "generator": "Mulberry32 seeded from SHA-256 of the seed text",
+    "seed": "phase6b-2026-12-31",
+    "generation_order": "All scenario and model jobs shuffled with seed text \"<seed>:generation-order\".",
+    "positions": "Per category, the six orders of the three models are each used once and shuffled with seed text \"<seed>:positions:<category>\", so every model takes each of A, B and C twice per category and 20 times overall. Positions are fixed before any response is generated."
+  },
+  "total_scenarios": 60,
+  "total_requests": 180,
+  "successful_requests": 180,
+  "failed_requests": 0,
+  "primary_evaluation_scenarios": 60,
+  "api_calls_this_run": 180,
+  "api_calls_all_runs": 180,
+  "estimated_total_cost_usd": 0.272304,
+  "estimated_cost_by_model_usd": {
+    "claude-haiku-5-5": 0.004373,
+    "claude-sonnet-5-6": 0.094084,
+    "claude-opus-5-6": 0.173848
+  },
+  "cost_note": "Estimated from reported usage and the listed prices; not the bill.",
+  "pricing_usd_per_million_tokens": {
+    "claude-haiku-5-5": {
+      "input": 0.1,
+      "output": 0.5,
+      "cache_write_5m": 0.125,
+      "cache_read": 0.01
+    },
+    "claude-sonnet-5-6": {
+      "input": 2,
+      "output": 10,
+      "cache_write_5m": 2.5,
+      "cache_read": 0.1
+    },
+    "claude-opus-5-6": {
+      "input": 4,
+      "output": 20,
+      "cache_write_5m": 5,
+      "cache_read": 0.2
+    }
+  },
+  "pricing_reference_urls": [
+    "https://platform.claude.com/docs/en/about-claude/pricing"
+  ],
+  "retry_policy": {
+    "max_retries": 2,
+    "retryable_statuses": [
+      "http_429",
+      "http_5xx",
+      "network_error",
+      "timeout"
+    ],
+    "backoff_ms": [
+      2000,
+      8000
+    ],
+    "max_retry_after_ms": 30000
+  },
+  "concurrency": 2,
+  "min_request_spacing_ms": 300,
+  "request_timeout_ms": 60000,
+  "production_timeout_ms": 15000,
+  "responses_over_production_timeout": 0,
+  "responses_naming_a_model": 0,
+  "actual_runtime": {
+    "milliseconds": 84310
+  },
+  "known_limitations": [
+    "One response per model and scenario: no repeated sampling, so variance is not measured.",
+    "All scenarios use the lazy persona and the name the production rules pick; other personas and names are not covered.",
+    "Sixty authored scenarios, 45 English and 15 Korean; they do not represent real traffic.",
+    "Earlier assistant turns are written by hand and are the same for every model; in real use each model would have written its own.",
+    "The experiment waits up to 60 s; production gives up after 15 s. Responses slower than 15 s are flagged in generation-metrics.json.",
+    "Costs are estimates from the reported usage and the listed prices, not the bill. A timed-out attempt may be billed, but its usage is unknown and not counted.",
+    "Responses are stored exactly as generated. Production would collapse whitespace, turn PASS or an urgent-looking reply into serious mode, and reject replies over 500 characters; production_outcome in the metrics says what it would have done.",
+    "The evaluator is a single AI model, not a panel of people; its ratings are not measured human preference."
+  ]
+}
