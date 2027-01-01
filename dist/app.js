@@ -19,7 +19,11 @@ import {
   loadAppearance,
   saveAppearance,
   HISTORY_LIMIT,
-  mergeSavedTurns
+  mergeSavedTurns,
+  accountKeyFor,
+  loadAccountSync,
+  saveAccountSync,
+  removeAccountSync
 } from './storage.js'
 import { createEventLog } from './events.js'
 import { containsHangul } from './text.js'
@@ -118,6 +122,9 @@ export function startApp({
       creditsNanoUsd: null,
       creditsForSale: false
     },
+    // The logged-in account's key and the ids of saved turns known to be in
+    // it (storage.js), once the history was joined. Also kept in storage.
+    accountSync: null,
     longDraft: false,
     appearance: loadAppearance(storage)
   }
@@ -660,24 +667,62 @@ export function startApp({
   }
 
   // Once per page load: joins the account's saved turns with this device's,
-  // then uploads the turns only this device had.
+  // then uploads the turns only this device had. Turns this device saved in
+  // another account are removed first, so they are neither shown nor uploaded.
   async function syncHistory() {
+    const accountKey = await accountKeyFor(state.account.email)
+    const storedSync = loadAccountSync(storage)
+    const isSameAccount = storedSync?.accountKey === accountKey
+    if (storedSync && !isSameAccount) {
+      state.history = state.history
+        .filter(turn => !storedSync.turnIds.has(turn.turnId))
+      save()
+      refresh()
+    }
+    const syncedTurnIds = isSameAccount ? storedSync.turnIds : new Set()
+    state.accountSync = { accountKey, turnIds: syncedTurnIds }
+
     const accountTurns = await account.fetchHistory()
     if (!accountTurns) return
     const { turns, localOnlyTurns } =
-      mergeSavedTurns(state.history, accountTurns, createId)
+      mergeSavedTurns(state.history, accountTurns, createId, syncedTurnIds)
     state.history = turns
+    const localOnlyTurnIds = new Set(localOnlyTurns.map(turn => turn.turnId))
+    const accountTurnIds = turns
+      .map(turn => turn.turnId)
+      .filter(turnId => !localOnlyTurnIds.has(turnId))
+    state.accountSync.turnIds = new Set(accountTurnIds)
     save()
+    saveSyncedTurns()
     refresh()
     if (localOnlyTurns.length > 0) uploadTurns(localOnlyTurns)
   }
 
   // A logged-in user's saved turns go to the account too. A new turn whose
   // upload failed goes up at the next page load; a failed vote change does
-  // not. The result is not waited for.
+  // not. The chat does not wait for the result.
   function uploadTurns(turns) {
     if (state.account.status !== 'signed_in') return
-    account.saveHistory(turns)
+    const accountKey = state.accountSync?.accountKey
+    account.saveHistory(turns).then(saved => {
+      if (saved && accountKey) rememberSyncedTurns(accountKey, turns)
+    })
+  }
+
+  function rememberSyncedTurns(accountKey, turns) {
+    // The user may have logged out while the upload was on its way.
+    if (state.accountSync?.accountKey !== accountKey) return
+    for (const turn of turns) state.accountSync.turnIds.add(turn.turnId)
+    saveSyncedTurns()
+  }
+
+  // Keeps only ids of turns this device still has, so the list stays short.
+  function saveSyncedTurns() {
+    const savedTurnIds = new Set(state.history.map(turn => turn.turnId))
+    const syncedTurnIds = [...state.accountSync.turnIds]
+      .filter(turnId => savedTurnIds.has(turnId))
+    state.accountSync.turnIds = new Set(syncedTurnIds)
+    saveAccountSync(storage, state.accountSync)
   }
 
   async function loadAccount() {
@@ -826,8 +871,14 @@ export function startApp({
     return t("Couldn't send the email. Try again later.", '메일을 못 보냈어. 나중에 다시 해 봐.')
   }
 
+  // The account's turns leave this device on logout; they stay in the
+  // account. Whoever logs in here next can neither see nor upload them.
   async function logOutOfAccount() {
     dialog.close()
+    // Turns whose upload failed get one more try before they leave.
+    const syncedTurnIds = state.accountSync?.turnIds ?? new Set()
+    const unsyncedTurns = state.history.filter(turn => !syncedTurnIds.has(turn.turnId))
+    if (unsyncedTurns.length > 0) await account.saveHistory(unsyncedTurns)
     const loggedOut = await account.logOut()
     if (!loggedOut) {
       notify(t("Couldn't log out. Try again.", '로그아웃이 안 됐어. 다시 해 봐.'),
@@ -835,7 +886,13 @@ export function startApp({
       return
     }
     state.account = loggedOutAccount('signed_out', state.account.creditsForSale)
-    notify(t('Logged out.', '로그아웃했어.'))
+    state.history = []
+    state.accountSync = null
+    save()
+    removeAccountSync(storage)
+    startFreshChat()
+    notify(t('Logged out. Your chats stay in your account.',
+      '로그아웃했어. 대화는 계정에 남아 있어.'))
     render()
   }
 
@@ -887,6 +944,7 @@ export function startApp({
     if (!window.confirm(question)) return
     state.history = []
     save()
+    if (state.accountSync) saveSyncedTurns()
     removeLegacyHistory(storage)
     eventLog.clear()
     startFreshChat()

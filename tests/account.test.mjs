@@ -159,7 +159,7 @@ describe('login in the app', () => {
     await app.logOut()
 
     assert.equal(account.calls.logOuts, 1)
-    assert.equal(app.toast(), 'Logged out.')
+    assert.equal(app.toast(), 'Logged out. Your chats stay in your account.')
     assert.equal(app.avatarLetter(), 'U')
     assert.ok(app.settingsTitles().includes('Log in'))
   })
@@ -516,5 +516,166 @@ describe('history in the account, in the app', () => {
     local.openAbout()
     const localTexts = local.createdTexts()
     assert.ok(!localTexts.some(text => text.includes('20 free Claude replies')))
+  })
+})
+
+// The app server's saved turns per account, shared by every fake client, so a
+// test can have two people on one browser or one person on two devices.
+function fakeAccountServer() {
+  const savedTurnsByEmail = new Map()
+  const uploadedTurnIdsByEmail = new Map()
+  let uploadsWork = true
+
+  function clientFor(email) {
+    const account = fakeAccount({ email })
+    account.fetchHistory =
+      async () => structuredClone(savedTurnsByEmail.get(email) ?? [])
+    account.saveHistory = async turns => {
+      if (!uploadsWork) return false
+      const savedTurns = savedTurnsByEmail.get(email) ?? []
+      const newTurnIds = new Set(turns.map(turn => turn.turnId))
+      const keptTurns = savedTurns.filter(turn => !newTurnIds.has(turn.turnId))
+      savedTurnsByEmail.set(email, [...keptTurns, ...structuredClone(turns)])
+      const uploaded = uploadedTurnIdsByEmail.get(email) ?? []
+      uploadedTurnIdsByEmail.set(email, [...uploaded, ...newTurnIds])
+      return true
+    }
+    account.clearSavedHistory = async () => {
+      savedTurnsByEmail.set(email, [])
+      return true
+    }
+    return account
+  }
+
+  return {
+    clientFor,
+    savedTurnIds: email =>
+      (savedTurnsByEmail.get(email) ?? []).map(turn => turn.turnId),
+    uploadedTurnIds: email => uploadedTurnIdsByEmail.get(email) ?? [],
+    setUploadsWork(works) { uploadsWork = works }
+  }
+}
+
+describe('account history stays with its account', () => {
+  const ALICE = 'alice@example.com'
+  const BOB = 'bob@example.com'
+
+  async function bootAs(server, email, storage, idPrefix) {
+    const address = fakeAddress()
+    const app = bootApp({
+      storage,
+      idPrefix,
+      account: server.clientFor(email),
+      browserWindow: {
+        confirm: () => true,
+        location: address.location,
+        history: address.history
+      }
+    })
+    await app.waitForAccount()
+    return app
+  }
+
+  // The upload's result is handled after the chat moves on.
+  const uploadsSettle = () => new Promise(resolve => setImmediate(resolve))
+
+  test('after Alice logs out, Bob on the same browser gets none of her turns',
+    async () => {
+      const server = fakeAccountServer()
+      const storage = new Map()
+      const alice = await bootAs(server, ALICE, storage, 'alice-')
+      await alice.send('do my homework')
+      const aliceTurnId = alice.lastTurn().turnId
+      await uploadsSettle()
+
+      await alice.logOut()
+      assert.equal(alice.historyLength(), 0)
+      assert.deepEqual(alice.savedTurns(), [])
+
+      const bob = await bootAs(server, BOB, storage, 'bob-')
+      await uploadsSettle()
+      assert.equal(bob.historyLength(), 0)
+      assert.deepEqual(server.uploadedTurnIds(BOB), [])
+      assert.deepEqual(server.savedTurnIds(ALICE), [aliceTurnId])
+    })
+
+  test('when Alice never logged out, Bob logging in removes her turns here',
+    async () => {
+      const server = fakeAccountServer()
+      const storage = new Map()
+      const alice = await bootAs(server, ALICE, storage, 'alice-')
+      await alice.send('do my homework')
+      await uploadsSettle()
+
+      const bob = await bootAs(server, BOB, storage, 'bob-')
+      await uploadsSettle()
+      assert.equal(bob.historyLength(), 0)
+      assert.deepEqual(server.uploadedTurnIds(BOB), [])
+
+      await bob.send('write my essay')
+      await uploadsSettle()
+      assert.equal(server.savedTurnIds(BOB).length, 1)
+      assert.ok(server.savedTurnIds(BOB)[0].startsWith('bob-'))
+    })
+
+  test('a turn cleared on one device is not uploaded again by another', async () => {
+    const server = fakeAccountServer()
+    const laptop = new Map()
+    const phone = new Map()
+    const onLaptop = await bootAs(server, ALICE, laptop, 'laptop-')
+    await onLaptop.send('do my homework')
+    await uploadsSettle()
+    const onPhone = await bootAs(server, ALICE, phone, 'phone-')
+    assert.equal(onPhone.historyLength(), 1)
+
+    await onLaptop.clearHistory()
+    assert.deepEqual(server.savedTurnIds(ALICE), [])
+
+    const onPhoneAgain = await bootAs(server, ALICE, phone, 'phone-again-')
+    await uploadsSettle()
+    assert.equal(onPhoneAgain.historyLength(), 0)
+    assert.deepEqual(server.savedTurnIds(ALICE), [])
+  })
+
+  test('a turn whose upload failed still goes up at the next load', async () => {
+    const server = fakeAccountServer()
+    const storage = new Map()
+    server.setUploadsWork(false)
+    const first = await bootAs(server, ALICE, storage, 'first-')
+    await first.send('do my homework')
+    const turnId = first.lastTurn().turnId
+    await uploadsSettle()
+    assert.deepEqual(server.savedTurnIds(ALICE), [])
+
+    server.setUploadsWork(true)
+    await bootAs(server, ALICE, storage, 'second-')
+    await uploadsSettle()
+    assert.deepEqual(server.savedTurnIds(ALICE), [turnId])
+  })
+
+  test('logging out tries once more to upload turns that did not go up', async () => {
+    const server = fakeAccountServer()
+    const storage = new Map()
+    server.setUploadsWork(false)
+    const alice = await bootAs(server, ALICE, storage, 'alice-')
+    await alice.send('do my homework')
+    const turnId = alice.lastTurn().turnId
+    await uploadsSettle()
+
+    server.setUploadsWork(true)
+    await alice.logOut()
+    assert.deepEqual(server.savedTurnIds(ALICE), [turnId])
+  })
+
+  test('turns made while logged out still join the account at login', async () => {
+    const server = fakeAccountServer()
+    const storage = new Map()
+    const anonymous = bootApp({ storage, idPrefix: 'anon-' })
+    await anonymous.send('asked before logging in')
+    const turnId = anonymous.lastTurn().turnId
+
+    await bootAs(server, ALICE, storage, 'alice-')
+    await uploadsSettle()
+    assert.deepEqual(server.savedTurnIds(ALICE), [turnId])
   })
 })

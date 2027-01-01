@@ -11,6 +11,7 @@ import { containsHangul } from './text.js'
 export const HISTORY_LIMIT = 60
 export const HISTORY_KEY = 'unemployedgpt.v2'
 export const LEGACY_HISTORY_KEY = 'lazy1'
+export const ACCOUNT_SYNC_KEY = 'unemployedgpt.account-sync.v1'
 
 const SCHEMA_VERSION = 2
 const APPEARANCE_KEY = 'appearance'
@@ -67,16 +68,63 @@ export function completeLegacyMigration(storage, savedState) {
 // account's copy of a turn wins (a vote changed on another device), turns
 // only here are kept and returned as localOnlyTurns to be uploaded, and the
 // newest HISTORY_LIMIT remain, newest first (turns without a time last).
-export function mergeSavedTurns(localTurns, accountTurns, createId) {
+// syncedTurnIds are turns this device already saw in the account: one that is
+// missing there now was deleted on another device, so it is dropped here too
+// instead of being uploaded again.
+export function mergeSavedTurns(localTurns, accountTurns, createId,
+  syncedTurnIds = new Set()) {
   const validAccountTurns = accountTurns
     .map(turn => validateTurn(turn, createId))
     .filter(Boolean)
   const accountTurnIds = new Set(validAccountTurns.map(turn => turn.turnId))
-  const localOnlyTurns = localTurns.filter(turn => !accountTurnIds.has(turn.turnId))
+  const localOnlyTurns = localTurns.filter(turn =>
+    !accountTurnIds.has(turn.turnId) && !syncedTurnIds.has(turn.turnId))
   const turns = [...validAccountTurns, ...localOnlyTurns]
     .sort(newestFirst)
     .slice(0, HISTORY_LIMIT)
   return { turns, localOnlyTurns }
+}
+
+// ---- Which turns are in which account ------------------------------------
+
+// The device remembers which of its saved turns are in which account, so that
+// one person's turns are never uploaded into another person's account after a
+// logout or an expired login, and a turn deleted on another device is not
+// uploaded again. The account is kept as a SHA-256 of its email address.
+const ACCOUNT_SYNC_SCHEMA_VERSION = 1
+const ACCOUNT_KEY_PATTERN = /^[0-9a-f]{64}$/
+
+export async function accountKeyFor(email) {
+  const emailBytes = new TextEncoder().encode(email.trim().toLowerCase())
+  const digest = await crypto.subtle.digest('SHA-256', emailBytes)
+  const digestBytes = [...new Uint8Array(digest)]
+  return digestBytes.map(byte => byte.toString(16).padStart(2, '0')).join('')
+}
+
+// { accountKey, turnIds } with turnIds a Set, or null when nothing readable is
+// stored.
+export function loadAccountSync(storage) {
+  const stored = parseJson(readText(storage, ACCOUNT_SYNC_KEY))
+  const isReadable = isPlainObject(stored) &&
+    stored.schemaVersion === ACCOUNT_SYNC_SCHEMA_VERSION &&
+    ACCOUNT_KEY_PATTERN.test(stored.accountKey) &&
+    Array.isArray(stored.turnIds)
+  if (!isReadable) return null
+  const turnIds = stored.turnIds.filter(turnId => nonEmptyString(turnId) !== null)
+  return { accountKey: stored.accountKey, turnIds: new Set(turnIds) }
+}
+
+export function saveAccountSync(storage, { accountKey, turnIds }) {
+  const stored = {
+    schemaVersion: ACCOUNT_SYNC_SCHEMA_VERSION,
+    accountKey,
+    turnIds: [...turnIds]
+  }
+  return writeText(storage, ACCOUNT_SYNC_KEY, JSON.stringify(stored))
+}
+
+export function removeAccountSync(storage) {
+  return removeKey(storage, ACCOUNT_SYNC_KEY)
 }
 
 function newestFirst(turn, otherTurn) {
