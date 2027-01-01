@@ -29,7 +29,11 @@ security add-generic-password -a "$USER" -s anthropic-api-key -w
 ANTHROPIC_API_KEY="$(security find-generic-password -s anthropic-api-key -w)" npm run dev
 ```
 
-터미널에 `Claude chat: ready`가 나오면 브라우저에서 설정 → "Claude로 새 대화"를 누릅니다. 안내를 확인하고 시작하면 새 채팅이 열리고 상단에 Claude가 표시됩니다. 보낼 때마다 지금 입력, 이 대화의 최근 문답 최대 6개, 말투와 이름이 Anthropic으로 가고 비용이 생길 수 있습니다. 모델은 claude-haiku-5-5입니다. "로컬로 돌아가기", 새 채팅, 임시 채팅, 저장된 채팅 열기, 기록 삭제, 새로고침 중 하나를 하면 Claude 대화가 끝납니다. 저장된 대화를 다시 보내지는 않습니다.
+터미널에 `Claude chat: ready (claude-opus-5-6)`가 나오면 브라우저에서 설정 → "Claude로 새 대화"를 누릅니다. 안내를 확인하고 시작하면 새 채팅이 열리고 상단에 Claude가 표시됩니다. 보낼 때마다 지금 입력, 이 대화의 최근 문답 최대 6개, 말투와 이름이 Anthropic으로 가고 비용이 생길 수 있습니다.
+
+기본 모델은 claude-opus-5-6입니다(Phase 6B 블라인드 평가 결과). `UNEMPLOYEDGPT_CLAUDE_MODEL=claude-sonnet-5-6`처럼 서버 환경변수로 claude-sonnet-5-6이나 claude-haiku-5-5를 고를 수 있고, 그 밖의 값이면 서버가 시작하지 않습니다. 세 모델 모두 같은 설정(effort low, max_tokens 1024)으로 부릅니다. Opus는 토큰당 가격이 Haiku의 40배입니다. 지금 쓰는 모델은 `/api/status`의 `model`에서 볼 수 있습니다. 터미널에는 요청마다 결과, 모델, 메시지 개수, 걸린 시간이 한 줄씩 나오고, 대화 원문과 키는 남지 않습니다. 실제로 답한 모델은 사용 기록(`reply_shown`)의 `generatorVersion`에도 남습니다.
+
+"로컬로 돌아가기", 새 채팅, 임시 채팅, 저장된 채팅 열기, 기록 삭제, 새로고침 중 하나를 하면 Claude 대화가 끝납니다. 저장된 대화를 다시 보내지는 않습니다.
 
 Claude Code가 설치돼 있다면 같은 폴더에서 다른 터미널을 열고 `claude`를 실행합니다. 첫 작업은 다음처럼 요청할 수 있습니다.
 

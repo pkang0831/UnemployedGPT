@@ -1,12 +1,14 @@
 // The local API behind the Claude chat: GET /api/status and POST /api/chat.
 // For personal testing on this machine only. A request must come from the page
 // this server serves, at most one goes to Anthropic at a time, and only a few
-// per minute. Nothing is logged: not the key, the chat text or upstream errors.
+// per minute. Each chat request logs one line (status, model, message count,
+// time), never the key, the chat text or upstream error bodies.
 
 import { isUrgentMessage } from '../dist/safety.js'
 import { isPassSignal } from '../dist/model.js'
 import { MOODS, PERSONAS } from '../dist/content.js'
 import { buildSystemPrompt, PROMPT_VERSION } from './claude-prompt.js'
+import { ALLOWED_CLAUDE_MODELS, DEFAULT_CLAUDE_MODEL } from './anthropic.js'
 
 export const CHAT_PATH = '/api/chat'
 export const STATUS_PATH = '/api/status'
@@ -28,10 +30,15 @@ const LANGUAGES = ['en', 'ko']
 export function createChatApi({
   port,
   credentials,
+  model = DEFAULT_CLAUDE_MODEL,
   requestReply,
   now,
-  upstreamTimeoutMs = UPSTREAM_TIMEOUT_MS
+  upstreamTimeoutMs = UPSTREAM_TIMEOUT_MS,
+  log = () => {}
 }) {
+  if (!ALLOWED_CLAUDE_MODELS.includes(model)) {
+    throw new Error(`Claude model ${JSON.stringify(model)} is not allowed.`)
+  }
   const allowedHosts = [`127.0.0.1:${port}`, `localhost:${port}`]
   const allowedOrigins = allowedHosts.map(host => 'http://' + host)
   let upstreamRequestsInFlight = 0
@@ -42,20 +49,26 @@ export function createChatApi({
   }
 
   async function handle(request, response, path) {
+    // Filled in while answering, for the log line; it never holds chat text.
+    const details = {}
+    let statusCode = 500
+    let body = errorBody('server_error')
     try {
-      const [statusCode, body] = await respond(request, response, path)
-      sendJson(response, statusCode, body)
+      ;[statusCode, body] = await respond(request, response, path, details)
     } catch {
-      sendJson(response, 500, errorBody('server_error'))
+      // Answered with the server_error set above.
     }
+    sendJson(response, statusCode, body)
+    if (path === CHAT_PATH) log(chatLogLine(statusCode, body, details))
   }
 
-  async function respond(request, response, path) {
+  async function respond(request, response, path, details) {
     if (!isFromThisPage(request)) return [403, errorBody('forbidden_origin')]
     if (path === STATUS_PATH) {
       if (request.method !== 'GET') return [405, errorBody('method_not_allowed')]
-      // Only whether a key is set. Nothing is sent to check it.
-      return [200, { claude: credentials ? 'ready' : 'not_configured' }]
+      // Whether a key is set, and which model the chat uses. Nothing is sent
+      // to check either.
+      return [200, { claude: credentials ? 'ready' : 'not_configured', model }]
     }
 
     if (request.method !== 'POST') return [405, errorBody('method_not_allowed')]
@@ -64,6 +77,7 @@ export function createChatApi({
     if (bodyText === null) return [413, errorBody('too_large')]
     const chatRequest = parseChatRequest(bodyText)
     if (!chatRequest) return [400, errorBody('invalid_request')]
+    details.messageCount = chatRequest.messages.length
 
     // The page checks this first. Checking again here means no urgent message
     // reaches Anthropic, even from an outdated page.
@@ -77,7 +91,7 @@ export function createChatApi({
 
     upstreamRequestsInFlight += 1
     try {
-      return await askClaude(chatRequest, response)
+      return await askClaude(chatRequest, response, details)
     } finally {
       upstreamRequestsInFlight -= 1
     }
@@ -104,7 +118,7 @@ export function createChatApi({
     return true
   }
 
-  async function askClaude(chatRequest, response) {
+  async function askClaude(chatRequest, response, details) {
     const abortController = new AbortController()
     let timedOut = false
     const timeoutId = setTimeout(() => {
@@ -116,13 +130,18 @@ export function createChatApi({
       if (!response.writableEnded) abortController.abort()
     }
     response.on('close', stopWhenPageLeaves)
+    const startedAt = now()
+    details.requestedModel = model
     try {
       const result = await requestReply({
         credentials,
+        model,
         system: buildSystemPrompt(chatRequest),
         messages: chatRequest.messages,
         signal: abortController.signal
       })
+      details.answeredModel = result.model ?? null
+      details.upstreamMs = now() - startedAt
       return toPageResult(result, timedOut)
     } finally {
       clearTimeout(timeoutId)
@@ -131,6 +150,26 @@ export function createChatApi({
   }
 
   return { handles, handle }
+}
+
+// One line per chat request, for example
+// "Claude chat 200 replied · claude-opus-5-6 · 3 messages · 1234 ms".
+// Only the outcome, the model ids, the message count and the time.
+function chatLogLine(statusCode, body, details) {
+  const outcome = body.status === 'error'
+    ? body.code
+    : [body.status, body.reason].filter(Boolean).join(' ')
+  const parts = [`Claude chat ${statusCode} ${outcome}`]
+  if (details.requestedModel) {
+    const answeredBySomeoneElse = details.answeredModel &&
+      details.answeredModel !== details.requestedModel
+    parts.push(answeredBySomeoneElse
+      ? `${details.requestedModel} (answered by ${details.answeredModel})`
+      : details.requestedModel)
+  }
+  if (details.messageCount) parts.push(`${details.messageCount} messages`)
+  if (details.upstreamMs !== undefined) parts.push(`${details.upstreamMs} ms`)
+  return parts.join(' · ')
 }
 
 // What the page gets: a cleaned-up reply, a serious-mode signal or an error

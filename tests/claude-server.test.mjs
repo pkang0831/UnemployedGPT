@@ -1,6 +1,7 @@
 import { describe, test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer, request as httpRequest } from 'node:http'
+import { spawn } from 'node:child_process'
 import {
   createChatApi,
   MAX_BODY_BYTES,
@@ -10,7 +11,10 @@ import {
 import {
   readCredentials,
   requestClaudeReply,
-  CLAUDE_MODEL
+  resolveClaudeModel,
+  DEFAULT_CLAUDE_MODEL,
+  ALLOWED_CLAUDE_MODELS,
+  CLAUDE_MODEL_ENV
 } from '../server/anthropic.js'
 import { PROMPT_VERSION } from '../server/claude-prompt.js'
 
@@ -21,17 +25,19 @@ const SECRET_KEY = 'sk-test-never-shown'
 const servers = []
 after(() => Promise.all(servers.map(server => new Promise(done => server.close(done)))))
 
-const textResult = reply => ({ outcome: 'text', reply, model: CLAUDE_MODEL })
+const textResult = reply => ({ outcome: 'text', reply, model: DEFAULT_CLAUDE_MODEL })
 const failedWith = code => ({ status: 'error', code })
 
 // Starts the chat API on a free port with a fake upstream. replyWith decides
 // each upstream result and may wait for the abort signal.
 async function startChatServer({
   credentials = { apiKey: SECRET_KEY },
+  model,
   replyWith = () => textResult('fine, one line'),
   upstreamTimeoutMs
 } = {}) {
   const upstreamCalls = []
+  const logLines = []
   const clock = { now: 0 }
   let chatApi
   const server = createServer((request, response) => {
@@ -45,14 +51,16 @@ async function startChatServer({
   chatApi = createChatApi({
     port,
     credentials,
+    model,
     now: () => clock.now,
     upstreamTimeoutMs,
+    log: line => logLines.push(line),
     requestReply: async upstreamRequest => {
       upstreamCalls.push(upstreamRequest)
       return replyWith(upstreamRequest)
     }
   })
-  return { port, upstreamCalls, clock }
+  return { port, upstreamCalls, clock, logLines }
 }
 
 function pageHeaders(port) {
@@ -121,7 +129,7 @@ describe('Claude API: a good request', () => {
     assert.deepEqual(answer.body, {
       status: 'replied',
       reply: 'fine, one line',
-      generatorVersion: `${CLAUDE_MODEL}/${PROMPT_VERSION}`
+      generatorVersion: `${DEFAULT_CLAUDE_MODEL}/${PROMPT_VERSION}`
     })
     assert.equal(answer.headers['cache-control'], 'no-store')
     assert.equal(upstreamCalls.length, 1)
@@ -149,8 +157,9 @@ describe('Claude API: a good request', () => {
       ...statusRequest, headers: { origin: undefined }
     })
     const offAnswer = await sendRequest(off.port, statusRequest)
-    assert.deepEqual(readyAnswer.body, { claude: 'ready' })
-    assert.deepEqual(offAnswer.body, { claude: 'not_configured' })
+    const model = 'claude-opus-5-6'
+    assert.deepEqual(readyAnswer.body, { claude: 'ready', model })
+    assert.deepEqual(offAnswer.body, { claude: 'not_configured', model })
     assert.ok(!readyAnswer.text.includes(SECRET_KEY))
     assert.equal(ready.upstreamCalls.length + off.upstreamCalls.length, 0)
   })
@@ -354,7 +363,8 @@ describe('Anthropic request', () => {
   }
   const jsonResponse = (message, status = 200) =>
     new Response(JSON.stringify(message), { status })
-  const endTurn = content => ({ stop_reason: 'end_turn', model: CLAUDE_MODEL, content })
+  const endTurn = content =>
+    ({ stop_reason: 'end_turn', model: DEFAULT_CLAUDE_MODEL, content })
   const okResponse = () => jsonResponse(endTurn([{ type: 'text', text: 'ok' }]))
   const withKey = { apiKey: SECRET_KEY }
 
@@ -374,7 +384,7 @@ describe('Anthropic request', () => {
       'x-api-key': SECRET_KEY
     })
     assert.deepEqual(calls[0].body, {
-      model: 'claude-haiku-5-5',
+      model: 'claude-opus-5-6',
       max_tokens: 1024,
       output_config: { effort: 'low' },
       system: 'system text',
@@ -405,10 +415,10 @@ describe('Anthropic request', () => {
     ['thinking then text', () => jsonResponse(endTurn([
       { type: 'thinking', thinking: '', signature: 'sig' },
       { type: 'text', text: '  어 왜\n불렀어  ' }
-    ])), { outcome: 'text', reply: '어 왜 불렀어', model: CLAUDE_MODEL }],
+    ])), { outcome: 'text', reply: '어 왜 불렀어', model: DEFAULT_CLAUDE_MODEL }],
     ['an unexpected model name', () => jsonResponse({
       ...endTurn([{ type: 'text', text: 'ok' }]), model: '<b>x</b>'
-    }), { outcome: 'text', reply: 'ok', model: CLAUDE_MODEL }],
+    }), { outcome: 'text', reply: 'ok', model: DEFAULT_CLAUDE_MODEL }],
     ['a refusal', () => jsonResponse({ stop_reason: 'refusal', content: [] }),
       { outcome: 'refused' }],
     ['max_tokens', () => jsonResponse({
@@ -447,5 +457,151 @@ describe('Anthropic request', () => {
       fetchImpl
     })
     assert.deepEqual(result, { outcome: 'aborted' })
+  })
+})
+
+describe('Claude model choice (Phase 6C)', () => {
+  test('the default is Opus 5.6, and only the Phase 6B models are allowed', () => {
+    assert.equal(DEFAULT_CLAUDE_MODEL, 'claude-opus-5-6')
+    assert.deepEqual(ALLOWED_CLAUDE_MODELS,
+      ['claude-opus-5-6', 'claude-sonnet-5-6', 'claude-haiku-5-5'])
+    assert.equal(CLAUDE_MODEL_ENV, 'UNEMPLOYEDGPT_CLAUDE_MODEL')
+  })
+
+  test('the environment picks an allowed model; unset or empty is the default', () => {
+    assert.equal(resolveClaudeModel({}), 'claude-opus-5-6')
+    assert.equal(resolveClaudeModel({ [CLAUDE_MODEL_ENV]: '' }), 'claude-opus-5-6')
+    for (const model of ALLOWED_CLAUDE_MODELS) {
+      assert.equal(resolveClaudeModel({ [CLAUDE_MODEL_ENV]: model }), model)
+    }
+  })
+
+  test('a model that is not allowed is refused, naming the allowed ones', () => {
+    for (const model of ['claude-fable-5-2', 'claude-opus-5-6 ', 'gpt-4']) {
+      const allowedList =
+        /not allowed\. Use one of: claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5/
+      const resolve = () => resolveClaudeModel({ [CLAUDE_MODEL_ENV]: model })
+      assert.throws(resolve, allowedList)
+    }
+    assert.throws(() => createChatApi({ port: 1, credentials: null, model: 'gpt-4' }),
+      /not allowed/)
+  })
+
+  test('the configured model is sent and reported in status', async () => {
+    const { port, upstreamCalls } = await startChatServer({
+      model: 'claude-sonnet-5-6',
+      replyWith: ({ model }) => ({ outcome: 'text', reply: 'fine', model })
+    })
+    const status = await sendRequest(port, { method: 'GET', path: '/api/status' })
+    const answer = await sendRequest(port, { body: chatBody() })
+    assert.equal(status.body.model, 'claude-sonnet-5-6')
+    assert.equal(upstreamCalls[0].model, 'claude-sonnet-5-6')
+    assert.equal(answer.body.generatorVersion, `claude-sonnet-5-6/${PROMPT_VERSION}`)
+  })
+
+  test('the reply records the model the API says answered', async () => {
+    const answeringModel = 'claude-opus-5-6-20270101'
+    const { port, logLines } = await startChatServer({
+      replyWith: () => ({ outcome: 'text', reply: 'fine', model: answeringModel })
+    })
+    const answer = await sendRequest(port, { body: chatBody() })
+    assert.equal(answer.body.generatorVersion, `${answeringModel}/${PROMPT_VERSION}`)
+    const answeredLine = /claude-opus-5-6 \(answered by claude-opus-5-6-20270101\)/
+    assert.match(logLines.at(-1), answeredLine)
+  })
+
+  test('the request uses the given model with the Phase 6B parameters', async () => {
+    const calls = []
+    const fetchImpl = async (url, options) => {
+      calls.push(JSON.parse(options.body))
+      const message = {
+        stop_reason: 'end_turn',
+        content: [{ type: 'text', text: 'ok' }]
+      }
+      return new Response(JSON.stringify(message))
+    }
+    const result = await requestClaudeReply({
+      credentials: { apiKey: SECRET_KEY }, model: 'claude-haiku-5-5', system: 's',
+      messages: [], fetchImpl
+    })
+    assert.equal(calls[0].model, 'claude-haiku-5-5')
+    assert.equal(calls[0].max_tokens, 1024)
+    assert.deepEqual(calls[0].output_config, { effort: 'low' })
+    assert.equal(calls[0].thinking, undefined)
+    // Without a model name in the response, the requested one is recorded.
+    assert.equal(result.model, 'claude-haiku-5-5')
+  })
+
+  test('each chat request logs one line: status, model, no text or keys', async () => {
+    const { port, logLines } = await startChatServer()
+    const marker = 'MARKER-private-words'
+    const messagesWithMarker = alternatingMessages(3)
+    messagesWithMarker[2].content = marker
+    const urgentMessages = [{ role: 'user', content: 'kill myself' }]
+    const otherSite = { origin: 'http://evil.example' }
+    await sendRequest(port, { body: chatBody(messagesWithMarker) })
+    await sendRequest(port, { body: chatBody(urgentMessages) })
+    await sendRequest(port, { headers: otherSite, body: chatBody() })
+    await sendRequest(port, { method: 'GET', path: '/api/status' })
+
+    assert.equal(logLines.length, 3)
+    const repliedLine =
+      /^Claude chat 200 replied · claude-opus-5-6 · 3 messages · \d+ ms$/
+    assert.match(logLines[0], repliedLine)
+    assert.equal(logLines[1], 'Claude chat 200 serious input · 1 messages')
+    assert.equal(logLines[2], 'Claude chat 403 forbidden_origin')
+    const logText = logLines.join('\n')
+    for (const secret of [marker, 'kill myself', SECRET_KEY, 'fine, one line']) {
+      assert.ok(!logText.includes(secret), secret)
+    }
+  })
+})
+
+describe('dev server start (Phase 6C)', () => {
+  const devServerPath = new URL('../dev.mjs', import.meta.url).pathname
+
+  // Starts dev.mjs on a free port with only the given variables, and returns
+  // its first line of output (or error output) and exit code.
+  function startDevServer(environment) {
+    return new Promise(resolve => {
+      const child = spawn(process.execPath, [devServerPath], {
+        env: { PATH: process.env.PATH, PORT: '0', ...environment },
+        stdio: ['ignore', 'pipe', 'pipe']
+      })
+      let output = ''
+      const finish = exitCode => resolve({ output, exitCode })
+      const collect = chunk => {
+        output += chunk
+        if (output.includes('\n')) {
+          child.kill()
+          child.once('exit', () => finish(null))
+        }
+      }
+      child.stdout.on('data', collect)
+      child.stderr.on('data', chunk => { output += chunk })
+      child.once('exit', code => finish(code))
+    })
+  }
+
+  test('a model that is not allowed stops the server with a message', async () => {
+    const { output, exitCode } = await startDevServer({
+      ANTHROPIC_API_KEY: 'fake-key-for-start-test',
+      [CLAUDE_MODEL_ENV]: 'claude-fable-5-2'
+    })
+    assert.equal(exitCode, 1)
+    assert.match(output, /UNEMPLOYEDGPT_CLAUDE_MODEL="claude-fable-5-2" is not allowed/)
+    assert.ok(!output.includes('fake-key-for-start-test'))
+  })
+
+  test('the start line names the model and never the key', async () => {
+    const defaultStart =
+      await startDevServer({ ANTHROPIC_API_KEY: 'fake-key-for-start-test' })
+    const sonnetStart = await startDevServer({
+      ANTHROPIC_API_KEY: 'fake-key-for-start-test',
+      [CLAUDE_MODEL_ENV]: 'claude-sonnet-5-6'
+    })
+    assert.match(defaultStart.output, /Claude chat: ready \(claude-opus-5-6\)/)
+    assert.match(sonnetStart.output, /Claude chat: ready \(claude-sonnet-5-6\)/)
+    assert.ok(!defaultStart.output.includes('fake-key-for-start-test'))
   })
 })

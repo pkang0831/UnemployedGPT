@@ -12,7 +12,7 @@ import {
 // that records every request; nothing here uses the network.
 
 const SPACED_OUT_MS = APP_TIMING.rapidWindowMs + 1_000
-const GENERATOR_VERSION = 'claude-haiku-5-5/unemployed-chat-v1'
+const GENERATOR_VERSION = 'claude-opus-5-6/unemployed-chat-v2'
 
 function repliedAnswer(reply) {
   return { status: 'replied', reply, generatorVersion: GENERATOR_VERSION }

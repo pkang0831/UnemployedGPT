@@ -237,3 +237,17 @@ Your tone: <persona.modelRole>. Your current comedy name: <mood.name>. Language 
 ## 11. 실행
 
 README의 "Claude 대화 (선택)"를 따른다. 키는 서버 프로세스의 환경변수로만 넘긴다.
+
+## 12. Phase 6C 변경 (2026-12-31)
+
+Phase 6B 블라인드 평가 결과에 따라 기본 모델을 바꿨다. 위 4장의 모델과 로그 설명은 Phase 5 당시 기준이다.
+
+- 기본 모델: `claude-opus-5-6`
+- `UNEMPLOYEDGPT_CLAUDE_MODEL`로 `claude-sonnet-5-6`, `claude-haiku-5-5` 중에서 바꿀 수 있다. 허용 목록 밖의 값이면 서버가 시작하지 않는다(`server/anthropic.js` `resolveClaudeModel`). `createChatApi`도 허용 목록을 다시 확인한다.
+- 생성 파라미터는 Phase 6B와 같다(effort low, max_tokens 1024, thinking과 샘플링 값은 보내지 않음).
+- 시스템 프롬프트는 Phase 6A의 `unemployed-chat-v2` 그대로다.
+- 확인 방법:
+  - `/api/status`가 `{ claude, model }`을 돌려준다.
+  - 시작 줄에 모델이 나온다(`Claude chat: ready (claude-opus-5-6)`).
+  - 채팅 요청마다 로그 한 줄이 남는다(상태, 요청 모델과 실제로 답한 모델, 메시지 개수, 걸린 시간). 대화 원문, 키, 외부 오류 본문은 남기지 않는다.
+  - 답변의 `generatorVersion`은 API가 알려 준 실제 모델을 쓴다.
