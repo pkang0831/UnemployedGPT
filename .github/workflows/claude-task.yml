@@ -28,13 +28,13 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: feature/phase6c-opus
+          ref: main
           persist-credentials: false
       - id: base
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 24
       - name: Install Claude Code without API credentials
         run: npm install -g @anthropic-ai/claude-code@latest
       - name: Edit only
@@ -92,7 +92,7 @@ jobs:
           path: ${{ runner.temp }}
       - uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 24
       - name: Test without Claude credentials
         run: |
           git apply --index "$RUNNER_TEMP/change.patch"
@@ -117,7 +117,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE: ${{ github.event.issue.number }}
-          BASE: feature/phase6c-opus
+          BASE: main
         run: |
           set -euo pipefail
           branch="claude/issue-$ISSUE-$GITHUB_RUN_ID"
