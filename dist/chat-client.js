@@ -1,6 +1,7 @@
-// The only page code that uses the network. It talks to the local server that
-// served this page (same origin), never to another host, and only when the
-// user opens the Claude chat setting or sends in a Claude chat they started.
+// The page's Claude requests (account-client.js has the login ones). It talks
+// to the server that served this page (same origin), never to another host:
+// one status check when the page starts, then one request per send in a
+// Claude chat.
 
 export const CLIENT_TIMEOUT_MS = 18_000
 
@@ -22,8 +23,9 @@ export async function fetchClaudeStatus() {
   }
 }
 
-// Resolves with { status: 'replied', reply, generatorVersion },
-// { status: 'serious' } or { status: 'error', code }. It never rejects.
+// Resolves with { status: 'replied', reply, generatorVersion } (and
+// creditsNanoUsd after a paid reply), { status: 'serious' } or
+// { status: 'error', code }. It never rejects.
 export async function requestClaudeReply(
   chatRequest,
   { timeoutMs = CLIENT_TIMEOUT_MS } = {}
@@ -58,8 +60,11 @@ export async function requestClaudeReply(
 // Keeps only the expected fields of the server's answer.
 export function readChatAnswer(answer) {
   if (answer?.status === 'replied' && isUsableAnswer(answer)) {
-    const { reply, generatorVersion } = answer
-    return { status: 'replied', reply, generatorVersion }
+    const { reply, generatorVersion, creditsNanoUsd } = answer
+    const replied = { status: 'replied', reply, generatorVersion }
+    // The new balance, after a reply paid with credits.
+    if (Number.isSafeInteger(creditsNanoUsd)) replied.creditsNanoUsd = creditsNanoUsd
+    return replied
   }
   if (answer?.status === 'serious') return { status: 'serious' }
   const hasErrorCode =

@@ -1,6 +1,6 @@
 # Claude 작업 요청과 PR 검토
 
-이 저장소의 기본 브랜치 main에서 issue_comment 이벤트를 받는다. 앱 변경은 feature/phase6c-opus에서 분기한다. 이 브랜치를 통합하거나 삭제할 때 워크플로의 checkout ref와 BASE도 함께 바꾼다. Mac에 켜 둔 Claude Code 세션은 사용하지 않는다.
+이 저장소의 기본 브랜치 main에서 issue_comment 이벤트를 받는다. 앱 변경은 운영 브랜치인 main에서 분기하고 PR도 main으로 연다. 운영 브랜치가 바뀌면 워크플로의 checkout ref와 BASE도 함께 바꾼다. Mac에 켜 둔 Claude Code 세션은 사용하지 않는다.
 
 ## 처음 한 번
 

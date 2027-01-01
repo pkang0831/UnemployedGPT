@@ -1,12 +1,14 @@
 // The local API behind the Claude chat: GET /api/status and POST /api/chat.
 // For personal testing on this machine only. A request must come from the page
 // this server serves, at most one goes to Anthropic at a time, and only a few
-// per minute. Nothing is logged: not the key, the chat text or upstream errors.
+// per minute. Each chat request logs one line (status, model, message count,
+// time), never the key, the chat text or upstream error bodies.
 
 import { isUrgentMessage } from '../dist/safety.js'
 import { isPassSignal } from '../dist/model.js'
 import { MOODS, PERSONAS } from '../dist/content.js'
 import { buildSystemPrompt, PROMPT_VERSION } from './claude-prompt.js'
+import { ALLOWED_CLAUDE_MODELS, DEFAULT_CLAUDE_MODEL } from './anthropic.js'
 
 export const CHAT_PATH = '/api/chat'
 export const STATUS_PATH = '/api/status'
@@ -17,7 +19,17 @@ export const MAX_REPLY_LENGTH = 500
 // Six earlier exchanges plus the new message (context.js).
 export const MAX_MESSAGES = 13
 export const UPSTREAM_TIMEOUT_MS = 15_000
+// With login (quota.js) each person (account or browser) may have one reply
+// in progress and REQUESTS_PER_PERSON_PER_MINUTE a minute, and the server at
+// most MAX_REQUESTS_IN_FLIGHT at once. Without login nobody can be told
+// apart, so everyone shares one person's allowance: one at a time and
+// REQUESTS_PER_MINUTE a minute.
 export const REQUESTS_PER_MINUTE = 20
+export const REQUESTS_PER_PERSON_PER_MINUTE = 10
+export const MAX_REQUESTS_IN_FLIGHT = 30
+const EVERYONE = 'everyone'
+// Old per-person windows are swept once there are this many.
+const MAX_TRACKED_PEOPLE = 5_000
 
 const MINUTE_MS = 60_000
 // Sorted, as hasExactFields compares sorted keys.
@@ -27,35 +39,52 @@ const LANGUAGES = ['en', 'ko']
 
 export function createChatApi({
   port,
+  beta = null,
+  // quota.js on the hosted app with login: free replies and credits. Without
+  // it, the beta's daily call budget (if any) applies instead.
+  quota = null,
   credentials,
+  model = DEFAULT_CLAUDE_MODEL,
   requestReply,
   now,
-  upstreamTimeoutMs = UPSTREAM_TIMEOUT_MS
+  upstreamTimeoutMs = UPSTREAM_TIMEOUT_MS,
+  log = () => {}
 }) {
-  const allowedHosts = [`127.0.0.1:${port}`, `localhost:${port}`]
-  const allowedOrigins = allowedHosts.map(host => 'http://' + host)
-  let upstreamRequestsInFlight = 0
-  let recentUpstreamTimes = []
+  if (!ALLOWED_CLAUDE_MODELS.includes(model)) {
+    throw new Error(`Claude model ${JSON.stringify(model)} is not allowed.`)
+  }
+  const allowedHosts = beta ? [new URL(beta.origin).host] : [`127.0.0.1:${port}`, `localhost:${port}`]
+  const allowedOrigins = beta ? [beta.origin] : allowedHosts.map(host => 'http://' + host)
+  const requestsPerMinute = quota ? REQUESTS_PER_PERSON_PER_MINUTE : REQUESTS_PER_MINUTE
+  // Memory only, so with several servers each one counts its own.
+  const peopleInFlight = new Set()
+  const recentRequestTimes = new Map()
 
   function handles(path) {
     return path === CHAT_PATH || path === STATUS_PATH
   }
 
   async function handle(request, response, path) {
+    // Filled in while answering, for the log line; it never holds chat text.
+    const details = {}
+    let statusCode = 500
+    let body = errorBody('server_error')
     try {
-      const [statusCode, body] = await respond(request, response, path)
-      sendJson(response, statusCode, body)
+      ;[statusCode, body] = await respond(request, response, path, details)
     } catch {
-      sendJson(response, 500, errorBody('server_error'))
+      // Answered with the server_error set above.
     }
+    sendJson(response, statusCode, body)
+    if (path === CHAT_PATH) log(chatLogLine(statusCode, body, details))
   }
 
-  async function respond(request, response, path) {
+  async function respond(request, response, path, details) {
     if (!isFromThisPage(request)) return [403, errorBody('forbidden_origin')]
     if (path === STATUS_PATH) {
       if (request.method !== 'GET') return [405, errorBody('method_not_allowed')]
-      // Only whether a key is set. Nothing is sent to check it.
-      return [200, { claude: credentials ? 'ready' : 'not_configured' }]
+      // Whether a key is set, and which model the chat uses. Nothing is sent
+      // to check either.
+      return [200, { claude: credentials ? 'ready' : 'not_configured', model }]
     }
 
     if (request.method !== 'POST') return [405, errorBody('method_not_allowed')]
@@ -64,6 +93,7 @@ export function createChatApi({
     if (bodyText === null) return [413, errorBody('too_large')]
     const chatRequest = parseChatRequest(bodyText)
     if (!chatRequest) return [400, errorBody('invalid_request')]
+    details.messageCount = chatRequest.messages.length
 
     // The page checks this first. Checking again here means no urgent message
     // reaches Anthropic, even from an outdated page.
@@ -72,14 +102,45 @@ export function createChatApi({
       return [200, { status: 'serious', reason: 'input' }]
     }
     if (!credentials) return [503, errorBody('not_configured')]
-    if (upstreamRequestsInFlight > 0) return [429, errorBody('busy')]
-    if (!takeRateLimitSlot()) return [429, errorBody('rate_limited')]
+    let person = null
+    if (quota) {
+      try {
+        person = await quota.identify(request, response)
+      } catch {
+        return [503, errorBody('quota_unavailable')]
+      }
+    }
+    const personKey = person?.personKey ?? EVERYONE
+    // Checked and marked with no await in between, so two requests of one
+    // person cannot both get through.
+    if (peopleInFlight.size >= MAX_REQUESTS_IN_FLIGHT) return [429, errorBody('busy')]
+    if (peopleInFlight.has(personKey)) return [429, errorBody('busy')]
+    if (!takeRateLimitSlot(personKey)) return [429, errorBody('rate_limited')]
 
-    upstreamRequestsInFlight += 1
+    peopleInFlight.add(personKey)
     try {
-      return await askClaude(chatRequest, response)
+      let payment = null
+      if (quota) {
+        try {
+          payment = await quota.reserve(person)
+        } catch {
+          return [503, errorBody('quota_unavailable')]
+        }
+        details.payment = payment.source ?? payment.refusal
+        if (payment.refusal) return [402, errorBody(payment.refusal)]
+      } else if (beta && !beta.reserve()) {
+        return [429, errorBody('daily_limit')]
+      }
+      const [statusCode, body] = await askClaude(chatRequest, response, details)
+      if (payment?.source === 'credits' && body.status === 'replied') {
+        const charged =
+          await quota.charge(payment, details.answeredModel, details.meter)
+        details.charge = charged.outcome
+        if (charged.outcome === 'charged') body.creditsNanoUsd = charged.creditsNanoUsd
+      }
+      return [statusCode, body]
     } finally {
-      upstreamRequestsInFlight -= 1
+      peopleInFlight.delete(personKey)
     }
   }
 
@@ -95,16 +156,22 @@ export function createChatApi({
     return allowedOrigins.includes(origin)
   }
 
-  function takeRateLimitSlot() {
+  function takeRateLimitSlot(personKey) {
     const currentTime = now()
-    recentUpstreamTimes =
-      recentUpstreamTimes.filter(time => currentTime - time < MINUTE_MS)
-    if (recentUpstreamTimes.length >= REQUESTS_PER_MINUTE) return false
-    recentUpstreamTimes.push(currentTime)
+    const isRecent = time => currentTime - time < MINUTE_MS
+    if (recentRequestTimes.size > MAX_TRACKED_PEOPLE) {
+      for (const [key, times] of recentRequestTimes) {
+        if (!times.some(isRecent)) recentRequestTimes.delete(key)
+      }
+    }
+    const recentTimes = (recentRequestTimes.get(personKey) ?? []).filter(isRecent)
+    if (recentTimes.length >= requestsPerMinute) return false
+    recentTimes.push(currentTime)
+    recentRequestTimes.set(personKey, recentTimes)
     return true
   }
 
-  async function askClaude(chatRequest, response) {
+  async function askClaude(chatRequest, response, details) {
     const abortController = new AbortController()
     let timedOut = false
     const timeoutId = setTimeout(() => {
@@ -116,14 +183,21 @@ export function createChatApi({
       if (!response.writableEnded) abortController.abort()
     }
     response.on('close', stopWhenPageLeaves)
+    const startedAt = now()
+    details.requestedModel = model
     try {
       const result = await requestReply({
         credentials,
+        model,
         system: buildSystemPrompt(chatRequest),
         messages: chatRequest.messages,
         signal: abortController.signal
       })
-      return toPageResult(result, timedOut)
+      details.answeredModel = result.model ?? null
+      details.upstreamMs = now() - startedAt
+      const page = toPageResult(result, timedOut)
+      if (result.meter && page[1].status === 'replied') details.meter = result.meter
+      return page
     } finally {
       clearTimeout(timeoutId)
       response.off('close', stopWhenPageLeaves)
@@ -131,6 +205,33 @@ export function createChatApi({
   }
 
   return { handles, handle }
+}
+
+// One line per chat request, for example
+// "Claude chat 200 replied · claude-opus-5-6 · 3 messages · 1234 ms".
+// Only the outcome, the model ids, the message count, the time, numeric usage
+// and who paid (free or credits, and whether the charge went through).
+function chatLogLine(statusCode, body, details) {
+  const outcome = body.status === 'error'
+    ? body.code
+    : [body.status, body.reason].filter(Boolean).join(' ')
+  const parts = [`Claude chat ${statusCode} ${outcome}`]
+  if (details.requestedModel) {
+    const answeredBySomeoneElse = details.answeredModel &&
+      details.answeredModel !== details.requestedModel
+    parts.push(answeredBySomeoneElse
+      ? `${details.requestedModel} (answered by ${details.answeredModel})`
+      : details.requestedModel)
+  }
+  if (details.messageCount) parts.push(`${details.messageCount} messages`)
+  if (details.upstreamMs !== undefined) parts.push(`${details.upstreamMs} ms`)
+  if (details.meter) {
+    const { input, output, cost, quote } = details.meter
+    parts.push(`tokens=${input}/${output} cost_nanoUSD=${cost} shadow_nanoUSD=${quote}`)
+  }
+  if (details.payment) parts.push('paid by ' + details.payment)
+  if (details.charge) parts.push(details.charge)
+  return parts.join(' · ')
 }
 
 // What the page gets: a cleaned-up reply, a serious-mode signal or an error
@@ -175,7 +276,7 @@ function codeForUpstreamStatus(httpStatus) {
 
 // ---- Request checks --------------------------------------------------------
 
-function isJsonRequest(request) {
+export function isJsonRequest(request) {
   const contentType = request.headers['content-type'] ?? ''
   const mediaType = contentType.split(';')[0].trim().toLowerCase()
   return mediaType === 'application/json'
@@ -183,16 +284,16 @@ function isJsonRequest(request) {
 
 // Resolves with the body text, or null when it is too large or unreadable.
 // A too-large body is still read to the end so the answer can be sent.
-function readBody(request) {
+export function readBody(request, maxBytes = MAX_BODY_BYTES) {
   return new Promise(resolve => {
     const chunks = []
     let receivedBytes = 0
     request.on('data', chunk => {
       receivedBytes += chunk.length
-      if (receivedBytes <= MAX_BODY_BYTES) chunks.push(chunk)
+      if (receivedBytes <= maxBytes) chunks.push(chunk)
     })
     request.on('end', () => {
-      if (receivedBytes > MAX_BODY_BYTES) resolve(null)
+      if (receivedBytes > maxBytes) resolve(null)
       else resolve(Buffer.concat(chunks).toString('utf8'))
     })
     request.on('error', () => resolve(null))
@@ -244,11 +345,11 @@ function hasExactFields(value, fields) {
 
 // ---- Responses -------------------------------------------------------------
 
-function errorBody(code) {
+export function errorBody(code) {
   return { status: 'error', code }
 }
 
-function sendJson(response, statusCode, body) {
+export function sendJson(response, statusCode, body) {
   if (response.destroyed || response.writableEnded) return
   response.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',

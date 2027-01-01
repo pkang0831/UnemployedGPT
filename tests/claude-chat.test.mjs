@@ -8,11 +8,12 @@ import {
   fetchClaudeStatus
 } from '../dist/chat-client.js'
 
-// Phase 5: the Claude chat in the app. The local server is replaced by a fake
-// that records every request; nothing here uses the network.
+// The Claude chat in the app (Phase 5; the default since 2027-01-01). The local
+// server is replaced by a fake that records every request; nothing here uses
+// the network.
 
 const SPACED_OUT_MS = APP_TIMING.rapidWindowMs + 1_000
-const GENERATOR_VERSION = 'claude-haiku-5-5/unemployed-chat-v1'
+const GENERATOR_VERSION = 'claude-opus-5-6/unemployed-chat-v4'
 
 function repliedAnswer(reply) {
   return { status: 'replied', reply, generatorVersion: GENERATOR_VERSION }
@@ -22,8 +23,9 @@ function errorAnswer(code) {
   return { status: 'error', code }
 }
 
-// answers is a queue of results (or functions of the request); when it runs
-// out, or holds undefined, the fake replies with text built from the request.
+// status may be a promise, for a server that has not answered yet. answers is
+// a queue of results (or functions of the request); when it runs out, or holds
+// undefined, the fake replies with text built from the request.
 function fakeClaude({ status = 'ready', answers = [] } = {}) {
   const requests = []
   return {
@@ -50,7 +52,7 @@ function heldAnswer() {
 async function bootClaudeChat(claudeOptions = {}, appOptions = {}) {
   const claude = fakeClaude(claudeOptions)
   const app = bootApp({ claude, ...appOptions })
-  await app.startClaudeChat()
+  await app.waitForClaudeStatus()
   return { app, claude }
 }
 
@@ -66,100 +68,122 @@ function contentsOf(messages, role) {
     .map(message => message.content)
 }
 
-describe('Claude chat: off unless the user starts one', () => {
-  test('a normal chat stays local even when the server has a key', async () => {
-    const claude = fakeClaude()
-    const app = bootApp({ claude })
-    await sendSpacedOut(app, ['ㅎㅇ', 'tell me a story'])
-    assert.equal(claude.requests.length, 0)
-    assert.equal(app.lastTurn().generator, 'scripted')
-    assert.equal(app.isClaudeMode(), false)
-  })
-
-  test('without a key the setting explains and offers nothing to start', async () => {
-    const claude = fakeClaude({ status: 'not_configured' })
-    const app = bootApp({ claude })
-    await app.openClaudeSetup()
-    assert.equal(app.toast(), 'The local server has no Claude key.')
-    assert.throws(() => app.cancelClaudeSetup(), /No button titled "Cancel"/)
-    await app.send('tell me a story')
-    assert.equal(claude.requests.length, 0)
-  })
-
-  test('without the local server the setting is not offered', async () => {
-    const app = bootApp()
-    const missingSetting = /No button titled "New chat with Claude"/
-    await assert.rejects(app.openClaudeSetup(), missingSetting)
-  })
-
-  test('cancelling the notice changes nothing', async () => {
-    const claude = fakeClaude()
-    const app = bootApp({ claude })
-    await app.send('tell me a story')
-    const chatIdBefore = app.currentChatId()
-    const turnsBefore = app.chatTurns()
-
-    await app.openClaudeSetup()
-    app.cancelClaudeSetup()
-
-    assert.equal(app.currentChatId(), chatIdBefore)
-    assert.deepEqual(app.chatTurns(), turnsBefore)
-    assert.equal(app.isClaudeMode(), false)
-    await app.send('and another')
-    assert.equal(claude.requests.length, 0)
-  })
-
-  test('starting opens a new chat in Claude mode', async () => {
-    const claude = fakeClaude()
-    const app = bootApp({ claude })
-    await app.send('an earlier local question')
-    const localChatId = app.currentChatId()
-
-    await app.startClaudeChat()
-
+describe('Claude chat: the default once the local server is ready', () => {
+  test('a normal chat uses Claude when the server has a key', async () => {
+    const { app, claude } = await bootClaudeChat()
     assert.equal(app.isClaudeMode(), true)
-    assert.notEqual(app.currentChatId(), localChatId)
-    assert.deepEqual(app.chatTurns(), [])
     await app.send('ㅎㅇ')
     assert.equal(claude.requests.length, 1)
     assert.equal(app.lastTurn().generator, 'claude')
   })
 
-  const waysOut = [
-    ['back to local', app => app.returnToLocal()],
-    ['a new chat', app => app.startNewChat()],
-    ['a temporary chat', app => app.toggleTemporaryChat()],
-    ['clearing history', app => app.clearHistory()],
-    ['opening the saved Claude chat', app => app.openSavedChat('ㅎㅇ')]
+  test('until the server answers, sends stay local and are not context', async () => {
+    let answerStatus
+    const pendingStatus = new Promise(resolve => { answerStatus = resolve })
+    const claude = fakeClaude({ status: pendingStatus })
+    const app = bootApp({ claude })
+    await sendSpacedOut(app, ['tell me a story'])
+    assert.equal(claude.requests.length, 0)
+    assert.equal(app.isClaudeMode(), false)
+
+    answerStatus('ready')
+    await app.waitForClaudeStatus()
+    assert.equal(app.isClaudeMode(), true)
+    await app.send('next')
+    assert.deepEqual(claude.requests[0].messages, [{ role: 'user', content: 'next' }])
+  })
+
+  const serverStates = [
+    ['not_configured', 'The app server has no Claude key, so replies stay local.'],
+    ['unavailable',
+      'Claude is unavailable. Replies stay local.']
   ]
-  for (const [description, leave] of waysOut) {
-    test(`${description} ends Claude mode, and later sends stay local`, async () => {
-      const { app, claude } = await bootClaudeChat()
-      await app.send('ㅎㅇ')
-      app.advanceClock(SPACED_OUT_MS)
-
-      leave(app)
-
+  for (const [status, message] of serverStates) {
+    test(`${status}: chats stay local and a toast says why`, async () => {
+      const { app, claude } = await bootClaudeChat({ status })
+      assert.equal(app.toast(), message)
       assert.equal(app.isClaudeMode(), false)
       await app.send('tell me a story')
-      assert.equal(claude.requests.length, 1)
-      assert.notEqual(app.lastTurn().generator, 'claude')
+      assert.equal(claude.requests.length, 0)
+      assert.equal(app.lastTurn().generator, 'scripted')
     })
   }
 
-  test('a reload ends Claude mode but keeps the saved Claude turns', async () => {
+  test('without the Claude client the app stays local and quiet', async () => {
+    const app = bootApp()
+    await app.waitForClaudeStatus()
+    assert.equal(app.isClaudeMode(), false)
+    assert.ok(!String(app.toast()).includes('Claude'))
+  })
+
+  test('back to local opens a local chat; a new chat uses Claude again', async () => {
+    const { app, claude } = await bootClaudeChat()
+    await sendSpacedOut(app, ['ㅎㅇ'])
+    const claudeChatId = app.currentChatId()
+
+    app.returnToLocal()
+    assert.equal(app.isClaudeMode(), false)
+    assert.notEqual(app.currentChatId(), claudeChatId)
+    assert.deepEqual(app.chatTurns(), [])
+    await sendSpacedOut(app, ['tell me a story'])
+    assert.equal(claude.requests.length, 1)
+    assert.equal(app.lastTurn().generator, 'scripted')
+
+    app.startNewChat()
+    assert.equal(app.isClaudeMode(), true)
+    await app.send('again')
+    assert.deepEqual(claude.requests[1].messages, [{ role: 'user', content: 'again' }])
+  })
+
+  test('a temporary chat stays local; leaving it returns to Claude', async () => {
+    const { app, claude } = await bootClaudeChat()
+    app.toggleTemporaryChat()
+    assert.equal(app.isClaudeMode(), false)
+    await sendSpacedOut(app, ['tell me a story'])
+    assert.equal(claude.requests.length, 0)
+
+    app.toggleTemporaryChat()
+    assert.equal(app.isClaudeMode(), true)
+    await app.send('ㅎㅇ')
+    assert.equal(claude.requests.length, 1)
+  })
+
+  test('clearing history opens a Claude chat with no context', async () => {
+    const { app, claude } = await bootClaudeChat()
+    await sendSpacedOut(app, ['ㅎㅇ'])
+    app.clearHistory()
+    assert.equal(app.isClaudeMode(), true)
+    assert.equal(app.historyLength(), 0)
+    await app.send('tell me a story')
+    assert.deepEqual(claude.requests[1].messages,
+      [{ role: 'user', content: 'tell me a story' }])
+  })
+
+  test('a saved chat continues with Claude and its own exchanges', async () => {
+    const { app, claude } = await bootClaudeChat()
+    await sendSpacedOut(app, ['ㅎㅇ'])
+    app.startNewChat()
+    await sendSpacedOut(app, ['MARKER-other chat'])
+
+    app.openSavedChat('ㅎㅇ')
+    assert.equal(app.isClaudeMode(), true)
+    await app.send('next')
+    const lastMessages = claude.requests.at(-1).messages
+    assert.deepEqual(contentsOf(lastMessages, 'user'), ['ㅎㅇ', 'next'])
+    assert.ok(!JSON.stringify(lastMessages).includes('MARKER'))
+  })
+
+  test('after a reload chats use Claude again', async () => {
     const storage = new Map()
-    const claude = fakeClaude()
-    const app = bootApp({ claude, storage })
-    await app.startClaudeChat()
+    const { app } = await bootClaudeChat({}, { storage })
     await app.send('ㅎㅇ')
 
-    const reloadedApp = bootApp({ claude, storage })
-    assert.equal(reloadedApp.isClaudeMode(), false)
+    const { app: reloadedApp, claude } = await bootClaudeChat({}, { storage })
+    assert.equal(reloadedApp.isClaudeMode(), true)
     assert.equal(reloadedApp.savedTurns()[0].generator, 'claude')
     reloadedApp.openSavedChat('ㅎㅇ')
     await reloadedApp.send('next')
-    assert.equal(claude.requests.length, 1)
+    assert.equal(claude.requests[0].messages.length, 3)
   })
 
   test('an urgent message gets serious mode without any request', async () => {
@@ -200,14 +224,16 @@ describe('Claude chat: what is sent', () => {
   })
 
   test('text from other chats never appears in a request', async () => {
-    const claude = fakeClaude()
-    const app = bootApp({ claude })
+    const { app, claude } = await bootClaudeChat()
+    app.returnToLocal()
     await sendSpacedOut(app, ['MARKER-local-chat question'])
-    await app.startClaudeChat()
+    app.toggleTemporaryChat()
+    await sendSpacedOut(app, ['MARKER-temporary question'])
+    app.startNewChat()
     await sendSpacedOut(app, ['first', 'second'])
     app.returnToLocal()
     await sendSpacedOut(app, ['MARKER-second-local'])
-    await app.startClaudeChat()
+    app.startNewChat()
     await sendSpacedOut(app, ['third'])
 
     const sentText = JSON.stringify(claude.requests)
@@ -267,7 +293,8 @@ describe('Claude chat: what is sent', () => {
   })
 
   test('a local chat keeps a retry button on every reply', async () => {
-    const app = bootApp({ claude: fakeClaude() })
+    const { app } = await bootClaudeChat()
+    app.returnToLocal()
     await sendSpacedOut(app, ['first', 'second', 'third'])
     const retryButtons = app.buttonTitlesCreatedBy(() => app.upvoteLatestReply())
       .filter(title => title === 'Try again')
@@ -433,16 +460,6 @@ describe('Claude chat: while a request runs', () => {
     assert.equal(app.lastTurn().reply, '어 왜')
     assert.equal(app.savedTurns().length, 1)
   })
-
-  test('after clearing history a new chat is local', async () => {
-    const { app, claude } = await bootClaudeChat()
-    await sendSpacedOut(app, ['ㅎㅇ'])
-    app.clearHistory()
-    assert.equal(app.isClaudeMode(), false)
-    assert.equal(app.historyLength(), 0)
-    await app.send('tell me a story')
-    assert.equal(claude.requests.length, 1)
-  })
 })
 
 describe('Claude chat: the page client', () => {
@@ -499,7 +516,12 @@ describe('Claude chat: the page client', () => {
       [{ status: 'serious', reason: 'pass' }, { status: 'serious' }],
       [errorAnswer('rate_limited'), errorAnswer('rate_limited')],
       [errorAnswer('Some Text!'), unusable],
-      [null, unusable]
+      [null, unusable],
+      // The balance after a reply paid with credits, if it is a whole number.
+      [{ ...repliedAnswer('ok'), creditsNanoUsd: 123 },
+        { ...repliedAnswer('ok'), creditsNanoUsd: 123 }],
+      [{ ...repliedAnswer('ok'), creditsNanoUsd: '123' }, repliedAnswer('ok')],
+      [{ ...repliedAnswer('ok'), creditsNanoUsd: 1.5 }, repliedAnswer('ok')]
     ]
     for (const [answer, expected] of cases) {
       assert.deepEqual(readChatAnswer(answer), expected, JSON.stringify(answer))

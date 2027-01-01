@@ -9,6 +9,7 @@ import { EVENTS_KEY } from '../dist/events.js'
 
 export const APP_TIMING = {
   idleMs: TIMING.idleMs,
+  creditsRefreshMs: TIMING.creditsRefreshMs,
   rapidWindowMs: RAPID_WINDOW_MS,
   modelTimeoutMs: TIMING.modelTimeoutMs
 }
@@ -33,7 +34,11 @@ function fakeElementFactory(onCreate = () => {}) {
       toBlob(callback) { queueMicrotask(() => callback({ type: 'image/png' })) },
       querySelector: fakeElement,
       get lastChild() { return fakeElement() },
-      setAttribute() {}, append() {}, replaceChildren() {}, focus() {}, click() {},
+      // What was put inside, so a test can read what a dialog shows.
+      children: [],
+      append(...nodes) { this.children.push(...nodes) },
+      replaceChildren(...nodes) { this.children = nodes },
+      setAttribute() {}, focus() {}, click() {},
       showModal() { this.open = true },
       close() { this.open = false }
     }
@@ -51,7 +56,8 @@ export function bootApp({
   browserWindow = {},
   startTime = 1_000_000,
   writeFailsFor = [],
-  claude = null
+  claude = null,
+  account = null
 } = {}) {
   const clock = { now: startTime }
   let createdIdCount = 0
@@ -113,7 +119,8 @@ export function bootApp({
       return timerId
     },
     clearTimeout(timerId) { pendingTimers.delete(timerId) },
-    claude
+    claude,
+    account
   })
 
   function clickLatestButton(title) {
@@ -142,21 +149,69 @@ export function bootApp({
     shareFromHeader() { return clickToolbarButton('#topshare') },
     saveSharedImage() { return clickLatestButton('Save PNG') },
     shareImageThroughSheet() { return clickLatestButton('Share image') },
-    async openClaudeSetup() {
-      clickToolbarButton('#settings')
-      await clickLatestButton('New chat with Claude')
-    },
-    async startClaudeChat() {
-      await driver.openClaudeSetup()
-      clickLatestButton('Start')
-    },
-    cancelClaudeSetup() { clickLatestButton('Cancel') },
+    // Resolves once the app has asked the fake local server about Claude.
+    waitForClaudeStatus() { return app.claudeStatusChecked },
     returnToLocal() { clickToolbarButton('#local') },
     isClaudeMode() { return !fakeDocument.querySelector('#mode').hidden },
     clearHistory() {
       clickToolbarButton('#settings')
-      clickLatestButton('Clear history and favorites')
+      return clickLatestButton('Clear history and favorites')
     },
+    openAbout() { clickToolbarButton('#about') },
+
+    // Resolves once the app has asked the fake server who is logged in.
+    waitForAccount() { return app.accountChecked },
+    settingsTitles() {
+      return driver.buttonTitlesCreatedBy(() => clickToolbarButton('#settings'))
+    },
+    openLoginDialog() {
+      clickToolbarButton('#settings')
+      return driver.buttonTitlesCreatedBy(() => clickLatestButton('Log in'))
+    },
+    continueWithGoogle() { clickLatestButton('Continue with Google') },
+    requestLoginLink(email) {
+      const emailField = createdElements.findLast(element => element.type === 'email')
+      emailField.value = email
+      return clickLatestButton('Email me a login link')
+    },
+    logOut() {
+      clickToolbarButton('#settings')
+      return clickLatestButton('Log out')
+    },
+    buyCredits() {
+      clickToolbarButton('#settings')
+      return clickLatestButton('Add $5 of credits')
+    },
+    // Texts of the paragraphs and other elements the open dialog holds.
+    dialogTexts() {
+      return fakeDocument.querySelector('#options').children
+        .map(child => child.textContent)
+        .filter(Boolean)
+    },
+    createdTexts() {
+      return createdElements.map(element => element.textContent).filter(Boolean)
+    },
+    // The links inside the open dialog, at any depth, by text and target.
+    dialogLinks() {
+      const links = []
+      const visit = node => {
+        if (typeof node !== 'object') return
+        if (node.href) links.push({ text: node.textContent, href: node.href })
+        node.children.forEach(visit)
+      }
+      fakeDocument.querySelector('#options').children.forEach(visit)
+      return links
+    },
+    footerTagline() {
+      const description = fakeDocument.querySelector('#tagline span').textContent
+      const linkText = fakeDocument.querySelector('#tagline a').textContent
+      return description + ' · ' + linkText
+    },
+    planLabel() { return fakeDocument.querySelector('#plan').textContent },
+    avatarLetter() {
+      return fakeDocument.querySelector('#settings .avatar').textContent
+    },
+    isDialogOpen() { return fakeDocument.querySelector('dialog').open },
 
     lastTurn() {
       const turn = app.state.chat.at(-1)

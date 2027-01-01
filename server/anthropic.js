@@ -1,12 +1,23 @@
+import { measure } from './meter.js'
 // The only server code that calls out: one Anthropic Messages API request per
 // chat message, to a fixed address, with the model and limits chosen here.
-// The browser never picks the key, model, system prompt or address.
+// The browser never picks the key, model, system prompt or address; the model
+// comes from the server's environment and must be on the allowed list.
 // No SDK, because the project installs no dependencies; the SDK would also
 // retry on its own, and failed requests must not be retried automatically.
 
 const MESSAGES_URL = 'https://api.anthropic.com/v1/messages'
 const API_VERSION = '2026-10-21'
-export const CLAUDE_MODEL = 'claude-haiku-5-5'
+// The models compared in the Phase 6B blind evaluation (eval/results). The
+// default follows that evaluation; UNEMPLOYEDGPT_CLAUDE_MODEL may pick another
+// of them, and anything else stops the server at start.
+export const DEFAULT_CLAUDE_MODEL = 'claude-opus-5-6'
+export const ALLOWED_CLAUDE_MODELS = [
+  'claude-opus-5-6',
+  'claude-sonnet-5-6',
+  'claude-haiku-5-5'
+]
+export const CLAUDE_MODEL_ENV = 'UNEMPLOYEDGPT_CLAUDE_MODEL'
 // Thinking stays at the model default (adaptive) and effort is low, as the API
 // guide recommends over turning thinking off. Thinking tokens count toward
 // max_tokens, so the cap leaves room for them; the prompt keeps replies short
@@ -14,6 +25,15 @@ export const CLAUDE_MODEL = 'claude-haiku-5-5'
 const MAX_TOKENS = 1024
 const EFFORT = 'low'
 const MODEL_NAME_PATTERN = /^[a-z0-9.-]{1,64}$/
+
+// The model from the environment, or the default when it is unset or empty.
+export function resolveClaudeModel(environment) {
+  const requestedModel = environment[CLAUDE_MODEL_ENV]
+  if (requestedModel === undefined || requestedModel === '') return DEFAULT_CLAUDE_MODEL
+  if (ALLOWED_CLAUDE_MODELS.includes(requestedModel)) return requestedModel
+  throw new Error(`${CLAUDE_MODEL_ENV}=${JSON.stringify(requestedModel)} is not ` +
+    `allowed. Use one of: ${ALLOWED_CLAUDE_MODELS.join(', ')}.`)
+}
 
 // Credentials come from the environment only, in the order the official SDKs
 // use: an API key first, then a Console sign-in token.
@@ -32,17 +52,18 @@ function credentialHeaders(credentials) {
 
 // Resolves with { outcome: 'text', reply, model } or another outcome:
 // refused, truncated, empty, bad_response, http_error (with httpStatus),
-// unreachable or aborted. Error bodies are never read, so nothing from them
-// can be logged or passed on.
+// unreachable or aborted. model is the one the API says answered. Error
+// bodies are never read, so nothing from them can be logged or passed on.
 export async function requestClaudeReply({
   credentials,
+  model = DEFAULT_CLAUDE_MODEL,
   system,
   messages,
   signal,
   fetchImpl = fetch
 }) {
   const requestBody = {
-    model: CLAUDE_MODEL,
+    model,
     max_tokens: MAX_TOKENS,
     output_config: { effort: EFFORT },
     system,
@@ -74,11 +95,13 @@ export async function requestClaudeReply({
   } catch {
     return { outcome: signal?.aborted ? 'aborted' : 'bad_response' }
   }
-  return readMessage(message)
+  const result = readMessage(message, model)
+  if (message?.usage) result.meter = measure(message.model, message.usage)
+  return result
 }
 
 // Only text blocks are read: a response can start with thinking blocks.
-function readMessage(message) {
+function readMessage(message, requestedModel) {
   const stopReason = message?.stop_reason
   if (stopReason === 'refusal') return { outcome: 'refused' }
   if (stopReason === 'max_tokens') return { outcome: 'truncated' }
@@ -95,5 +118,6 @@ function readMessage(message) {
 
   const hasModelName =
     typeof message.model === 'string' && MODEL_NAME_PATTERN.test(message.model)
-  return { outcome: 'text', reply, model: hasModelName ? message.model : CLAUDE_MODEL }
+  const answeredModel = hasModelName ? message.model : requestedModel
+  return { outcome: 'text', reply, model: answeredModel }
 }
