@@ -1,0 +1,40 @@
+name: Phase 6E one-off
+on:
+  push:
+    branches: [experiment/phase6e-conversation-v3]
+    paths: ['.github/workflows/phase6e-once.yml']
+permissions:
+  contents: write
+jobs:
+  conversations:
+    if: github.actor == 'pkang0831' && github.run_attempt == 1 && github.event.before == '69fd2acd049d9d9daa4595550aef17fa3e51c772'
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Load fixed test harness
+        run: |
+          git fetch --depth=1 "https://x-access-token:$GH_TOKEN@github.com/pkang0831/UnemployedGPT.git" d912fb5814d4fb1fa6dd7337d77df690b3adc10d
+          git checkout FETCH_HEAD -- eval/phase6d eval/conversations/phase6d
+          git reset
+          node --check eval/phase6e.mjs
+          npm test
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Run conversations once
+        run: node eval/phase6e.mjs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Save actual turns including partial results
+        if: always() && hashFiles('eval/conversations/phase6e/results.json') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -f eval/conversations/phase6e/results.json
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Record actual Phase 6E conversation turns and usage'
+          git push "https://x-access-token:$GH_TOKEN@github.com/pkang0831/UnemployedGPT.git" HEAD:refs/heads/experiment/phase6e-conversation-v3
