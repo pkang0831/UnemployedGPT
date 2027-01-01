@@ -191,6 +191,17 @@ export function bootApp({
     createdTexts() {
       return createdElements.map(element => element.textContent).filter(Boolean)
     },
+    // The links inside the open dialog, at any depth, by text and target.
+    dialogLinks() {
+      const links = []
+      const visit = node => {
+        if (typeof node !== 'object') return
+        if (node.href) links.push({ text: node.textContent, href: node.href })
+        node.children.forEach(visit)
+      }
+      fakeDocument.querySelector('#options').children.forEach(visit)
+      return links
+    },
     planLabel() { return fakeDocument.querySelector('#plan').textContent },
     avatarLetter() {
       return fakeDocument.querySelector('#settings .avatar').textContent

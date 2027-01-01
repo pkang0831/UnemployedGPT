@@ -510,6 +510,7 @@ describe('history in the account, in the app', () => {
     const siteNote =
       app.createdTexts().find(text => text.includes('20 free Claude replies'))
     assert.ok(siteNote.includes('Credits are never refunded.'))
+    assert.deepEqual(app.dialogLinks(), [{ text: 'Privacy policy', href: '/privacy' }])
 
     const local = bootApp()
     local.openAbout()

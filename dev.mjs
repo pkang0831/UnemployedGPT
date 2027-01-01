@@ -21,9 +21,12 @@ const javascriptModules = [
 ]
 const types = new Map([
   ['/index.html', 'text/html'],
+  ['/privacy.html', 'text/html'],
   ['/style.css', 'text/css'],
   ...javascriptModules.map(name => ['/' + name, 'text/javascript'])
 ])
+// Pages served at an address without .html. vercel.json has the same rewrites.
+const pageFiles = new Map([['/', '/index.html'], ['/privacy', '/privacy.html']])
 const port = Number(process.env.PORT || 4173)
 // The Claude chat, for local testing. The key and the model come from the
 // environment only; a model that is not allowed stops the server here.
@@ -97,7 +100,7 @@ createServer(async (request, response) => {
   if (auth.handles(path)) return auth.handle(request, response, path)
   if (billing?.handles(path)) return billing.handle(request, response, path)
   if (history?.handles(path)) return history.handle(request, response, path)
-  const key = path === '/' ? '/index.html' : path
+  const key = pageFiles.get(path) ?? path
   if (!types.has(key)) return response.writeHead(404).end()
   try {
     const body = await readFile(new URL('./dist' + key, import.meta.url))

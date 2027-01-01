@@ -44,6 +44,7 @@ const LONG_DRAFT_LENGTH = 35
 const MOBILE_MAX_WIDTH = 780 // keep in sync with the CSS media query
 // A page visit, not a request: the server sends the browser on to Google.
 const GOOGLE_LOGIN_PATH = '/auth/google'
+const PRIVACY_PATH = '/privacy'
 const MAX_EMAIL_LENGTH = 254
 const RECENT_CHAT_REPLY_COUNT = 6
 const RECENT_PERSONA_REPLY_COUNT = 12
@@ -535,6 +536,10 @@ export function startApp({
         '빼. 크레딧은 환불되지 않아. 카드 정보는 Stripe에만 가. 임시 채팅과 위기 ' +
         '메시지는 어디에도 저장하지 않아.'
     )
+    const privacyLink = document.createElement('a')
+    privacyLink.href = PRIVACY_PATH
+    privacyLink.textContent = t('Privacy policy', '개인정보 처리방침')
+    hostedNote.append(' ', privacyLink)
     dialogOptions.append(hostedNote)
   }
 
