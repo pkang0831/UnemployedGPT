@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
+import { readdirSync } from 'node:fs'
 import { endpoint } from '../server/web-proxy.js'
 
 async function run(name, overrides = {}, send = () => { throw Error() }) {
@@ -254,3 +255,34 @@ test('history passes on only the session cookie; saving needs this site', async 
     origin: 'https://other.example' })
   assert.equal(crossOrigin.status, 403)
 })
+
+test('the Vercel functions fit the Hobby plan limit of 12 per deployment', () => {
+  const apiFolder = new URL('../api/', import.meta.url)
+  const functionFiles = readdirSync(apiFolder, { recursive: true })
+    .filter(name => name.endsWith('.js'))
+  assert.ok(functionFiles.length <= 12, functionFiles.join(', '))
+})
+
+test('one login function serves all four login paths by their last segment',
+  async () => {
+    const { default: auth } = await import('../api/auth/[action].js')
+    const answer = async url => {
+      const req = Readable.from([])
+      req.method = 'GET'
+      req.url = url
+      req.headers = { host: 'app.example' }
+      const res = {
+        setHeader(k, v) { this[k] = v },
+        writeHead(status) { this.status = status; return this },
+        end() {}
+      }
+      await auth(req, res)
+      return res.status
+    }
+    assert.equal(await answer('/api/auth/unknown'), 404)
+    assert.equal(await answer('/api/auth/constructor'), 404)
+    // Known actions reach their proxy route, which refuses a GET to a POST
+    // path (or a POST to a GET path) before any request leaves the machine.
+    assert.equal(await answer('/api/auth/email'), 405)
+    assert.equal(await answer('/api/auth/logout'), 405)
+  })
