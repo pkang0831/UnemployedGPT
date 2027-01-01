@@ -605,3 +605,43 @@ describe('dev server start (Phase 6C)', () => {
     assert.ok(!defaultStart.output.includes('fake-key-for-start-test'))
   })
 })
+
+describe('shadow metering without payment', () => {
+  const usage = { input_tokens: 1500, output_tokens: 100 }
+  function fakeReply(text, counters, model = DEFAULT_CLAUDE_MODEL) {
+    return requestClaudeReply({
+      credentials: { apiKey: SECRET_KEY },
+      messages: [],
+      fetchImpl: async () => Response.json({
+        model, usage: counters, stop_reason: 'end_turn', content: [{ type: 'text', text }]
+      })
+    })
+  }
+
+  test('successful chat logs numeric usage and 1.5x quote only on the server', async () => {
+    const { port, logLines } = await startChatServer({
+      replyWith: () => fakeReply('test reply', { ...usage, extra: SECRET_KEY })
+    })
+    const result = await sendRequest(port, { body: chatBody() })
+    assert.equal(result.body.status, 'replied')
+    assert.doesNotMatch(result.text, /meter|quote|cost|tokens/)
+    assert.match(logLines[0], /tokens=1500\/100 cost_nanoUSD=8000000 shadow_nanoUSD=12000000/)
+    assert.ok(!logLines[0].includes(SECRET_KEY))
+  })
+
+  test('no quote for sensitive replies', async () => {
+    const { port, logLines } = await startChatServer({ replyWith: () => fakeReply('PASS', usage) })
+    await sendRequest(port, { body: chatBody() })
+    assert.doesNotMatch(logLines[0], /shadow|tokens=/)
+  })
+
+  test('no guessed price for unknown, malformed, overflow or cached usage', async () => {
+    for (const counters of [{}, { input_tokens: -1 }, { output_tokens: 0.3 },
+      { output_tokens: Number.MAX_SAFE_INTEGER }, { cache_read_input_tokens: 50 },
+      { service_tier: 'priority' }]) {
+      const input = Object.keys(counters).length ? { ...usage, ...counters } : {}
+      assert.equal((await fakeReply('hi', input)).meter, null)
+    }
+    assert.equal((await fakeReply('hi', usage, 'other')).meter, null)
+  })
+})

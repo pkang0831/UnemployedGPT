@@ -516,7 +516,12 @@ describe('Claude chat: the page client', () => {
       [{ status: 'serious', reason: 'pass' }, { status: 'serious' }],
       [errorAnswer('rate_limited'), errorAnswer('rate_limited')],
       [errorAnswer('Some Text!'), unusable],
-      [null, unusable]
+      [null, unusable],
+      // The balance after a reply paid with credits, if it is a whole number.
+      [{ ...repliedAnswer('ok'), creditsNanoUsd: 123 },
+        { ...repliedAnswer('ok'), creditsNanoUsd: 123 }],
+      [{ ...repliedAnswer('ok'), creditsNanoUsd: '123' }, repliedAnswer('ok')],
+      [{ ...repliedAnswer('ok'), creditsNanoUsd: 1.5 }, repliedAnswer('ok')]
     ]
     for (const [answer, expected] of cases) {
       assert.deepEqual(readChatAnswer(answer), expected, JSON.stringify(answer))

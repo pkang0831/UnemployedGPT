@@ -63,6 +63,30 @@ export function completeLegacyMigration(storage, savedState) {
   return true
 }
 
+// Joins the history saved in the user's account with this device's. The
+// account's copy of a turn wins (a vote changed on another device), turns
+// only here are kept and returned as localOnlyTurns to be uploaded, and the
+// newest HISTORY_LIMIT remain, newest first (turns without a time last).
+export function mergeSavedTurns(localTurns, accountTurns, createId) {
+  const validAccountTurns = accountTurns
+    .map(turn => validateTurn(turn, createId))
+    .filter(Boolean)
+  const accountTurnIds = new Set(validAccountTurns.map(turn => turn.turnId))
+  const localOnlyTurns = localTurns.filter(turn => !accountTurnIds.has(turn.turnId))
+  const turns = [...validAccountTurns, ...localOnlyTurns]
+    .sort(newestFirst)
+    .slice(0, HISTORY_LIMIT)
+  return { turns, localOnlyTurns }
+}
+
+function newestFirst(turn, otherTurn) {
+  const time = turn.createdAt === null ? -Infinity : Date.parse(turn.createdAt)
+  const otherTime =
+    otherTurn.createdAt === null ? -Infinity : Date.parse(otherTurn.createdAt)
+  if (time === otherTime) return 0
+  return otherTime > time ? 1 : -1
+}
+
 // Used when the user clears history, in case a failed conversion left v1 behind.
 export function removeLegacyHistory(storage) {
   return removeKey(storage, LEGACY_HISTORY_KEY)

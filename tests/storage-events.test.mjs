@@ -497,12 +497,39 @@ describe('event privacy', () => {
     const addressPattern = /'((?:https?:\/\/|\/api\/)[^']*)'/g
     const allowedNetworkUse = {
       'server/web-proxy.js': {
-        addresses: ['/api/chat', '/api/status', 'https://', 'https://unemployedgpt-production.up.railway.app'],
-        fetchTargets: ['upstream']
+        addresses: [
+          '/api/auth/email', '/api/auth/logout', '/api/chat', '/api/credits/checkout',
+          '/api/history', '/api/history/clear', '/api/me', '/api/status',
+          '/api/stripe/webhook',
+          'https://', 'https://unemployedgpt-production.up.railway.app'
+        ],
+        fetchTargets: ['target']
       },
       'dist/chat-client.js': {
         addresses: ['/api/chat', '/api/status'],
         fetchTargets: ['CHAT_URL', 'STATUS_URL']
+      },
+      'dist/account-client.js': {
+        addresses: [
+          '/api/auth/email', '/api/auth/logout', '/api/credits/checkout',
+          '/api/history', '/api/history/clear', '/api/me',
+          'https://checkout.stripe.com/'
+        ],
+        fetchTargets: [
+          'ACCOUNT_URL', 'CHECKOUT_URL', 'EMAIL_LINK_URL', 'HISTORY_CLEAR_URL',
+          'HISTORY_URL', 'LOGOUT_URL'
+        ]
+      },
+      'server/stripe.js': {
+        addresses: [
+          'https://api.stripe.com/v1/checkout/sessions', 'https://checkout.stripe.com/'
+        ],
+        fetchTargets: ['CHECKOUT_SESSIONS_URL']
+      },
+      // Only to SUPABASE_URL from the environment (checked in readSupabaseConfig).
+      'server/supabase.js': {
+        addresses: [],
+        fetchTargets: ['endpoint']
       },
       'server/anthropic.js': {
         addresses: ['https://api.anthropic.com/v1/messages'],

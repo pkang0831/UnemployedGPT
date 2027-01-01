@@ -108,3 +108,19 @@ test('public mode accepts anonymous chat without weakening origin checks or quot
   assert.equal((await hit('/api/chat', data)).status, 429)
   assert.equal(calls(), 1)
 })
+
+test('with PROXY_SECRET only requests carrying it pass, except /healthz', async t => {
+  const proxySecret = 'p'.repeat(40)
+  const { hit } = boot(t, { PUBLIC_ACCESS: 'true', BETA_INVITE: undefined,
+    PROXY_SECRET: proxySecret })
+  assert.equal((await hit('/api/status')).status, 403)
+  assert.equal((await hit('/api/status', null,
+    { 'x-proxy-secret': 'q'.repeat(40) })).status, 403)
+  assert.equal((await hit('/api/status', null,
+    { 'x-proxy-secret': proxySecret.slice(1) })).status, 403)
+  const withSecret = await hit('/api/status', null, { 'x-proxy-secret': proxySecret })
+  assert.equal(withSecret.status, 200)
+  assert.equal((await hit('/healthz')).status, 200)
+  const shortSecret = { ...config(t), PUBLIC_ACCESS: 'true', PROXY_SECRET: 'short' }
+  assert.throws(() => createBeta(shortSecret))
+})

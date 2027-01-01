@@ -61,6 +61,12 @@ export function createBeta(env, now = Date.now) {
   const publicAccess = env.PUBLIC_ACCESS === 'true'
   if (!publicAccess && !/^[a-zA-Z0-9_-]{32,128}$/.test(env.BETA_INVITE || '')) throw Error('Invalid beta invite')
   const expected = publicAccess ? null : Buffer.from(env.BETA_INVITE)
+  // Shared with the web proxy, which sends it on every request. With it set,
+  // nothing reaches this server except through the proxy (and /healthz).
+  const proxySecret = env.PROXY_SECRET ? Buffer.from(env.PROXY_SECRET) : null
+  if (proxySecret && !/^[a-zA-Z0-9_-]{32,128}$/.test(env.PROXY_SECRET)) {
+    throw Error('Invalid proxy secret')
+  }
   const reserve = dailyBudget(env.BETA_DATA_DIR, positive(env.BETA_DAILY_CALLS, 100), now)
   const sessions = new Map()
   let attempts = []
@@ -75,6 +81,12 @@ export function createBeta(env, now = Date.now) {
       return false
     }
     if (req.url === '/healthz' && req.method === 'GET') return stop(200,'ok')
+    if (proxySecret) {
+      const sent = Buffer.from(req.headers['x-proxy-secret'] || '')
+      const matches =
+        sent.length === proxySecret.length && timingSafeEqual(sent, proxySecret)
+      if (!matches) return stop(403)
+    }
     if (req.headers.host !== url.host || req.headers['x-forwarded-proto'] !== 'https') return stop(403)
     if (req.method === 'POST' && req.headers.origin !== origin) return stop(403)
     if (publicAccess) {

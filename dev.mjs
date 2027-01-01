@@ -2,6 +2,12 @@ import { createBeta } from './server/beta.js'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { createChatApi } from './server/chat-api.js'
+import { createAuth } from './server/auth.js'
+import { createSupabaseClient, readSupabaseConfig } from './server/supabase.js'
+import { createQuota, readFreeRepliesTotal } from './server/quota.js'
+import { createBilling } from './server/billing.js'
+import { createHistory } from './server/history.js'
+import { createStripeClient, readStripeConfig } from './server/stripe.js'
 import {
   readCredentials, requestClaudeReply, resolveClaudeModel
 } from './server/anthropic.js'
@@ -11,7 +17,7 @@ import {
 const javascriptModules = [
   'main.js', 'app.js', 'content.js', 'behavior.js', 'safety.js', 'humor.js',
   'model.js', 'storage.js', 'events.js', 'text.js', 'icons.js', 'art.js',
-  'share-card.js', 'context.js', 'chat-client.js'
+  'share-card.js', 'context.js', 'chat-client.js', 'account-client.js'
 ]
 const types = new Map([
   ['/index.html', 'text/html'],
@@ -31,8 +37,44 @@ try {
 }
 const beta = process.argv.includes('--beta') ? createBeta(process.env) : null
 if (beta && !credentials?.apiKey) throw Error('Beta requires ANTHROPIC_API_KEY')
+// Login exists only on the hosted app, behind beta.guard. Without the
+// SUPABASE_* settings /api/me says there is no login.
+const supabaseConfig = beta ? readSupabaseConfig(process.env) : null
+const supabase = supabaseConfig && createSupabaseClient(supabaseConfig)
+// Buying credits needs login too. Without the STRIPE_* settings it is hidden.
+const stripeConfig = supabase ? readStripeConfig(process.env) : null
+const auth = createAuth({
+  supabase,
+  siteOrigin: supabaseConfig?.siteOrigin,
+  now: () => Date.now(),
+  creditsForSale: Boolean(stripeConfig),
+  log: line => console.log(line)
+})
+// With login set up, free replies and credits replace the beta's daily budget.
+const quota = supabase && createQuota({
+  supabase,
+  auth,
+  freeRepliesTotal: readFreeRepliesTotal(process.env),
+  addressKey: process.env.PROXY_SECRET || null
+})
+const billing = stripeConfig && createBilling({
+  stripe: createStripeClient(stripeConfig),
+  webhookSecret: stripeConfig.webhookSecret,
+  supabase,
+  auth,
+  siteOrigin: supabaseConfig.siteOrigin,
+  now: () => Date.now(),
+  log: line => console.log(line)
+})
+if (stripeConfig) console.log(`Buying credits: Stripe ${stripeConfig.mode} mode`)
+const history = supabase && createHistory({
+  supabase,
+  auth,
+  log: line => console.log(line)
+})
 const chatApi = createChatApi({
   beta,
+  quota,
   port,
   credentials,
   model: claudeModel,
@@ -52,6 +94,9 @@ createServer(async (request, response) => {
   }
   const path = request.url.split('?')[0]
   if (chatApi.handles(path)) return chatApi.handle(request, response, path)
+  if (auth.handles(path)) return auth.handle(request, response, path)
+  if (billing?.handles(path)) return billing.handle(request, response, path)
+  if (history?.handles(path)) return history.handle(request, response, path)
   const key = path === '/' ? '/index.html' : path
   if (!types.has(key)) return response.writeHead(404).end()
   try {
