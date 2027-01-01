@@ -1,0 +1,95 @@
+name: CI
+# Runs on every pull request and on main, which is the production branch.
+# No secrets: the tests use fake upstreams, and the start-up check never sends
+# a chat, so its Anthropic key is a placeholder that is never used.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (unit, regression, API contract, billing, privacy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      # Node 24, the version in the Railway image.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm test
+
+  web-build:
+    name: Vercel build output
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: node build-web.mjs
+      - name: Every file the page loads is in the output
+        run: |
+          set -euo pipefail
+          test -s web-dist/index.html
+          test -s web-dist/privacy.html
+          grep -o '\(src\|href\)="[a-z-]*\.\(js\|css\)"' web-dist/index.html \
+            | cut -d'"' -f2 | sort -u > "$RUNNER_TEMP/loaded.txt"
+          test -s "$RUNNER_TEMP/loaded.txt"
+          while read -r file; do
+            if [ ! -s "web-dist/$file" ]; then
+              echo "::error::Missing web-dist/$file"
+              exit 1
+            fi
+          done < "$RUNNER_TEMP/loaded.txt"
+
+  server-start:
+    name: Railway image starts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: docker build -t unemployedgpt-ci .
+      - name: Start with the production flags and check the answers
+        run: |
+          set -euo pipefail
+          docker run -d --name app -p 4173:4173 \
+            -e BETA_ORIGIN=https://ci.invalid \
+            -e PUBLIC_ACCESS=true \
+            -e ANTHROPIC_API_KEY=ci-placeholder-never-sent \
+            unemployedgpt-ci
+          for attempt in $(seq 30); do
+            curl -fsS http://127.0.0.1:4173/healthz && break
+            sleep 1
+          done
+          # Saved to files first: grep -q stopping early would fail curl.
+          answers="$RUNNER_TEMP/answers"
+          mkdir -p "$answers"
+          curl -fsS -o "$answers/healthz" http://127.0.0.1:4173/healthz
+          grep -qx ok "$answers/healthz"
+          # The server accepts only its own host, reached over HTTPS.
+          site=(-H 'Host: ci.invalid' -H 'X-Forwarded-Proto: https')
+          curl -fsS "${site[@]}" -o "$answers/page" http://127.0.0.1:4173/
+          grep -q '<script type="module"' "$answers/page"
+          curl -fsS "${site[@]}" -o "$answers/privacy" http://127.0.0.1:4173/privacy
+          grep -q 'Privacy' "$answers/privacy"
+          curl -fsS "${site[@]}" -o "$answers/status" http://127.0.0.1:4173/api/status
+          grep -q '"claude":"ready"' "$answers/status"
+          wrong_host=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/)
+          test "$wrong_host" = 403
+      - name: Server log
+        if: always()
+        run: docker logs app || true
