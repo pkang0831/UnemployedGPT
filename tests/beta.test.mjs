@@ -15,10 +15,10 @@ function config(t) {
   return { BETA_ORIGIN:origin, BETA_INVITE:'a'.repeat(40), BETA_DATA_DIR:dir, BETA_DAILY_CALLS:'1' }
 }
 
-function boot(t) {
+function boot(t, overrides = {}) {
   let time = Date.now()
   let calls = 0
-  const env = config(t)
+  const env = { ...config(t), ...overrides }
   const beta = createBeta(env, () => time)
   const api = createChatApi({beta, credentials:{apiKey:'fake'}, now:()=>time,
     requestReply:async()=>{ calls++;return {outcome:'text',reply:'ok',model:'mock'} }})
@@ -92,4 +92,35 @@ test('unsafe and invalid inputs do not consume quota; another session cannot byp
   assert.equal((await ask('hi')).status,200)
   assert.equal((await ask('hi',await enter())).status,429)
   assert.equal(calls(),1)
+})
+
+test('public mode accepts anonymous chat without weakening origin checks or quota', async t => {
+  const { hit, calls } = boot(t, { PUBLIC_ACCESS: 'true', BETA_INVITE: undefined })
+  const data = JSON.stringify({
+    personaId: 'lazy', moodId: 'unemployed', languageHint: 'en',
+    messages: [{ role: 'user', content: 'hi' }]
+  })
+  assert.equal((await hit('/api/status')).status, 200)
+  assert.equal((await hit('/join', 'code=old')).status, 303)
+  assert.equal((await hit('/api/chat', data, { origin: 'https://other.example' })).status, 403)
+  assert.equal((await hit('/api/chat', data, { 'x-forwarded-proto': 'http' })).status, 403)
+  assert.equal((await hit('/api/chat', data)).status, 200)
+  assert.equal((await hit('/api/chat', data)).status, 429)
+  assert.equal(calls(), 1)
+})
+
+test('with PROXY_SECRET only requests carrying it pass, except /healthz', async t => {
+  const proxySecret = 'p'.repeat(40)
+  const { hit } = boot(t, { PUBLIC_ACCESS: 'true', BETA_INVITE: undefined,
+    PROXY_SECRET: proxySecret })
+  assert.equal((await hit('/api/status')).status, 403)
+  assert.equal((await hit('/api/status', null,
+    { 'x-proxy-secret': 'q'.repeat(40) })).status, 403)
+  assert.equal((await hit('/api/status', null,
+    { 'x-proxy-secret': proxySecret.slice(1) })).status, 403)
+  const withSecret = await hit('/api/status', null, { 'x-proxy-secret': proxySecret })
+  assert.equal(withSecret.status, 200)
+  assert.equal((await hit('/healthz')).status, 200)
+  const shortSecret = { ...config(t), PUBLIC_ACCESS: 'true', PROXY_SECRET: 'short' }
+  assert.throws(() => createBeta(shortSecret))
 })

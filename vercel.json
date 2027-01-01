@@ -3,7 +3,12 @@
   "framework": null,
   "buildCommand": "node build-web.mjs",
   "outputDirectory": "web-dist",
-  "rewrites": [{ "source": "/join", "destination": "/api/join" }],
+  "rewrites": [
+    { "source": "/join", "destination": "/api/join" },
+    { "source": "/privacy", "destination": "/privacy.html" },
+    { "source": "/auth/google", "destination": "/api/auth/google" },
+    { "source": "/auth/callback", "destination": "/api/auth/callback" }
+  ],
   "headers": [{
     "source": "/(.*)",
     "headers": [

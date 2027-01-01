@@ -18,7 +18,8 @@ import {
   removeLegacyHistory,
   loadAppearance,
   saveAppearance,
-  HISTORY_LIMIT
+  HISTORY_LIMIT,
+  mergeSavedTurns
 } from './storage.js'
 import { createEventLog } from './events.js'
 import { containsHangul } from './text.js'
@@ -32,12 +33,19 @@ export const TIMING = {
   modelTimeoutMs: 4_200,
   idleMs: 30_000,
   toastMs: 2_200,
-  errorToastMs: 6_000
+  errorToastMs: 6_000,
+  // After paying, the page asks again for the balance, as Stripe's webhook
+  // that adds the credits can arrive after the page is back.
+  creditsRefreshMs: 5_000
 }
 
 const CHAT_LIMIT = 60
 const LONG_DRAFT_LENGTH = 35
 const MOBILE_MAX_WIDTH = 780 // keep in sync with the CSS media query
+// A page visit, not a request: the server sends the browser on to Google.
+const GOOGLE_LOGIN_PATH = '/auth/google'
+const PRIVACY_PATH = '/privacy'
+const MAX_EMAIL_LENGTH = 254
 const RECENT_CHAT_REPLY_COUNT = 6
 const RECENT_PERSONA_REPLY_COUNT = 12
 const RECENT_MODEL_REPLY_COUNT = 8
@@ -65,7 +73,11 @@ export function startApp({
   clearTimeout,
   // { fetchStatus, requestReply } from chat-client.js, or null (tests, or no
   // app server), which leaves out the Claude chat.
-  claude = null
+  claude = null,
+  // { fetchAccount, sendLoginLink, logOut, startCheckout, fetchHistory,
+  // saveHistory, clearSavedHistory } from account-client.js, or null, which
+  // leaves out login.
+  account = null
 }) {
   const $ = selector => document.querySelector(selector)
   const input = $('textarea')
@@ -91,15 +103,28 @@ export function startApp({
     temporary: false,
     chatId: createId(),
     // What the app server said about Claude: 'checking' until it answers,
-    // then 'ready', 'not_configured' or 'unavailable'. Memory only.
+    // then 'ready', 'not_configured' or 'unavailable'; 'free_limit' once the
+    // free replies ran out. Memory only.
     claudeStatus: claude ? 'checking' : 'unavailable',
     // The chat "Back to local" opened; it stays local. Memory only.
     localChatId: null,
+    // Login as the app server reports it: 'checking' until it answers, then
+    // 'signed_in' (with email and the credit balance in nano-US-dollars),
+    // 'signed_out', or 'unavailable' when the server has no login or does not
+    // answer. creditsForSale: the server can sell credits. Memory only.
+    account: {
+      status: account ? 'checking' : 'unavailable',
+      email: null,
+      creditsNanoUsd: null,
+      creditsForSale: false
+    },
     longDraft: false,
     appearance: loadAppearance(storage)
   }
   let toastTimer
   let idleTimer
+  let loginLinkPending = false
+  let checkoutPending = false
   let legacyMigrationPending = isFromLegacy
 
   // ---- Small helpers -------------------------------------------------------
@@ -301,7 +326,7 @@ export function startApp({
     setLabel('#send', 'up', 'Send', '보내기')
     const chosenPersonaLabel = personaLabel(state.personaId)
     setLabel('#persona', 'tune', chosenPersonaLabel, chosenPersonaLabel, true)
-    $('#plan').textContent = t('Free plan', '무료 플랜')
+    renderAccount()
     $('#rec').textContent = t('Your chats', '내 채팅')
     input.placeholder = t('Ask anything', '무엇이든 물어보세요')
     input.ariaLabel = input.placeholder
@@ -309,6 +334,12 @@ export function startApp({
       'AI parody. Can make mistakes. Mostly on purpose.',
       'AI 패러디입니다. 실수할 수 있습니다. 대부분 고의입니다.'
     )
+    // index.html holds the English text too, for readers that run no script.
+    $('#tagline span').textContent = t(
+      'UnemployedGPT: a chatbot that answers with jokes, not help.',
+      'UnemployedGPT: 도움 대신 농담으로 답하는 챗봇.'
+    )
+    $('#tagline a').textContent = t('Privacy', '개인정보 처리방침')
     renderIdeas()
     changeMood(state.currentMoodId)
     refresh()
@@ -441,6 +472,7 @@ export function startApp({
         vote: turn.vote
       })
       save()
+      if (state.history.includes(turn)) uploadTurns([turn])
       refresh()
     }, false)
     button.classList.toggle('active', vote === turn.vote)
@@ -491,6 +523,30 @@ export function startApp({
       'When the app server has a Claude key, every chat except a temporary one is a Claude chat: your message, up to the last 6 Claude exchanges of that chat and your personality and name settings go to Anthropic through the app server, which may cost money. "Back to local" starts a local chat. In a local chat each question stands alone: English prompts can use an already available browser AI model, otherwise we pick a written joke by topic and character, and Korean replies use written jokes. No downloads. The last 60 exchanges, your ratings and a usage log (which joke was shown, never your words) stay in this browser. Clear them in Settings. This comedy toy is not an advice service.',
       '앱 서버에 Claude 키가 있으면 임시 채팅을 뺀 모든 대화가 Claude 대화야: 지금 입력, 그 대화의 최근 Claude 문답 최대 6개, 말투와 이름 설정이 앱 서버를 거쳐 Anthropic으로 가고 비용이 생길 수 있어. ‘로컬로 돌아가기’를 누르면 로컬 대화가 열려. 로컬 대화는 질문 하나씩 독립적으로 답해: 영어는 브라우저에 준비된 AI가 있으면 사용하고, 나머지는 주제와 성격에 맞게 미리 쓴 농담을 골라. 한국어는 각본 모드야. 모델 다운로드는 없어. 최근 대화 60개, 평가, 사용 기록(어떤 농담이 나왔는지만, 네가 쓴 말은 빼고)은 이 브라우저에만 저장돼. 설정에서 지울 수 있어. 상담용이 아닌 코미디 앱이야.'
     )
+    // The hosted app: free replies, the account's history and credits.
+    if (state.account.status === 'unavailable') return
+    const hostedNote = document.createElement('p')
+    hostedNote.textContent = t(
+      'On this site everyone gets 20 free Claude replies a day, counted per ' +
+        'account when logged in, otherwise per browser (a cookie) and per ' +
+        'network address (kept only as a keyed hash). Logged in, your last 60 ' +
+        'chats are also saved to your account (Supabase) until you clear them. ' +
+        'Past the free replies, credits bought through Stripe pay for each reply ' +
+        'at 1.5 times what it costs us. Credits are never refunded. Card ' +
+        'details go to Stripe only. ' +
+        'Temporary chats and crisis messages are never saved anywhere.',
+      '이 사이트에서는 누구나 하루 20개의 무료 Claude 답변을 받아. 로그인하면 ' +
+        '계정 기준, 아니면 브라우저(쿠키)와 네트워크 주소(복원할 수 없는 값으로만 ' +
+        '보관) 기준으로 세. 로그인하면 최근 대화 60개가 지울 때까지 계정(Supabase)에도 ' +
+        '저장돼. 무료를 다 쓰면 Stripe로 산 크레딧에서 답변마다 우리 비용의 1.5배를 ' +
+        '빼. 크레딧은 환불되지 않아. 카드 정보는 Stripe에만 가. 임시 채팅과 위기 ' +
+        '메시지는 어디에도 저장하지 않아.'
+    )
+    const privacyLink = document.createElement('a')
+    privacyLink.href = PRIVACY_PATH
+    privacyLink.textContent = t('Privacy policy', '개인정보 처리방침')
+    hostedNote.append(' ', privacyLink)
+    dialogOptions.append(hostedNote)
   }
 
   function openSearch() {
@@ -554,6 +610,7 @@ export function startApp({
   function openSettings() {
     closeMobileSidebar()
     openDialog(t('Settings', '설정'))
+    addAccountOptions()
     createButton(dialogOptions, 'system', t('Appearance', '테마'), openAppearanceMenu)
     createButton(dialogOptions, 'tune', t('Change language', '언어 변경'), () => {
       dialog.close()
@@ -565,6 +622,221 @@ export function startApp({
     })
     const clearLabel = t('Clear history and favorites', '기록 및 즐겨찾기 삭제')
     createButton(dialogOptions, 'clock', clearLabel, clearHistory)
+  }
+
+  // ---- Login ---------------------------------------------------------------
+
+  // Asks the app server, at start, who is logged in. A return from the login
+  // pages carries ?login=ok or ?login=failed, and one from Stripe's payment
+  // page ?credits=success or ?credits=cancelled; each is shown once and then
+  // taken out of the address.
+  async function checkAccount() {
+    if (!account) return
+    const query = new URLSearchParams(window.location.search)
+    const loginResult = query.get('login')
+    const purchaseResult = query.get('credits')
+    if (loginResult || purchaseResult) {
+      window.history.replaceState(null, '', window.location.pathname)
+    }
+    await loadAccount()
+
+    if (loginResult === 'ok' && state.account.status === 'signed_in') {
+      notify(t('Logged in. Still unemployed.', '로그인 완료. 여전히 백수야.'))
+    } else if (loginResult === 'ok' || loginResult === 'failed') {
+      notify(t(
+        "Login didn't work. Open the link in the browser you asked from, or try again.",
+        '로그인이 안 됐어. 링크를 요청한 브라우저에서 열거나 다시 해 봐.'
+      ), TIMING.errorToastMs)
+    }
+    if (purchaseResult === 'success') {
+      notify(t('Payment received. Your credits show up in a few seconds.',
+        '결제 완료. 크레딧은 몇 초 안에 들어와.'), TIMING.errorToastMs)
+      setTimeout(refreshAccount, TIMING.creditsRefreshMs)
+    } else if (purchaseResult === 'cancelled') {
+      notify(t('Payment cancelled. Nothing was charged.', '결제를 취소했어. 청구된 건 없어.'))
+    }
+    render()
+    if (state.account.status === 'signed_in') await syncHistory()
+  }
+
+  // Once per page load: joins the account's saved turns with this device's,
+  // then uploads the turns only this device had.
+  async function syncHistory() {
+    const accountTurns = await account.fetchHistory()
+    if (!accountTurns) return
+    const { turns, localOnlyTurns } =
+      mergeSavedTurns(state.history, accountTurns, createId)
+    state.history = turns
+    save()
+    refresh()
+    if (localOnlyTurns.length > 0) uploadTurns(localOnlyTurns)
+  }
+
+  // A logged-in user's saved turns go to the account too. A new turn whose
+  // upload failed goes up at the next page load; a failed vote change does
+  // not. The result is not waited for.
+  function uploadTurns(turns) {
+    if (state.account.status !== 'signed_in') return
+    account.saveHistory(turns)
+  }
+
+  async function loadAccount() {
+    const answer = await account.fetchAccount()
+    if (!answer?.login) {
+      state.account = loggedOutAccount('unavailable')
+    } else if (answer.email) {
+      const { email, creditsNanoUsd, creditsForSale } = answer
+      state.account = { status: 'signed_in', email, creditsNanoUsd, creditsForSale }
+    } else {
+      state.account = loggedOutAccount('signed_out', answer.creditsForSale)
+    }
+  }
+
+  async function refreshAccount() {
+    await loadAccount()
+    renderAccount()
+  }
+
+  // The sidebar's account row: avatar letter and plan or credit balance.
+  function renderAccount() {
+    $('#plan').textContent = planLabel()
+    $('#settings .avatar').textContent = accountInitial()
+  }
+
+  function loggedOutAccount(status, creditsForSale = false) {
+    return { status, email: null, creditsNanoUsd: null, creditsForSale }
+  }
+
+  // A logged-in user sees the credit balance, in whole cents rounded down.
+  function planLabel() {
+    if (state.account.status !== 'signed_in') return t('Free plan', '무료 플랜')
+    const cents = Math.max(0, Math.floor((state.account.creditsNanoUsd ?? 0) / 1e7))
+    const dollars = (cents / 100).toFixed(2)
+    return t('Credits $' + dollars, '크레딧 $' + dollars)
+  }
+
+  function accountInitial() {
+    const { status, email } = state.account
+    return status === 'signed_in' ? email[0].toUpperCase() : 'U'
+  }
+
+  function addAccountOptions() {
+    const { status, email } = state.account
+    if (status === 'signed_out') {
+      createButton(dialogOptions, 'face', t('Log in', '로그인'), openLoginDialog)
+    }
+    if (status === 'signed_in') {
+      const loggedInAs = document.createElement('p')
+      loggedInAs.textContent = t('Logged in as ', '로그인 계정: ') + email
+      dialogOptions.append(loggedInAs)
+      if (state.account.creditsForSale) {
+        createButton(dialogOptions, 'cash', t('Add $5 of credits', '크레딧 $5 충전하기'),
+          buyCredits)
+        // Shown before paying, and again on Stripe's page (billing.js).
+        const noRefunds = document.createElement('p')
+        noRefunds.textContent = t("No refunds. Ever. We're unemployed, not a bank.",
+          '환불? 그런 거 없어. 우린 백수야. 결제하면 환불 안 돼.')
+        dialogOptions.append(noRefunds)
+      }
+      createButton(dialogOptions, 'face', t('Log out', '로그아웃'), logOutOfAccount)
+    }
+  }
+
+  // Opens Stripe's payment page. The credits are added by Stripe's webhook,
+  // not by this page.
+  async function buyCredits() {
+    if (checkoutPending) return
+    checkoutPending = true
+    const result = await account.startCheckout()
+    checkoutPending = false
+    if (result.url) {
+      window.location.assign(result.url)
+      return
+    }
+    dialog.close()
+    notify(checkoutErrorMessage(result.code), TIMING.errorToastMs)
+  }
+
+  function checkoutErrorMessage(code) {
+    if (code === 'login_required') {
+      return t('Log in again to buy credits.', '크레딧을 사려면 다시 로그인해 줘.')
+    }
+    if (code === 'rate_limited') {
+      return t('Too many payment pages right now. Try again in a minute.',
+        '지금 결제 요청이 너무 많아. 1분 뒤에 다시 해 봐.')
+    }
+    return t("Couldn't open the payment page. Try again later.",
+      '결제 페이지를 못 열었어. 나중에 다시 해 봐.')
+  }
+
+  function openLoginDialog() {
+    openDialog(t('Log in', '로그인'))
+    const note = document.createElement('p')
+    note.textContent = t(
+      "Logging in won't make me work harder. Logged in, your last 60 chats " +
+        '(never temporary ones) are also saved to your account, including the ' +
+        "ones on this device, so your other devices show them. We keep your " +
+        'email address to log you in. Clearing history deletes your chats ' +
+        'everywhere.',
+      '로그인한다고 내가 더 열심히 일하진 않아. 로그인하면 최근 대화 60개(임시 ' +
+        '채팅은 빼고)를 이 기기 것까지 계정에도 저장해서 다른 기기에서도 보여. ' +
+        '이메일 주소는 로그인용으로 보관해. 기록을 지우면 모든 곳에서 지워져.'
+    )
+    dialogOptions.append(note)
+    const googleButton = createButton(
+      dialogOptions, null, t('Continue with Google', 'Google로 계속하기'),
+      () => window.location.assign(GOOGLE_LOGIN_PATH)
+    )
+    googleButton.className = 'orange'
+    const emailField = document.createElement('input')
+    emailField.type = 'email'
+    emailField.maxLength = MAX_EMAIL_LENGTH
+    emailField.autocomplete = 'email'
+    emailField.placeholder = t('Email address', '이메일 주소')
+    emailField.ariaLabel = emailField.placeholder
+    emailField.onkeydown = event => {
+      if (event.key === 'Enter') requestLoginLink(emailField.value)
+    }
+    dialogOptions.append(emailField)
+    createButton(dialogOptions, 'up', t('Email me a login link', '로그인 링크 받기'),
+      () => requestLoginLink(emailField.value))
+  }
+
+  async function requestLoginLink(email) {
+    if (loginLinkPending) return
+    loginLinkPending = true
+    const result = await account.sendLoginLink(email.trim())
+    loginLinkPending = false
+    notify(loginLinkMessage(result), TIMING.errorToastMs)
+    if (result === 'sent') dialog.close()
+  }
+
+  function loginLinkMessage(result) {
+    if (result === 'sent') {
+      return t('Check your inbox. Open the link in this browser within an hour.',
+        '메일함 확인해 봐. 링크는 1시간 안에 이 브라우저에서 열어.')
+    }
+    if (result === 'invalid_email') {
+      return t("That doesn't look like an email address.", '이메일 주소 같지가 않은데.')
+    }
+    if (result === 'rate_limited') {
+      return t('Too many login emails right now. Try again in a minute.',
+        '지금 로그인 메일 요청이 너무 많아. 1분 뒤에 다시 해 봐.')
+    }
+    return t("Couldn't send the email. Try again later.", '메일을 못 보냈어. 나중에 다시 해 봐.')
+  }
+
+  async function logOutOfAccount() {
+    dialog.close()
+    const loggedOut = await account.logOut()
+    if (!loggedOut) {
+      notify(t("Couldn't log out. Try again.", '로그아웃이 안 됐어. 다시 해 봐.'),
+        TIMING.errorToastMs)
+      return
+    }
+    state.account = loggedOutAccount('signed_out', state.account.creditsForSale)
+    notify(t('Logged out.', '로그아웃했어.'))
+    render()
   }
 
   // ---- Claude chat ---------------------------------------------------------
@@ -605,9 +877,13 @@ export function startApp({
     renderChatMode()
   }
 
-  function clearHistory() {
+  async function clearHistory() {
     if (state.busy) return
-    const question = t('Delete your local chats and ratings?', '기기의 대화와 평가를 지울까?')
+    const signedIn = state.account.status === 'signed_in'
+    const question = signedIn
+      ? t('Delete your chats and ratings on this device and in your account?',
+        '이 기기와 계정에 있는 대화와 평가를 지울까?')
+      : t('Delete your local chats and ratings?', '기기의 대화와 평가를 지울까?')
     if (!window.confirm(question)) return
     state.history = []
     save()
@@ -615,6 +891,10 @@ export function startApp({
     eventLog.clear()
     startFreshChat()
     dialog.close()
+    if (signedIn && !await account.clearSavedHistory()) {
+      notify(t("Your account's chats could not be deleted. Try again.",
+        '계정에 있는 대화는 못 지웠어. 다시 해 봐.'), TIMING.errorToastMs)
+    }
   }
 
   function surpriseMe() {
@@ -769,6 +1049,11 @@ export function startApp({
     if (answer.status === 'replied') {
       turn.generator = 'claude'
       turn.reply = answer.reply
+      // Present when the reply was paid with credits.
+      if (answer.creditsNanoUsd !== undefined) {
+        state.account.creditsNanoUsd = answer.creditsNanoUsd
+        renderAccount()
+      }
       finishTurn(turn, {
         ...generation,
         modelOutcome: 'replied',
@@ -778,6 +1063,13 @@ export function startApp({
       // PASS, an urgent reply, or urgent input caught by the server.
       showSeriousReply(turn)
       finishTurn(turn, { ...generation, modelOutcome: 'replied' })
+    } else if (answer.code === 'free_limit') {
+      // No free replies left and nothing to pay with: this and every later
+      // reply until a reload is local, like a chat without Claude.
+      state.claudeStatus = 'free_limit'
+      renderChatMode()
+      await answerLocally(turn, false, generation)
+      notify(freeLimitMessage(), TIMING.errorToastMs)
     } else {
       restoreSendState(stateBeforeSend)
       notify(claudeErrorMessage(answer.code), TIMING.errorToastMs)
@@ -823,6 +1115,7 @@ export function startApp({
       state.history.unshift(turn)
       state.history.length = Math.min(state.history.length, HISTORY_LIMIT)
       save()
+      uploadTurns([turn])
     }
     recordReplyShown(turn, {
       ...generation,
@@ -857,6 +1150,24 @@ export function startApp({
     }
   }
 
+  function freeLimitMessage() {
+    const { status, creditsForSale } = state.account
+    const usedUp = t(
+      'Free Claude replies are used up for today, so replies are local. ',
+      '오늘 무료 Claude 답변을 다 써서 로컬 답변으로 바꿨어. '
+    )
+    if (creditsForSale && status === 'signed_in') {
+      return usedUp + t('Add credits in Settings to keep Claude.',
+        '설정에서 크레딧을 충전하면 Claude를 계속 쓸 수 있어.')
+    }
+    if (creditsForSale && status === 'signed_out') {
+      return usedUp + t('Log in and add credits in Settings to keep Claude.',
+        '설정에서 로그인하고 크레딧을 충전하면 Claude를 계속 쓸 수 있어.')
+    }
+    return usedUp + t('They come back at midnight UTC.',
+      '매일 UTC 자정(한국 시간 오전 9시)에 다시 채워져.')
+  }
+
   function claudeErrorMessage(code) {
     if (code === 'not_configured') {
       return t('The app server has no Claude key.', '앱 서버에 Claude 키가 없어.')
@@ -865,6 +1176,10 @@ export function startApp({
       return t('Claude rejected the server’s key.', 'Claude가 서버 키를 거부했어.')
     }
     if (code === 'daily_limit') return t('Beta quota unavailable. Try later.', '베타 한도를 사용할 수 없어. 나중에 다시 시도해 줘.')
+    if (code === 'quota_unavailable') {
+      return t('Could not check your free replies. Try again.',
+        '무료 답변 횟수를 확인하지 못했어. 다시 보내 봐.')
+    }
     if (code === 'invite_required') return t('Session ended. Reload to sign in.', '세션이 끝났어. 새로고침 후 다시 입장해 줘.')
     if (code === 'rate_limited' || code === 'busy') {
       return t('Too many requests. Try again in a minute.', '요청이 너무 많아. 잠시 후 다시 보내.')
@@ -1146,6 +1461,7 @@ export function startApp({
   render()
   resetIdleTimer()
   const claudeStatusChecked = checkClaudeStatus()
+  const accountChecked = checkAccount()
 
-  return { state, submit, claudeStatusChecked }
+  return { state, submit, claudeStatusChecked, accountChecked }
 }

@@ -1,2 +1,5 @@
-import { endpoint } from '../server/web-proxy.js'
-export default endpoint('invite')
+// Old invite bookmarks should land on the public app.
+export default function invite(req, res) {
+  res.setHeader('Cache-Control', 'no-store')
+  res.writeHead(303, { Location: '/' }).end()
+}

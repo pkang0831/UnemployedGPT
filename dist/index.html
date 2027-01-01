@@ -4,7 +4,7 @@ let appearance='light'
 try{const t=localStorage.getItem('appearance');if(['light','dark','system'].includes(t))appearance=t}catch{}
 function isDark(){return appearance==='dark'||(appearance==='system'&&systemDark.matches)}
 document.documentElement.dataset.theme=isDark()?'dark':'light'
-</script><link rel="stylesheet" href="style.css"><link rel="modulepreload" href="main.js"><link rel="modulepreload" href="app.js"><link rel="modulepreload" href="content.js"><link rel="modulepreload" href="behavior.js"><link rel="modulepreload" href="safety.js"><link rel="modulepreload" href="humor.js"><link rel="modulepreload" href="model.js"><link rel="modulepreload" href="storage.js"><link rel="modulepreload" href="events.js"><link rel="modulepreload" href="text.js"><link rel="modulepreload" href="icons.js"><link rel="modulepreload" href="art.js"><link rel="modulepreload" href="share-card.js"><link rel="modulepreload" href="context.js"><link rel="modulepreload" href="chat-client.js">
+</script><link rel="stylesheet" href="style.css"><link rel="modulepreload" href="main.js"><link rel="modulepreload" href="app.js"><link rel="modulepreload" href="content.js"><link rel="modulepreload" href="behavior.js"><link rel="modulepreload" href="safety.js"><link rel="modulepreload" href="humor.js"><link rel="modulepreload" href="model.js"><link rel="modulepreload" href="storage.js"><link rel="modulepreload" href="events.js"><link rel="modulepreload" href="text.js"><link rel="modulepreload" href="icons.js"><link rel="modulepreload" href="art.js"><link rel="modulepreload" href="share-card.js"><link rel="modulepreload" href="context.js"><link rel="modulepreload" href="chat-client.js"><link rel="modulepreload" href="account-client.js">
 <body><div id="veil"></div><aside><div class="row"><button id="brand"></button><button id="collapse"></button></div>
 <nav><button id="reset"></button><button id="search"></button><button id="gallery"></button><button id="likes"></button></nav>
 <div id="rec"></div><div id="recent"></div>
@@ -12,7 +12,7 @@ document.documentElement.dataset.theme=isDark()?'dark':'light'
 <section id="page"><header class="row"><button id="open"></button><button id="model"></button><span id="mode" hidden></span><button id="local" hidden></button><div class="spacer"></div><button id="theme"></button><button id="lang"></button><button id="topshare"></button><button id="temporary"></button></header>
 <main><div id="thread" aria-live="polite"></div><div id="home"><h1></h1>
 <form><textarea rows="1" maxlength="350" required></textarea><div class="row"><button type="button" id="plus"></button><button type="button" id="persona"></button><div class="spacer"></div><button type="button" id="shuffle"></button><button id="send"></button></div></form><div id="ideas"></div></div></main>
-<footer><button id="about"></button></footer></section>
+<footer><button id="about"></button><p id="tagline"><span>UnemployedGPT: a chatbot that answers with jokes, not help.</span> ·&nbsp;<a href="/privacy">Privacy</a></p></footer></section>
 <dialog><div class="row"><h2></h2><button id="close">✕</button></div><div id="options"></div></dialog><div hidden id="toast"></div>
 <canvas hidden id="art" width="84" height="56"></canvas>
 <script type="module" src="main.js"></script></body></html>
