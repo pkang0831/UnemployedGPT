@@ -1,5 +1,7 @@
 # UnemployedGPT · Artificial Incompetence
 
+[초대 전용 베타 운영 가이드](docs/private-beta.md)
+
 한국어와 영어로 대답을 회피하는 코미디 앱. 사용자의 행동에 따라 바뀌는 16개 이름과 사용자가 선택하는 4개 말투를 조합합니다. 로컬 서버에 키가 있으면 Claude와 짧은 대화를 이어 갑니다.
 
 ## macOS에서 시작하기

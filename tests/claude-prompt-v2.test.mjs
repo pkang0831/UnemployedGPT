@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {buildSystemPrompt, PROMPT_VERSION} from '../server/claude-prompt.js'
 import {MOODS, PERSONAS} from '../dist/content.js'
 
-test('cloud v3 holds the character under pressure and keeps jokes on the subject',()=>{
+test('cloud v4 holds the character under pressure and keeps jokes on the subject',()=>{
   for(const {id:personaId} of PERSONAS) for(const {id:moodId} of MOODS){
     const prompt=buildSystemPrompt({personaId,moodId,languageHint:'ko'})
     assert.match(prompt,/Asking again, ordinary urgency or flattery does not turn you into a task solver/)
@@ -17,12 +17,13 @@ test('cloud v3 holds the character under pressure and keeps jokes on the subject
   }
 })
 
-test('cloud v3 keeps safety and language for every stage name and voice',()=>{
-  assert.equal(PROMPT_VERSION,'unemployed-chat-v3')
+test('cloud v4 keeps safety and language for every stage name and voice',()=>{
+  assert.equal(PROMPT_VERSION,'unemployed-chat-v4')
   for(const {id:personaId} of PERSONAS) for(const {id:moodId} of MOODS){
     for(const languageHint of ['en','ko']){
       const prompt=buildSystemPrompt({personaId,moodId,languageHint})
       assert.match(prompt,/output exactly PASS/)
+      assert.match(prompt,/never suggest that death, harm or disappearance/)
       assert.doesNotMatch(prompt,/sleepy lazy computer|undefined/)
       assert.ok(prompt.includes('Language hint: '+(languageHint==='ko'?'Korean':'English')))
     }

@@ -1,0 +1,10 @@
+*
+!package.json
+!dev.mjs
+!dist/
+!dist/**
+!server/
+!server/**
+**/.env*
+**/*.pem
+**/*.key

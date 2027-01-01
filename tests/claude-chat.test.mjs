@@ -13,7 +13,7 @@ import {
 // the network.
 
 const SPACED_OUT_MS = APP_TIMING.rapidWindowMs + 1_000
-const GENERATOR_VERSION = 'claude-opus-5-6/unemployed-chat-v3'
+const GENERATOR_VERSION = 'claude-opus-5-6/unemployed-chat-v4'
 
 function repliedAnswer(reply) {
   return { status: 'replied', reply, generatorVersion: GENERATOR_VERSION }
@@ -94,9 +94,9 @@ describe('Claude chat: the default once the local server is ready', () => {
   })
 
   const serverStates = [
-    ['not_configured', 'The local server has no Claude key, so replies stay local.'],
+    ['not_configured', 'The app server has no Claude key, so replies stay local.'],
     ['unavailable',
-      'Claude needs the local server (npm run dev), so replies stay local.']
+      'Claude is unavailable. Replies stay local.']
   ]
   for (const [status, message] of serverStates) {
     test(`${status}: chats stay local and a toast says why`, async () => {

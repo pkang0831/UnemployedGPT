@@ -29,6 +29,7 @@ const LANGUAGES = ['en', 'ko']
 
 export function createChatApi({
   port,
+  beta = null,
   credentials,
   model = DEFAULT_CLAUDE_MODEL,
   requestReply,
@@ -39,8 +40,8 @@ export function createChatApi({
   if (!ALLOWED_CLAUDE_MODELS.includes(model)) {
     throw new Error(`Claude model ${JSON.stringify(model)} is not allowed.`)
   }
-  const allowedHosts = [`127.0.0.1:${port}`, `localhost:${port}`]
-  const allowedOrigins = allowedHosts.map(host => 'http://' + host)
+  const allowedHosts = beta ? [new URL(beta.origin).host] : [`127.0.0.1:${port}`, `localhost:${port}`]
+  const allowedOrigins = beta ? [beta.origin] : allowedHosts.map(host => 'http://' + host)
   let upstreamRequestsInFlight = 0
   let recentUpstreamTimes = []
 
@@ -89,6 +90,7 @@ export function createChatApi({
     if (upstreamRequestsInFlight > 0) return [429, errorBody('busy')]
     if (!takeRateLimitSlot()) return [429, errorBody('rate_limited')]
 
+    if (beta && !beta.reserve()) return [429, errorBody('daily_limit')]
     upstreamRequestsInFlight += 1
     try {
       return await askClaude(chatRequest, response, details)

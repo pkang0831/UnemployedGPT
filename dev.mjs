@@ -1,3 +1,4 @@
+import { createBeta } from './server/beta.js'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { createChatApi } from './server/chat-api.js'
@@ -28,7 +29,10 @@ try {
   console.error(error.message)
   process.exit(1)
 }
+const beta = process.argv.includes('--beta') ? createBeta(process.env) : null
+if (beta && !credentials?.apiKey) throw Error('Beta requires ANTHROPIC_API_KEY')
 const chatApi = createChatApi({
+  beta,
   port,
   credentials,
   model: claudeModel,
@@ -38,6 +42,14 @@ const chatApi = createChatApi({
 })
 
 createServer(async (request, response) => {
+  if (beta) {
+    try {
+      if (!await beta.guard(request, response)) return
+    } catch {
+      response.writeHead(400).end()
+      return
+    }
+  }
   const path = request.url.split('?')[0]
   if (chatApi.handles(path)) return chatApi.handle(request, response, path)
   const key = path === '/' ? '/index.html' : path
@@ -53,9 +65,9 @@ createServer(async (request, response) => {
   } catch {
     response.writeHead(500).end('Could not read asset')
   }
-}).listen(port, '127.0.0.1', () => {
+}).listen(port, beta ? '0.0.0.0' : '127.0.0.1', () => {
   const claudeState = credentials
     ? `ready (${claudeModel})`
     : `off (no ANTHROPIC_API_KEY; model would be ${claudeModel})`
-  console.log('http://127.0.0.1:' + port + '  Claude chat: ' + claudeState)
+  console.log((beta?.origin ?? 'http://127.0.0.1:' + port) + '  Claude chat: ' + claudeState)
 })

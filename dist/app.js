@@ -64,7 +64,7 @@ export function startApp({
   setTimeout,
   clearTimeout,
   // { fetchStatus, requestReply } from chat-client.js, or null (tests, or no
-  // local server), which leaves out the Claude chat.
+  // app server), which leaves out the Claude chat.
   claude = null
 }) {
   const $ = selector => document.querySelector(selector)
@@ -90,7 +90,7 @@ export function startApp({
     recentSendTimes: [],
     temporary: false,
     chatId: createId(),
-    // What the local server said about Claude: 'checking' until it answers,
+    // What the app server said about Claude: 'checking' until it answers,
     // then 'ready', 'not_configured' or 'unavailable'. Memory only.
     claudeStatus: claude ? 'checking' : 'unavailable',
     // The chat "Back to local" opened; it stays local. Memory only.
@@ -488,8 +488,8 @@ export function startApp({
   function openAbout() {
     openDialog(t('Behind the nap', '낮잠의 원리'))
     dialogOptions.textContent = t(
-      'When the local server has a Claude key, every chat except a temporary one is a Claude chat: your message, up to the last 6 Claude exchanges of that chat and your personality and name settings go to Anthropic through the local server, which may cost money. "Back to local" starts a local chat. In a local chat each question stands alone: English prompts can use an already available browser AI model, otherwise we pick a written joke by topic and character, and Korean replies use written jokes. No downloads. The last 60 exchanges, your ratings and a usage log (which joke was shown, never your words) stay in this browser. Clear them in Settings. This comedy toy is not an advice service.',
-      '로컬 서버에 Claude 키가 있으면 임시 채팅을 뺀 모든 대화가 Claude 대화야: 지금 입력, 그 대화의 최근 Claude 문답 최대 6개, 말투와 이름 설정이 로컬 서버를 거쳐 Anthropic으로 가고 비용이 생길 수 있어. ‘로컬로 돌아가기’를 누르면 로컬 대화가 열려. 로컬 대화는 질문 하나씩 독립적으로 답해: 영어는 브라우저에 준비된 AI가 있으면 사용하고, 나머지는 주제와 성격에 맞게 미리 쓴 농담을 골라. 한국어는 각본 모드야. 모델 다운로드는 없어. 최근 대화 60개, 평가, 사용 기록(어떤 농담이 나왔는지만, 네가 쓴 말은 빼고)은 이 브라우저에만 저장돼. 설정에서 지울 수 있어. 상담용이 아닌 코미디 앱이야.'
+      'When the app server has a Claude key, every chat except a temporary one is a Claude chat: your message, up to the last 6 Claude exchanges of that chat and your personality and name settings go to Anthropic through the app server, which may cost money. "Back to local" starts a local chat. In a local chat each question stands alone: English prompts can use an already available browser AI model, otherwise we pick a written joke by topic and character, and Korean replies use written jokes. No downloads. The last 60 exchanges, your ratings and a usage log (which joke was shown, never your words) stay in this browser. Clear them in Settings. This comedy toy is not an advice service.',
+      '앱 서버에 Claude 키가 있으면 임시 채팅을 뺀 모든 대화가 Claude 대화야: 지금 입력, 그 대화의 최근 Claude 문답 최대 6개, 말투와 이름 설정이 앱 서버를 거쳐 Anthropic으로 가고 비용이 생길 수 있어. ‘로컬로 돌아가기’를 누르면 로컬 대화가 열려. 로컬 대화는 질문 하나씩 독립적으로 답해: 영어는 브라우저에 준비된 AI가 있으면 사용하고, 나머지는 주제와 성격에 맞게 미리 쓴 농담을 골라. 한국어는 각본 모드야. 모델 다운로드는 없어. 최근 대화 60개, 평가, 사용 기록(어떤 농담이 나왔는지만, 네가 쓴 말은 빼고)은 이 브라우저에만 저장돼. 설정에서 지울 수 있어. 상담용이 아닌 코미디 앱이야.'
     )
   }
 
@@ -569,15 +569,15 @@ export function startApp({
 
   // ---- Claude chat ---------------------------------------------------------
 
-  // Once the local server says it is ready, every chat uses Claude except a
+  // Once the app server says it is ready, every chat uses Claude except a
   // temporary chat and the chat "Back to local" opened.
   function isClaudeChat() {
     return state.claudeStatus === 'ready' && !state.temporary &&
       state.localChatId !== state.chatId
   }
 
-  // Asks the local server once, at start, whether it has a key; this check
-  // never leaves the machine. Until it answers, and when it is not ready, chats
+  // Asks the app server once, at start, whether it has a key; this check
+  // does not call Anthropic. Until it answers, and when it is not ready, chats
   // stay local.
   async function checkClaudeStatus() {
     if (!claude) return
@@ -590,11 +590,11 @@ export function startApp({
 
   function claudeOffMessage(claudeStatus) {
     if (claudeStatus === 'not_configured') {
-      return t('The local server has no Claude key, so replies stay local.',
-        '로컬 서버에 Claude 키가 없어서 로컬 답변을 써.')
+      return t('The app server has no Claude key, so replies stay local.',
+        '앱 서버에 Claude 키가 없어서 로컬 답변을 써.')
     }
-    return t('Claude needs the local server (npm run dev), so replies stay local.',
-      'Claude는 로컬 서버(npm run dev)에서만 돼서 로컬 답변을 써.')
+    return t('Claude is unavailable. Replies stay local.',
+      'Claude 연결이 안 돼서 로컬 답변을 써.')
   }
 
   // "Back to local": a new chat that stays local even when Claude is ready.
@@ -859,11 +859,13 @@ export function startApp({
 
   function claudeErrorMessage(code) {
     if (code === 'not_configured') {
-      return t('The local server has no Claude key.', '로컬 서버에 Claude 키가 없어.')
+      return t('The app server has no Claude key.', '앱 서버에 Claude 키가 없어.')
     }
     if (code === 'auth') {
       return t('Claude rejected the server’s key.', 'Claude가 서버 키를 거부했어.')
     }
+    if (code === 'daily_limit') return t('Beta quota unavailable. Try later.', '베타 한도를 사용할 수 없어. 나중에 다시 시도해 줘.')
+    if (code === 'invite_required') return t('Session ended. Reload to sign in.', '세션이 끝났어. 새로고침 후 다시 입장해 줘.')
     if (code === 'rate_limited' || code === 'busy') {
       return t('Too many requests. Try again in a minute.', '요청이 너무 많아. 잠시 후 다시 보내.')
     }
