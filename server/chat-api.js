@@ -144,7 +144,9 @@ export function createChatApi({
       })
       details.answeredModel = result.model ?? null
       details.upstreamMs = now() - startedAt
-      return toPageResult(result, timedOut)
+      const page = toPageResult(result, timedOut)
+      if (result.meter && page[1].status === 'replied') details.meter = result.meter
+      return page
     } finally {
       clearTimeout(timeoutId)
       response.off('close', stopWhenPageLeaves)
@@ -156,7 +158,7 @@ export function createChatApi({
 
 // One line per chat request, for example
 // "Claude chat 200 replied · claude-opus-5-6 · 3 messages · 1234 ms".
-// Only the outcome, the model ids, the message count and the time.
+// Only the outcome, the model ids, the message count time and optional numeric usage.
 function chatLogLine(statusCode, body, details) {
   const outcome = body.status === 'error'
     ? body.code
@@ -171,6 +173,10 @@ function chatLogLine(statusCode, body, details) {
   }
   if (details.messageCount) parts.push(`${details.messageCount} messages`)
   if (details.upstreamMs !== undefined) parts.push(`${details.upstreamMs} ms`)
+  if (details.meter) {
+    const { input, output, cost, quote } = details.meter
+    parts.push(`tokens=${input}/${output} cost_nanoUSD=${cost} shadow_nanoUSD=${quote}`)
+  }
   return parts.join(' · ')
 }
 
