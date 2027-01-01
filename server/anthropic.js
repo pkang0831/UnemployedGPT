@@ -1,3 +1,4 @@
+import { measure } from './meter.js'
 // The only server code that calls out: one Anthropic Messages API request per
 // chat message, to a fixed address, with the model and limits chosen here.
 // The browser never picks the key, model, system prompt or address; the model
@@ -94,7 +95,9 @@ export async function requestClaudeReply({
   } catch {
     return { outcome: signal?.aborted ? 'aborted' : 'bad_response' }
   }
-  return readMessage(message, model)
+  const result = readMessage(message, model)
+  if (message?.usage) result.meter = measure(message.model, message.usage)
+  return result
 }
 
 // Only text blocks are read: a response can start with thinking blocks.
