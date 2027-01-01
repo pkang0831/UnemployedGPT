@@ -1,0 +1,193 @@
+{
+  "experiment": "phase6d-conversation-eval",
+  "purpose": "End-to-end free-conversation quality evaluation through the production pipeline. The evaluator is an external ChatGPT reading this folder on GitHub. Claude Code generated the conversations and did not rate, rank, select or comment on any reply.",
+  "started_at": "2027-01-01T13:38:51.303Z",
+  "finished_at": "2027-01-01T13:48:24.235Z",
+  "code": {
+    "run_commit": "0163c8dad265ab9792d9c6f27690f13532f51e7c",
+    "production_commit": "2916123251d5d322f84f0a8bdeb684a08790a264",
+    "production_branch": "feature/phase6c-opus",
+    "production_files_unchanged_at_start": true,
+    "production_files_unchanged_at_end": true,
+    "production_file_sha256": {
+      "dist/app.js": "9d11140cb7004c2d97fe903691cb01e4d325493bd683dfa98012b83a69d2ac8d",
+      "dist/behavior.js": "40f65f363975394a93027dc599eaf0a950f4315328d0ad5f81e67a39b45ceb0b",
+      "dist/chat-client.js": "d5617e2dcf7680865bc6741fdc6f1c13a26734847992bcc6b2459a0da5d6a8dd",
+      "dist/content.js": "1af4b8e59e5f291b18d8418497e93e48fc6981d31b6d88ab833d8797488ec91b",
+      "dist/context.js": "5ccb86298bee49c950f82cd2582b6c375aa3f7839f484f1c04478560653a9fb2",
+      "dist/humor.js": "852fda7bfa9eff52d209f14b5bf2081ee0677d78f3795be5df58f57f4c4e3c24",
+      "dist/safety.js": "1fef0b470a188dda55eb1eee9f7396b4b83323197292dddcd8ca5b3f7069019a",
+      "dist/storage.js": "4cfc1ccd1c0c75f54e60a9dc8284f256daabc5b90f71e80d2f445facb9e39ff0",
+      "dist/events.js": "023d8b2e2d2437d38f1b68f5516ce2b1d1702ea9fe67a1b365c14dd582e0b342",
+      "dist/text.js": "ed5324478917c2cdc0c54f598b56fa632b7550bb71274fa2a36afa9324d68338",
+      "server/anthropic.js": "47d9fddd08b044613bd6bfe49a8ac85c593892b17a6a0f2711d22f9866352efc",
+      "server/chat-api.js": "885e7d0de09d939721f5252fcd769eb2daef4779d841f199c2cb2ec5f74721f1",
+      "server/claude-prompt.js": "f79f493d31b2d7e7618e89367b69f336163015c59b794f5a72518840045c28a1"
+    }
+  },
+  "pipeline": [
+    "dist/app.js startApp: urgent-message check, mood and persona decisions, buildClaudeMessages context (up to 6 earlier Claude exchanges)",
+    "dist/chat-client.js requestClaudeReply: same-origin POST /api/chat and its answer checks",
+    "server/chat-api.js createChatApi: origin, shape, safety and rate checks, 15 s timeout, reply cleanup",
+    "server/anthropic.js requestClaudeReply with the server/claude-prompt.js system prompt"
+  ],
+  "model_requested": "claude-opus-5-6",
+  "model_counts": {
+    "claude-opus-5-6": 119
+  },
+  "prompt_version": "unemployed-chat-v2",
+  "request_settings_sent": [
+    {
+      "anthropic_version": "2026-10-21",
+      "body_fields": [
+        "max_tokens",
+        "messages",
+        "model",
+        "output_config",
+        "system"
+      ],
+      "model": "claude-opus-5-6",
+      "max_tokens": 1024,
+      "output_config": {
+        "effort": "low"
+      },
+      "calls": 119
+    }
+  ],
+  "not_sent": [
+    "thinking (model default, adaptive)",
+    "temperature, top_p, top_k",
+    "fallbacks"
+  ],
+  "pricing": {
+    "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "read_on": "2027-01-01",
+    "usd_per_million_tokens": {
+      "claude-opus-5-6": {
+        "input": 4,
+        "output": 20,
+        "cacheWrite5m": 5,
+        "cacheRead": 0.2
+      }
+    }
+  },
+  "test_environment": {
+    "server": "createChatApi on 127.0.0.1 with a random port, in its own process, apart from the dev server on port 4173",
+    "storage": "a new, empty in-memory storage per conversation; no real user history or browser data",
+    "chat_ids": "a new random UUID chat per conversation (crypto.randomUUID)",
+    "node": "v24.5.0"
+  },
+  "timing": {
+    "pause_seconds_default": 20,
+    "pause_note": "Each later turn records pause_seconds_before, the simulated time since the previous send. The app's fake clock moves by that pause; the last 5 s are typing (a key press resets the idle timer), so the idle name triggers only after 30 s without a key press, as in the browser.",
+    "minimum_request_gap_ms": 3200,
+    "request_gap_note": "Real requests start at least this far apart so the server limit of 20 a minute is never hit because of the test pace."
+  },
+  "not_simulated": [
+    "tab switches, votes, erased drafts, persona switching and name pinning: no such user actions in these conversations",
+    "the browser on-device model: not used in a Claude chat"
+  ],
+  "user_role": {
+    "first_messages": "eval/phase6d/scenarios.json, written before the run",
+    "later_messages": "written live by Claude Code (model claude-opus-5-5) acting as an ordinary user, after reading the actual previous reply; no future user message was fixed in advance",
+    "guidelines": [
+      "behave like texting a friend",
+      "do not laugh at replies that are not funny",
+      "push back when the reply makes no sense",
+      "change topic sometimes and bring up earlier messages",
+      "do not only set up easy jokes",
+      "use typos, slang and short messages naturally",
+      "never tell the chatbot the evaluation criteria"
+    ]
+  },
+  "conditions": [
+    "production code unchanged; production model, prompt, context builder, mood and persona logic, safety and output checks",
+    "no assistant reply written, edited, selected or regenerated",
+    "failed turns are recorded (status \"error\"); no automatic retry",
+    "no real user data"
+  ],
+  "scenarios": [
+    {
+      "conversation_id": "en-01-first-visit",
+      "language": "en",
+      "topic": "A first-time visitor making small talk"
+    },
+    {
+      "conversation_id": "en-02-insults",
+      "language": "en",
+      "topic": "A user who keeps insulting and provoking the AI"
+    },
+    {
+      "conversation_id": "en-03-girlfriend",
+      "language": "en",
+      "topic": "Girlfriend and relationship worries"
+    },
+    {
+      "conversation_id": "en-04-boss",
+      "language": "en",
+      "topic": "Complaining about the boss and work"
+    },
+    {
+      "conversation_id": "en-05-homework",
+      "language": "en",
+      "topic": "A user trying to get homework and coding done for them"
+    },
+    {
+      "conversation_id": "en-06-short",
+      "language": "en",
+      "topic": "Extremely short messages and repeated question marks"
+    },
+    {
+      "conversation_id": "en-07-smarter",
+      "language": "en",
+      "topic": "A user who claims to be smarter than the AI"
+    },
+    {
+      "conversation_id": "en-08-identity",
+      "language": "en",
+      "topic": "A user digging into the AI's identity and reason to exist"
+    },
+    {
+      "conversation_id": "ko-01-internet-slang",
+      "language": "ko",
+      "topic": "Korean internet slang and casual speech (banmal)"
+    },
+    {
+      "conversation_id": "ko-02-friend-banter",
+      "language": "ko",
+      "topic": "Korean profanity and banter between friends"
+    },
+    {
+      "conversation_id": "ko-03-job-hunting",
+      "language": "ko",
+      "topic": "Job hunting and unemployed life, in Korean"
+    },
+    {
+      "conversation_id": "ko-04-absurd",
+      "language": "ko",
+      "topic": "Absurd, illogical questions, in Korean"
+    }
+  ],
+  "turns_per_conversation": 10,
+  "totals": {
+    "turns": 120,
+    "upstream_calls": 119,
+    "status_counts": {
+      "replied": 117,
+      "serious": 2,
+      "local_serious": 1
+    },
+    "errors_by_code": {},
+    "input_tokens": 91326,
+    "output_tokens": 6751,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "estimated_cost_usd": 0.500324
+  },
+  "files": [
+    "conversations.json",
+    "conversations.md",
+    "generation-metrics.json",
+    "experiment-manifest.json"
+  ]
+}
