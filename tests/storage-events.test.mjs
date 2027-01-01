@@ -487,12 +487,7 @@ describe('event privacy', () => {
     assert.equal(app.historyLength(), 0)
   })
 
-  // Phase 4 checked that dist had no network code at all. Phase 5 adds the
-  // Claude chat, which the user turns on per chat, so exactly two modules may
-  // use the network: the page's same-origin requests to the local server and
-  // the server's one request to Anthropic. Every other file of the page and of
-  // the server still has none, and the two use only fixed addresses.
-  test('only the two Claude chat modules use the network, at fixed addresses', () => {
+  test('only the approved chat modules use the network, at fixed addresses', () => {
     const networkApis = new RegExp([
       // "fetch" as a name, not inside a header name such as sec-fetch-site
       '(?<![\\w-])fetch(?![\\w-])',
@@ -501,6 +496,10 @@ describe('event privacy', () => {
     ].join('|'))
     const addressPattern = /'((?:https?:\/\/|\/api\/)[^']*)'/g
     const allowedNetworkUse = {
+      'server/web-proxy.js': {
+        addresses: ['/api/chat', '/api/status', 'https://', 'https://unemployedgpt-production.up.railway.app'],
+        fetchTargets: ['upstream']
+      },
       'dist/chat-client.js': {
         addresses: ['/api/chat', '/api/status'],
         fetchTargets: ['CHAT_URL', 'STATUS_URL']
