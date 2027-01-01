@@ -1,6 +1,6 @@
 // The only page code that uses the network. It talks to the local server that
-// served this page (same origin), never to another host, and only when the
-// user opens the Claude chat setting or sends in a Claude chat they started.
+// served this page (same origin), never to another host: one status check
+// when the page starts, then one request per send in a Claude chat.
 
 export const CLIENT_TIMEOUT_MS = 18_000
 

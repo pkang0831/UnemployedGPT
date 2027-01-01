@@ -142,15 +142,8 @@ export function bootApp({
     shareFromHeader() { return clickToolbarButton('#topshare') },
     saveSharedImage() { return clickLatestButton('Save PNG') },
     shareImageThroughSheet() { return clickLatestButton('Share image') },
-    async openClaudeSetup() {
-      clickToolbarButton('#settings')
-      await clickLatestButton('New chat with Claude')
-    },
-    async startClaudeChat() {
-      await driver.openClaudeSetup()
-      clickLatestButton('Start')
-    },
-    cancelClaudeSetup() { clickLatestButton('Cancel') },
+    // Resolves once the app has asked the fake local server about Claude.
+    waitForClaudeStatus() { return app.claudeStatusChecked },
     returnToLocal() { clickToolbarButton('#local') },
     isClaudeMode() { return !fakeDocument.querySelector('#mode').hidden },
     clearHistory() {
