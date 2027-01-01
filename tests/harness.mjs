@@ -202,6 +202,11 @@ export function bootApp({
       fakeDocument.querySelector('#options').children.forEach(visit)
       return links
     },
+    footerTagline() {
+      const description = fakeDocument.querySelector('#tagline span').textContent
+      const linkText = fakeDocument.querySelector('#tagline a').textContent
+      return description + ' · ' + linkText
+    },
     planLabel() { return fakeDocument.querySelector('#plan').textContent },
     avatarLetter() {
       return fakeDocument.querySelector('#settings .avatar').textContent

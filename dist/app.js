@@ -334,6 +334,12 @@ export function startApp({
       'AI parody. Can make mistakes. Mostly on purpose.',
       'AI 패러디입니다. 실수할 수 있습니다. 대부분 고의입니다.'
     )
+    // index.html holds the English text too, for readers that run no script.
+    $('#tagline span').textContent = t(
+      'UnemployedGPT: a chatbot that answers with jokes, not help.',
+      'UnemployedGPT: 도움 대신 농담으로 답하는 챗봇.'
+    )
+    $('#tagline a').textContent = t('Privacy', '개인정보 처리방침')
     renderIdeas()
     changeMood(state.currentMoodId)
     refresh()

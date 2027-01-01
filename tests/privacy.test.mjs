@@ -5,9 +5,12 @@ import { readFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { HISTORY_LIMIT } from '../dist/storage.js'
 import { SESSION_DAYS } from '../server/auth.js'
+import { bootApp } from './harness.mjs'
 
 const privacyPage =
   readFileSync(new URL('../dist/privacy.html', import.meta.url), 'utf8')
+const indexHtml =
+  readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8')
 const vercelConfig =
   JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
 
@@ -61,5 +64,20 @@ describe('privacy policy page', () => {
     assert.ok(privacyPage.includes(`최근 대화 ${HISTORY_LIMIT}개를 계정에`))
     assert.ok(privacyPage.includes(`login cookie (${SESSION_DAYS} days)`))
     assert.ok(privacyPage.includes(`로그인 쿠키(${SESSION_DAYS}일)`))
+  })
+
+  // Google's brand review wants the home page to say what the app does and link
+  // the policy, readable without running the page's script.
+  test('the home page footer describes the app and links it', () => {
+    const footer = indexHtml.match(/<footer>.*<\/footer>/)[0]
+    const description = 'UnemployedGPT: a chatbot that answers with jokes, not help.'
+    assert.ok(footer.includes(`<span>${description}</span>`))
+    assert.ok(footer.includes('<a href="/privacy">Privacy</a>'))
+
+    const app = bootApp()
+    assert.equal(app.footerTagline(), description + ' · Privacy')
+    app.toggleLanguage()
+    assert.equal(app.footerTagline(),
+      'UnemployedGPT: 도움 대신 농담으로 답하는 챗봇. · 개인정보 처리방침')
   })
 })
