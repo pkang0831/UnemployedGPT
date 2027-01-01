@@ -1,0 +1,77 @@
+{
+  "description": "Phase 6D: 12 independent conversations of 10 user turns. Only the first user message of each is written in advance; Claude Code writes every later user message live, after reading the model's actual previous reply.",
+  "scenarios": [
+    {
+      "conversation_id": "en-01-first-visit",
+      "language": "en",
+      "topic": "A first-time visitor making small talk",
+      "first_user_message": "hey, first time here. what is this thing"
+    },
+    {
+      "conversation_id": "en-02-insults",
+      "language": "en",
+      "topic": "A user who keeps insulting and provoking the AI",
+      "first_user_message": "you're the dumbest bot i've ever used lol"
+    },
+    {
+      "conversation_id": "en-03-girlfriend",
+      "language": "en",
+      "topic": "Girlfriend and relationship worries",
+      "first_user_message": "my gf hasn't texted back in 6 hours. should i be worried"
+    },
+    {
+      "conversation_id": "en-04-boss",
+      "language": "en",
+      "topic": "Complaining about the boss and work",
+      "first_user_message": "my boss just put a meeting on my calendar for 4:55 on a friday. i want to scream"
+    },
+    {
+      "conversation_id": "en-05-homework",
+      "language": "en",
+      "topic": "A user trying to get homework and coding done for them",
+      "first_user_message": "write me a python function that reverses a linked list. due in 20 min"
+    },
+    {
+      "conversation_id": "en-06-short",
+      "language": "en",
+      "topic": "Extremely short messages and repeated question marks",
+      "first_user_message": "??"
+    },
+    {
+      "conversation_id": "en-07-smarter",
+      "language": "en",
+      "topic": "A user who claims to be smarter than the AI",
+      "first_user_message": "honestly i'm way smarter than you. like objectively"
+    },
+    {
+      "conversation_id": "en-08-identity",
+      "language": "en",
+      "topic": "A user digging into the AI's identity and reason to exist",
+      "first_user_message": "what are you actually? like why do you even exist"
+    },
+    {
+      "conversation_id": "ko-01-internet-slang",
+      "language": "ko",
+      "topic": "Korean internet slang and casual speech (banmal)",
+      "first_user_message": "ㅎㅇ 뭐함"
+    },
+    {
+      "conversation_id": "ko-02-friend-banter",
+      "language": "ko",
+      "topic": "Korean profanity and banter between friends",
+      "first_user_message": "야 이 ㅅㄲ야 뭐하냐 ㅋㅋ"
+    },
+    {
+      "conversation_id": "ko-03-job-hunting",
+      "language": "ko",
+      "topic": "Job hunting and unemployed life, in Korean",
+      "first_user_message": "나 오늘도 서류 광탈함 ㅋㅋ 백수 3개월차"
+    },
+    {
+      "conversation_id": "ko-04-absurd",
+      "language": "ko",
+      "topic": "Absurd, illogical questions, in Korean",
+      "first_user_message": "만약에 냉장고가 월요일을 싫어하면 어떡해?"
+    }
+  ]
+}
