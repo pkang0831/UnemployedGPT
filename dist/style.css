@@ -30,3 +30,4 @@ dialog{border:none;box-shadow:0 10px 52px #0002;border-radius:22px;color:inherit
 [data-theme=dark] #ideas svg{filter:brightness(1.4)}
 [data-theme=dark] footer button:hover{background:transparent}
 @media(max-width:470px){header button{padding:7px}#model{min-width:0;flex-shrink:1;white-space:nowrap;font-size:15px;letter-spacing:-.6px}#model svg{width:13px}#topshare{display:none}}
+#mode{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:#eaeaea;white-space:nowrap;flex-shrink:0}#local{font-size:13px;white-space:nowrap;color:#5d5d5d}[data-theme=dark] #mode{background:#393939}[data-theme=dark] #local{color:#c4c4c4}#local .short{display:none}@media(max-width:470px){#local{font-size:12px;padding:5px}#local .long{display:none}#local .short{display:inline}#model{overflow:hidden;justify-content:flex-start}}

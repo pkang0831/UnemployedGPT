@@ -22,6 +22,7 @@ import {
 } from './storage.js'
 import { createEventLog } from './events.js'
 import { containsHangul } from './text.js'
+import { buildClaudeMessages, chooseLanguageHint } from './context.js'
 import { icon } from './icons.js'
 import { drawMascot } from './art.js'
 import { drawShareCard } from './share-card.js'
@@ -30,7 +31,8 @@ export const TIMING = {
   displayDelayMs: 470,
   modelTimeoutMs: 4_200,
   idleMs: 30_000,
-  toastMs: 2_200
+  toastMs: 2_200,
+  errorToastMs: 6_000
 }
 
 const CHAT_LIMIT = 60
@@ -45,9 +47,10 @@ const SERIOUS_MOOD_ID = 'unemployed'
 const SERIOUS_ICON = 'face'
 // Logged with every event. Keep in sync with package.json (a test checks).
 export const APP_VERSION = '0.4.0'
-// The model's output is not a choice among known candidates, so it is logged
+// A model's output is not a choice among known candidates, so it is logged
 // as one candidate with this id.
 const MODEL_CANDIDATE_ID = 'model'
+const CLAUDE_CANDIDATE_ID = 'claude'
 
 const moodById = moodId => MOODS.find(mood => mood.id === moodId)
 const personaById = personaId => PERSONAS.find(persona => persona.id === personaId)
@@ -59,7 +62,10 @@ export function startApp({
   now,
   createId,
   setTimeout,
-  clearTimeout
+  clearTimeout,
+  // { fetchStatus, requestReply } from chat-client.js, or null (tests, or no
+  // local server), which leaves out the Claude chat.
+  claude = null
 }) {
   const $ = selector => document.querySelector(selector)
   const input = $('textarea')
@@ -84,6 +90,9 @@ export function startApp({
     recentSendTimes: [],
     temporary: false,
     chatId: createId(),
+    // The one chat the user allowed to use Claude. Memory only: a reload, a new
+    // chat, a temporary chat, opening a saved chat or clearing history ends it.
+    claudeChatId: null,
     longDraft: false,
     appearance: loadAppearance(storage)
   }
@@ -117,11 +126,11 @@ export function startApp({
     }
   }
 
-  function notify(message) {
+  function notify(message, durationMs = TIMING.toastMs) {
     clearTimeout(toastTimer)
     $('#toast').textContent = message
     $('#toast').hidden = false
-    toastTimer = setTimeout(() => { $('#toast').hidden = true }, TIMING.toastMs)
+    toastTimer = setTimeout(() => { $('#toast').hidden = true }, durationMs)
   }
 
   function createButton(parent, iconName, label, onClick, showLabel = true) {
@@ -284,6 +293,7 @@ export function startApp({
     $('#temporary').classList.toggle('active', state.temporary)
     $('#temporary').ariaPressed = String(state.temporary)
     setLabel('#topshare', 'share', 'Share', '공유')
+    renderChatMode()
     setLabel('#plus', 'plus', 'More options', '추가 옵션')
     setLabel('#shuffle', 'dice', 'Surprise me', '랜덤 질문')
     setLabel('#send', 'up', 'Send', '보내기')
@@ -300,6 +310,22 @@ export function startApp({
     renderIdeas()
     changeMood(state.currentMoodId)
     refresh()
+  }
+
+  // A Claude chat shows it at the top, with the way back to a local chat.
+  function renderChatMode() {
+    const inClaudeChat = isClaudeChat()
+    $('#mode').hidden = !inClaudeChat
+    $('#mode').textContent = 'Claude'
+    $('#mode').title = t('Sent to Anthropic', 'Anthropic으로 전송됨')
+    const localButton = $('#local')
+    const localLabel = t('Back to local', '로컬로 돌아가기')
+    localButton.hidden = !inClaudeChat
+    // Narrow phones show the short label (style.css).
+    localButton.innerHTML = '<span class="long">' + localLabel + '</span>' +
+      '<span class="short">' + t('Local', '로컬') + '</span>'
+    localButton.title = localLabel
+    localButton.ariaLabel = localLabel
   }
 
   function renderIdeas() {
@@ -375,8 +401,10 @@ export function startApp({
     const actions = article.lastChild
     if (!isSerious) {
       for (const vote of ['funny', 'meh']) addVoteButton(actions, turn, vote)
-      createButton(actions, 'again', t('Try again', '다시 답변'),
-        () => submit(turn.prompt, turn.personaId, turn.turnId), false)
+      if (canRetry(turn)) {
+        createButton(actions, 'again', t('Try again', '다시 답변'),
+          () => submit(turn.prompt, turn.personaId, turn.turnId), false)
+      }
     }
     createButton(actions, 'copy', t('Copy', '복사'), () => copyReply(turn), false)
     if (!isSerious) {
@@ -385,9 +413,16 @@ export function startApp({
     }
   }
 
+  // In a Claude chat only the last reply can be retried, and the new reply
+  // replaces it, so the conversation sent to Claude never branches.
+  function canRetry(turn) {
+    return !isClaudeChat() || turn === state.chat.at(-1)
+  }
+
   function generatorLabel(generator) {
     if (generator === 'serious') return t('Serious mode', '진지 모드')
     if (generator === 'model') return t('On-device AI', '기기 내 AI')
+    if (generator === 'claude') return 'Claude'
     return t('Scripted', '각본 모드')
   }
 
@@ -451,8 +486,8 @@ export function startApp({
   function openAbout() {
     openDialog(t('Behind the nap', '낮잠의 원리'))
     dialogOptions.textContent = t(
-      'Each question stands alone. English prompts can use an already available browser AI model. Otherwise we pick a written joke by topic and character. Korean replies use written jokes. No downloads or cloud AI. The last 60 exchanges, your ratings and a usage log (which joke was shown, never your words) stay in this browser. Clear them in Settings. This comedy toy is not an advice service.',
-      '질문 하나씩 독립적으로 답해. 영어는 브라우저에 준비된 AI가 있으면 사용하고, 나머지는 주제와 성격에 맞게 미리 쓴 농담을 골라. 한국어는 각본 모드야. 클라우드 AI 호출이나 모델 다운로드는 없어. 최근 대화 60개, 평가, 사용 기록(어떤 농담이 나왔는지만, 네가 쓴 말은 빼고)은 이 브라우저에만 저장돼. 설정에서 지울 수 있어. 상담용이 아닌 코미디 앱이야.'
+      'Each question stands alone, except in a Claude chat. English prompts can use an already available browser AI model. Otherwise we pick a written joke by topic and character. Korean replies use written jokes. No downloads, and no cloud AI unless you start a Claude chat in Settings: then your message and up to the last 6 exchanges of that chat go to Anthropic through the local server. The last 60 exchanges, your ratings and a usage log (which joke was shown, never your words) stay in this browser. Clear them in Settings. This comedy toy is not an advice service.',
+      'Claude 대화가 아니면 질문 하나씩 독립적으로 답해. 영어는 브라우저에 준비된 AI가 있으면 사용하고, 나머지는 주제와 성격에 맞게 미리 쓴 농담을 골라. 한국어는 각본 모드야. 모델 다운로드는 없고, 클라우드 AI는 설정에서 Claude 대화를 시작했을 때만 써: 그 대화의 지금 입력과 최근 문답 최대 6개가 로컬 서버를 거쳐 Anthropic으로 가. 최근 대화 60개, 평가, 사용 기록(어떤 농담이 나왔는지만, 네가 쓴 말은 빼고)은 이 브라우저에만 저장돼. 설정에서 지울 수 있어. 상담용이 아닌 코미디 앱이야.'
     )
   }
 
@@ -483,6 +518,7 @@ export function startApp({
 
   function startFreshChat(temporary = false) {
     if (state.busy) return
+    state.claudeChatId = null
     state.temporary = temporary
     state.chatId = createId()
     state.recentSendTimes = []
@@ -498,6 +534,8 @@ export function startApp({
 
   function openSavedChat(turn) {
     if (state.busy) return
+    // A saved chat reopens locally: past chats are never sent to Claude.
+    state.claudeChatId = null
     state.temporary = false
     state.chatId = turn.chatId
     state.chat = state.history.filter(saved => saved.chatId === turn.chatId).reverse()
@@ -524,8 +562,61 @@ export function startApp({
       dialog.close()
       openAbout()
     })
+    if (claude) {
+      const claudeLabel = t('New chat with Claude', 'Claude로 새 대화')
+      createButton(dialogOptions, 'plus', claudeLabel, openClaudeChatSetup)
+    }
     const clearLabel = t('Clear history and favorites', '기록 및 즐겨찾기 삭제')
     createButton(dialogOptions, 'clock', clearLabel, clearHistory)
+  }
+
+  // ---- Claude chat ---------------------------------------------------------
+
+  function isClaudeChat() {
+    return claude !== null && !state.temporary && state.claudeChatId === state.chatId
+  }
+
+  // Asks the local server whether it has a key (no request leaves the
+  // machine), then says what will be sent before anything is.
+  async function openClaudeChatSetup() {
+    if (state.busy) return
+    dialog.close()
+    const claudeStatus = await claude.fetchStatus()
+    if (claudeStatus !== 'ready') {
+      const reason = claudeStatus === 'not_configured'
+        ? t('The local server has no Claude key.', '로컬 서버에 Claude 키가 없어.')
+        : t('Claude needs the local server (npm run dev).',
+          'Claude는 로컬 서버(npm run dev)에서만 돼.')
+      notify(reason, TIMING.errorToastMs)
+      return
+    }
+    openDialog(t('New chat with Claude', 'Claude로 새 대화'))
+    const englishNotice = 'Your message, up to the last 6 exchanges of this chat,' +
+      ' and your personality and name settings are sent to Anthropic, which may' +
+      ' cost money. The chat is saved in this browser like any other.' +
+      ' Temporary chats stay local.'
+    const koreanNotice = '지금 입력, 이 대화의 최근 문답 최대 6개, 말투와 이름 설정이' +
+      ' Anthropic으로 전송되고 비용이 생길 수 있어. 대화는 다른 대화처럼 이' +
+      ' 브라우저에 저장돼. 임시 채팅은 계속 로컬 전용이야.'
+    const notices = state.koreanUi
+      ? [koreanNotice, englishNotice]
+      : [englishNotice, koreanNotice]
+    for (const noticeText of notices) {
+      const notice = document.createElement('p')
+      notice.textContent = noticeText
+      dialogOptions.append(notice)
+    }
+    createButton(dialogOptions, 'yes', t('Start', '시작'), startClaudeChat)
+    createButton(dialogOptions, 'no', t('Cancel', '취소'), () => dialog.close())
+  }
+
+  function startClaudeChat() {
+    if (state.busy) return
+    dialog.close()
+    startFreshChat(false)
+    // startFreshChat ended any earlier permission; only this new chat has it.
+    state.claudeChatId = state.chatId
+    render()
   }
 
   function clearHistory() {
@@ -600,15 +691,25 @@ export function startApp({
   // retryOfTurnId is the turn whose "Try again" button was pressed, if any.
   async function submit(prompt, personaId, retryOfTurnId = null) {
     if (state.busy || !prompt) return
+    // Serious mode comes first: an urgent message never goes to any model.
+    const urgent = isUrgentMessage(prompt)
+    const useClaude = !urgent && isClaudeChat()
+    // Taken before this turn joins the chat, so it is not its own context.
+    const claudeContext = useClaude ? prepareClaudeContext(prompt, retryOfTurnId) : null
+    if (claudeContext?.blockedReason) {
+      notify(t('That reply can no longer be retried.', '그 답변은 이제 다시 받을 수 없어.'))
+      return
+    }
+    const stateBeforeSend = snapshotSendState()
     state.busy = true
     state.longDraft = false
     const isRetry = retryOfTurnId !== null
     if (!isRetry) input.value = ''
     const submittedAt = now()
 
-    const language = containsHangul(prompt) || state.koreanUi ? 'ko' : 'en'
+    const localLanguage = containsHangul(prompt) || state.koreanUi ? 'ko' : 'en'
+    const language = claudeContext ? claudeContext.languageHint : localLanguage
     const turn = createTurn({ prompt, personaId, language, retryOfTurnId })
-    const urgent = isUrgentMessage(prompt)
     let moodSource = null
     if (urgent) {
       turn.generator = 'serious'
@@ -624,18 +725,34 @@ export function startApp({
     refresh()
     scrollThreadToBottom()
 
+    const generation = { moodSource, submittedAt }
+    try {
+      if (claudeContext) {
+        const { messages } = claudeContext
+        await answerWithClaude(turn, messages, generation, stateBeforeSend)
+      } else {
+        await answerLocally(turn, urgent, generation)
+      }
+    } finally {
+      state.busy = false
+      refresh()
+      scrollThreadToBottom()
+      resetIdleTimer()
+    }
+  }
+
+  // The on-device model for English, otherwise a scripted line.
+  async function answerLocally(turn, urgent, { moodSource, submittedAt }) {
     // The model is tried only for English, alongside the display delay.
-    const modelAttempt = !urgent && language === 'en' ? askModelWithTimeout(turn) : null
+    const modelAttempt =
+      !urgent && turn.language === 'en' ? askModelWithTimeout(turn) : null
     const [modelResult] = await Promise.all([modelAttempt, wait(TIMING.displayDelayMs)])
     const modelReply = modelResult?.modelReply
     const modelOutcome = modelResult?.modelOutcome ?? 'not_tried'
 
     let rankedCandidates = []
     if (urgent || modelReply === PASS_SIGNAL) {
-      turn.generator = 'serious'
-      turn.moodId = SERIOUS_MOOD_ID
-      turn.reply = SERIOUS_REPLY[language]
-      showMood(SERIOUS_MOOD_ID)
+      showSeriousReply(turn)
     } else if (modelReply) {
       turn.generator = 'model'
       turn.reply = modelReply
@@ -645,8 +762,76 @@ export function startApp({
       turn.reply = rankedCandidates[0].text
       turn.jokeId = rankedCandidates[0].jokeId
     }
-    turn.createdAt = new Date(now()).toISOString()
+    finishTurn(turn, { moodSource, modelOutcome, rankedCandidates, submittedAt })
+  }
 
+  // One request and no automatic retry. A failure shows no made-up reply: the
+  // chat, the draft and the name state go back to how they were before.
+  async function answerWithClaude(turn, messages, generation, stateBeforeSend) {
+    const chatRequest = {
+      personaId: turn.personaId,
+      moodId: turn.moodId,
+      languageHint: turn.language,
+      messages
+    }
+    const claudeAnswer = askClaude(chatRequest)
+    const [answer] = await Promise.all([claudeAnswer, wait(TIMING.displayDelayMs)])
+    // Leaving the chat is blocked while a send runs. If it changed anyway, a
+    // late answer is dropped rather than shown in another chat.
+    if (!isClaudeChat() || state.chatId !== turn.chatId) return
+
+    if (answer.status === 'replied') {
+      turn.generator = 'claude'
+      turn.reply = answer.reply
+      finishTurn(turn, {
+        ...generation,
+        modelOutcome: 'replied',
+        generatorVersion: answer.generatorVersion
+      })
+    } else if (answer.status === 'serious') {
+      // PASS, an urgent reply, or urgent input caught by the server.
+      showSeriousReply(turn)
+      finishTurn(turn, { ...generation, modelOutcome: 'replied' })
+    } else {
+      restoreSendState(stateBeforeSend)
+      notify(claudeErrorMessage(answer.code), TIMING.errorToastMs)
+    }
+  }
+
+  async function askClaude(chatRequest) {
+    try {
+      return await claude.requestReply(chatRequest)
+    } catch {
+      return { status: 'error', code: 'network' }
+    }
+  }
+
+  function prepareClaudeContext(prompt, retryOfTurnId) {
+    const context = buildClaudeMessages({
+      chatTurns: state.chat,
+      chatId: state.chatId,
+      prompt,
+      retryOfTurnId
+    })
+    if (context.blockedReason) return context
+    const languageHint = chooseLanguageHint({
+      prompt,
+      contextTurns: context.contextTurns,
+      uiLanguage: state.koreanUi ? 'ko' : 'en'
+    })
+    return { messages: context.messages, languageHint }
+  }
+
+  function showSeriousReply(turn) {
+    turn.generator = 'serious'
+    turn.moodId = SERIOUS_MOOD_ID
+    turn.reply = SERIOUS_REPLY[turn.language]
+    showMood(SERIOUS_MOOD_ID)
+  }
+
+  // Saves a finished turn, unless it is temporary or serious, and logs it.
+  function finishTurn(turn, generation) {
+    turn.createdAt = new Date(now()).toISOString()
     // A serious exchange is shown but never saved. Earlier turns stay saved.
     if (!state.temporary && turn.generator !== 'serious') {
       state.history.unshift(turn)
@@ -654,15 +839,62 @@ export function startApp({
       save()
     }
     recordReplyShown(turn, {
-      moodSource,
-      modelOutcome,
-      rankedCandidates,
-      responseLatencyMs: now() - submittedAt
+      ...generation,
+      responseLatencyMs: now() - generation.submittedAt
     })
-    state.busy = false
-    refresh()
-    scrollThreadToBottom()
-    resetIdleTimer()
+  }
+
+  // What a send changes before its reply arrives, so a failed Claude request
+  // can undo it: the chat (the new turn, and an old turn the chat limit
+  // dropped), the draft, and the name state (a used-up trigger, the
+  // rapid-send count and the name shown).
+  function snapshotSendState() {
+    return {
+      chat: [...state.chat],
+      draft: input.value,
+      longDraft: state.longDraft,
+      pendingTriggerMoodId: state.pendingTriggerMoodId,
+      recentSendTimes: state.recentSendTimes,
+      currentMoodId: state.currentMoodId
+    }
+  }
+
+  function restoreSendState(snapshot) {
+    state.chat = snapshot.chat
+    state.pendingTriggerMoodId = snapshot.pendingTriggerMoodId
+    state.recentSendTimes = snapshot.recentSendTimes
+    showMood(snapshot.currentMoodId)
+    // Text typed while waiting is kept; an empty box gets the sent text back.
+    if (input.value === '') {
+      input.value = snapshot.draft
+      state.longDraft = snapshot.longDraft
+    }
+  }
+
+  function claudeErrorMessage(code) {
+    if (code === 'not_configured') {
+      return t('The local server has no Claude key.', '로컬 서버에 Claude 키가 없어.')
+    }
+    if (code === 'auth') {
+      return t('Claude rejected the server’s key.', 'Claude가 서버 키를 거부했어.')
+    }
+    if (code === 'rate_limited' || code === 'busy') {
+      return t('Too many requests. Try again in a minute.', '요청이 너무 많아. 잠시 후 다시 보내.')
+    }
+    if (code === 'timeout') {
+      return t('Claude took too long, so it was cancelled.', 'Claude가 너무 늦어서 취소했어.')
+    }
+    if (code === 'refused') {
+      return t('Claude would not answer this one.', 'Claude가 이 요청에는 답하지 않았어.')
+    }
+    if (code === 'truncated') {
+      return t('The reply was cut off, so it was dropped.', '답이 중간에 잘려서 버렸어.')
+    }
+    const unavailableCodes = ['overloaded', 'upstream_unavailable', 'network']
+    if (unavailableCodes.includes(code)) {
+      return t('Claude is not answering right now.', 'Claude가 지금 응답하지 않아.')
+    }
+    return t('Claude’s reply could not be used.', 'Claude 답을 쓸 수 없었어.')
   }
 
   // Fields match storage v2. The reply fields are filled in when it is ready.
@@ -757,11 +989,9 @@ export function startApp({
   }
 
   function recordReplyShown(turn, generation) {
-    const { moodSource, modelOutcome, rankedCandidates, responseLatencyMs } = generation
+    const { moodSource, modelOutcome, responseLatencyMs } = generation
     const isScripted = turn.generator === 'scripted'
-    const candidateIds = isScripted
-      ? rankedCandidates.map(candidate => candidate.jokeId)
-      : [MODEL_CANDIDATE_ID]
+    const { candidateIds, generatorVersion } = describeGeneration(turn, generation)
     recordEvent('reply_shown', turn, {
       context: {
         language: turn.language,
@@ -773,20 +1003,36 @@ export function startApp({
         retryOfTurnId: turn.retryOfTurnId
       },
       generator: turn.generator,
-      generatorVersion: isScripted
-        ? SCRIPTED_GENERATOR_VERSION
-        : MODEL_GENERATOR_VERSION,
+      generatorVersion,
       rankingPolicyVersion: isScripted ? RANKING_POLICY_VERSION : null,
       contentVersion: isScripted ? CONTENT_VERSION : null,
       candidateIds,
       selectedCandidateId: candidateIds[0],
       // The scripted ranking has no randomness, so its pick has probability 1.
-      // The chance that the model writes this exact reply is unknown, so none
-      // is made up.
+      // The chance that a model (on-device or Claude) writes this exact reply
+      // is unknown, so none is made up.
       selectionProbability: isScripted ? 1 : null,
       modelOutcome,
       responseLatencyMs
     })
+  }
+
+  // Scripted replies log every ranked candidate. A model reply is one
+  // candidate; Claude's version names the model that answered and the prompt.
+  function describeGeneration(turn, { rankedCandidates = [], generatorVersion }) {
+    if (turn.generator === 'scripted') {
+      return {
+        candidateIds: rankedCandidates.map(candidate => candidate.jokeId),
+        generatorVersion: SCRIPTED_GENERATOR_VERSION
+      }
+    }
+    if (turn.generator === 'claude') {
+      return { candidateIds: [CLAUDE_CANDIDATE_ID], generatorVersion }
+    }
+    return {
+      candidateIds: [MODEL_CANDIDATE_ID],
+      generatorVersion: MODEL_GENERATOR_VERSION
+    }
   }
 
   // ---- Sharing -------------------------------------------------------------
@@ -900,6 +1146,7 @@ export function startApp({
   $('#brand').onclick = () => startFreshChat()
   $('#reset').onclick = () => startFreshChat()
   $('#temporary').onclick = () => startFreshChat(!state.temporary)
+  $('#local').onclick = () => startFreshChat()
   $('#settings').onclick = openSettings
   $('#topshare').onclick = () => {
     const latestShareableTurn = state.chat.findLast(isShareable)

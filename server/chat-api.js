@@ -1,0 +1,259 @@
+// The local API behind the Claude chat: GET /api/status and POST /api/chat.
+// For personal testing on this machine only. A request must come from the page
+// this server serves, at most one goes to Anthropic at a time, and only a few
+// per minute. Nothing is logged: not the key, the chat text or upstream errors.
+
+import { isUrgentMessage } from '../dist/safety.js'
+import { isPassSignal } from '../dist/model.js'
+import { MOODS, PERSONAS } from '../dist/content.js'
+import { buildSystemPrompt, PROMPT_VERSION } from './claude-prompt.js'
+
+export const CHAT_PATH = '/api/chat'
+export const STATUS_PATH = '/api/status'
+export const MAX_BODY_BYTES = 32 * 1024
+// The textarea limit in index.html. Both count UTF-16 code units.
+export const MAX_PROMPT_LENGTH = 350
+export const MAX_REPLY_LENGTH = 500
+// Six earlier exchanges plus the new message (context.js).
+export const MAX_MESSAGES = 13
+export const UPSTREAM_TIMEOUT_MS = 15_000
+export const REQUESTS_PER_MINUTE = 20
+
+const MINUTE_MS = 60_000
+// Sorted, as hasExactFields compares sorted keys.
+const REQUEST_FIELDS = ['languageHint', 'messages', 'moodId', 'personaId']
+const MESSAGE_FIELDS = ['content', 'role']
+const LANGUAGES = ['en', 'ko']
+
+export function createChatApi({
+  port,
+  credentials,
+  requestReply,
+  now,
+  upstreamTimeoutMs = UPSTREAM_TIMEOUT_MS
+}) {
+  const allowedHosts = [`127.0.0.1:${port}`, `localhost:${port}`]
+  const allowedOrigins = allowedHosts.map(host => 'http://' + host)
+  let upstreamRequestsInFlight = 0
+  let recentUpstreamTimes = []
+
+  function handles(path) {
+    return path === CHAT_PATH || path === STATUS_PATH
+  }
+
+  async function handle(request, response, path) {
+    try {
+      const [statusCode, body] = await respond(request, response, path)
+      sendJson(response, statusCode, body)
+    } catch {
+      sendJson(response, 500, errorBody('server_error'))
+    }
+  }
+
+  async function respond(request, response, path) {
+    if (!isFromThisPage(request)) return [403, errorBody('forbidden_origin')]
+    if (path === STATUS_PATH) {
+      if (request.method !== 'GET') return [405, errorBody('method_not_allowed')]
+      // Only whether a key is set. Nothing is sent to check it.
+      return [200, { claude: credentials ? 'ready' : 'not_configured' }]
+    }
+
+    if (request.method !== 'POST') return [405, errorBody('method_not_allowed')]
+    if (!isJsonRequest(request)) return [415, errorBody('unsupported_media_type')]
+    const bodyText = await readBody(request)
+    if (bodyText === null) return [413, errorBody('too_large')]
+    const chatRequest = parseChatRequest(bodyText)
+    if (!chatRequest) return [400, errorBody('invalid_request')]
+
+    // The page checks this first. Checking again here means no urgent message
+    // reaches Anthropic, even from an outdated page.
+    const userMessages = chatRequest.messages.filter(message => message.role === 'user')
+    if (userMessages.some(message => isUrgentMessage(message.content))) {
+      return [200, { status: 'serious', reason: 'input' }]
+    }
+    if (!credentials) return [503, errorBody('not_configured')]
+    if (upstreamRequestsInFlight > 0) return [429, errorBody('busy')]
+    if (!takeRateLimitSlot()) return [429, errorBody('rate_limited')]
+
+    upstreamRequestsInFlight += 1
+    try {
+      return await askClaude(chatRequest, response)
+    } finally {
+      upstreamRequestsInFlight -= 1
+    }
+  }
+
+  // The Host check stops DNS rebinding; the Origin and Sec-Fetch-Site checks
+  // stop other websites. Browsers send Origin with every POST; the page's own
+  // GET may leave it out.
+  function isFromThisPage(request) {
+    if (!allowedHosts.includes(request.headers.host)) return false
+    const fetchSite = request.headers['sec-fetch-site']
+    if (fetchSite !== undefined && fetchSite !== 'same-origin') return false
+    const origin = request.headers.origin
+    if (origin === undefined) return request.method === 'GET'
+    return allowedOrigins.includes(origin)
+  }
+
+  function takeRateLimitSlot() {
+    const currentTime = now()
+    recentUpstreamTimes =
+      recentUpstreamTimes.filter(time => currentTime - time < MINUTE_MS)
+    if (recentUpstreamTimes.length >= REQUESTS_PER_MINUTE) return false
+    recentUpstreamTimes.push(currentTime)
+    return true
+  }
+
+  async function askClaude(chatRequest, response) {
+    const abortController = new AbortController()
+    let timedOut = false
+    const timeoutId = setTimeout(() => {
+      timedOut = true
+      abortController.abort()
+    }, upstreamTimeoutMs)
+    // The page gave up or closed: stop the upstream request too.
+    const stopWhenPageLeaves = () => {
+      if (!response.writableEnded) abortController.abort()
+    }
+    response.on('close', stopWhenPageLeaves)
+    try {
+      const result = await requestReply({
+        credentials,
+        system: buildSystemPrompt(chatRequest),
+        messages: chatRequest.messages,
+        signal: abortController.signal
+      })
+      return toPageResult(result, timedOut)
+    } finally {
+      clearTimeout(timeoutId)
+      response.off('close', stopWhenPageLeaves)
+    }
+  }
+
+  return { handles, handle }
+}
+
+// What the page gets: a cleaned-up reply, a serious-mode signal or an error
+// code. Never upstream error text.
+function toPageResult(result, timedOut) {
+  if (result.outcome === 'text') return replyResult(result)
+  if (result.outcome === 'aborted') {
+    // Without a timeout the page has left, and nothing can be sent.
+    return [504, errorBody(timedOut ? 'timeout' : 'cancelled')]
+  }
+  if (result.outcome === 'http_error') {
+    return [502, errorBody(codeForUpstreamStatus(result.httpStatus))]
+  }
+  const codesByOutcome = {
+    refused: 'refused',
+    truncated: 'truncated',
+    empty: 'empty',
+    unreachable: 'upstream_unavailable'
+  }
+  return [502, errorBody(codesByOutcome[result.outcome] ?? 'bad_response')]
+}
+
+function replyResult({ reply, model }) {
+  // The model was asked to answer PASS in sensitive situations. By then the
+  // message has already been sent, unlike the checks before the request.
+  if (isPassSignal(reply)) return [200, { status: 'serious', reason: 'pass' }]
+  // The same local patterns as a second check on what the model wrote. A dark
+  // joke can match too; it is then replaced by the serious reply.
+  if (isUrgentMessage(reply)) return [200, { status: 'serious', reason: 'output' }]
+  if (reply.length > MAX_REPLY_LENGTH) return [502, errorBody('too_long')]
+  const generatorVersion = `${model}/${PROMPT_VERSION}`
+  return [200, { status: 'replied', reply, generatorVersion }]
+}
+
+function codeForUpstreamStatus(httpStatus) {
+  if (httpStatus === 401 || httpStatus === 403) return 'auth'
+  if (httpStatus === 429) return 'rate_limited'
+  if (httpStatus === 529) return 'overloaded'
+  if (httpStatus >= 500) return 'upstream_unavailable'
+  return 'upstream_rejected'
+}
+
+// ---- Request checks --------------------------------------------------------
+
+function isJsonRequest(request) {
+  const contentType = request.headers['content-type'] ?? ''
+  const mediaType = contentType.split(';')[0].trim().toLowerCase()
+  return mediaType === 'application/json'
+}
+
+// Resolves with the body text, or null when it is too large or unreadable.
+// A too-large body is still read to the end so the answer can be sent.
+function readBody(request) {
+  return new Promise(resolve => {
+    const chunks = []
+    let receivedBytes = 0
+    request.on('data', chunk => {
+      receivedBytes += chunk.length
+      if (receivedBytes <= MAX_BODY_BYTES) chunks.push(chunk)
+    })
+    request.on('end', () => {
+      if (receivedBytes > MAX_BODY_BYTES) resolve(null)
+      else resolve(Buffer.concat(chunks).toString('utf8'))
+    })
+    request.on('error', () => resolve(null))
+  })
+}
+
+// Returns the request with only the expected fields, or null.
+function parseChatRequest(bodyText) {
+  let body
+  try {
+    body = JSON.parse(bodyText)
+  } catch {
+    return null
+  }
+  if (!hasExactFields(body, REQUEST_FIELDS)) return null
+  const { personaId, moodId, languageHint, messages } = body
+  if (!PERSONAS.some(persona => persona.id === personaId)) return null
+  if (!MOODS.some(mood => mood.id === moodId)) return null
+  if (!LANGUAGES.includes(languageHint)) return null
+  if (!areValidMessages(messages)) return null
+  const cleanMessages = messages.map(({ role, content }) => ({ role, content }))
+  return { personaId, moodId, languageHint, messages: cleanMessages }
+}
+
+// 1 to 13 messages that start and end with the user and alternate roles.
+function areValidMessages(messages) {
+  if (!Array.isArray(messages)) return false
+  const isOddCount = messages.length % 2 === 1
+  if (!isOddCount || messages.length > MAX_MESSAGES) return false
+  return messages.every((message, index) => {
+    if (!hasExactFields(message, MESSAGE_FIELDS)) return false
+    const expectedRole = index % 2 === 0 ? 'user' : 'assistant'
+    if (message.role !== expectedRole) return false
+    const { content } = message
+    if (typeof content !== 'string' || content.trim() === '') return false
+    const maxLength = expectedRole === 'user' ? MAX_PROMPT_LENGTH : MAX_REPLY_LENGTH
+    return content.length <= maxLength
+  })
+}
+
+function hasExactFields(value, fields) {
+  const isPlainObject =
+    typeof value === 'object' && value !== null && !Array.isArray(value)
+  if (!isPlainObject) return false
+  const sortedKeys = Object.keys(value).sort()
+  return sortedKeys.length === fields.length &&
+    sortedKeys.every((key, index) => key === fields[index])
+}
+
+// ---- Responses -------------------------------------------------------------
+
+function errorBody(code) {
+  return { status: 'error', code }
+}
+
+function sendJson(response, statusCode, body) {
+  if (response.destroyed || response.writableEnded) return
+  response.writeHead(statusCode, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff'
+  })
+  response.end(JSON.stringify(body))
+}

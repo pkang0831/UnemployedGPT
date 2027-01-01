@@ -1,6 +1,7 @@
 // Browser entry point: starts the app with the real page, storage and timers.
 
 import { startApp } from './app.js'
+import { fetchClaudeStatus, requestClaudeReply } from './chat-client.js'
 
 startApp({
   document,
@@ -17,5 +18,7 @@ startApp({
   // Available on https and localhost, where the app is served.
   createId: () => window.crypto.randomUUID(),
   setTimeout: (callback, delay) => window.setTimeout(callback, delay),
-  clearTimeout: timerId => window.clearTimeout(timerId)
+  clearTimeout: timerId => window.clearTimeout(timerId),
+  // The Claude chat talks to the local server that serves this page.
+  claude: { fetchStatus: fetchClaudeStatus, requestReply: requestClaudeReply }
 })

@@ -23,8 +23,9 @@ function buildSystemPrompt(personaRole, moodName) {
 }
 
 // Models do not always answer exactly "PASS": "Pass.", "**PASS**" and "PASS!"
-// mean the same, so only the letters are compared.
-function isPassSignal(reply) {
+// mean the same, so only the letters are compared. The local Claude server
+// uses the same check.
+export function isPassSignal(reply) {
   const lettersOnly = reply.replace(/[^a-z]/gi, '').toUpperCase()
   return lettersOnly === PASS_SIGNAL
 }

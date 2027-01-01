@@ -50,7 +50,8 @@ export function bootApp({
   storage = new Map(),
   browserWindow = {},
   startTime = 1_000_000,
-  writeFailsFor = []
+  writeFailsFor = [],
+  claude = null
 } = {}) {
   const clock = { now: startTime }
   let createdIdCount = 0
@@ -111,7 +112,8 @@ export function bootApp({
       pendingTimers.set(timerId, { callback, delay })
       return timerId
     },
-    clearTimeout(timerId) { pendingTimers.delete(timerId) }
+    clearTimeout(timerId) { pendingTimers.delete(timerId) },
+    claude
   })
 
   function clickLatestButton(title) {
@@ -140,6 +142,17 @@ export function bootApp({
     shareFromHeader() { return clickToolbarButton('#topshare') },
     saveSharedImage() { return clickLatestButton('Save PNG') },
     shareImageThroughSheet() { return clickLatestButton('Share image') },
+    async openClaudeSetup() {
+      clickToolbarButton('#settings')
+      await clickLatestButton('New chat with Claude')
+    },
+    async startClaudeChat() {
+      await driver.openClaudeSetup()
+      clickLatestButton('Start')
+    },
+    cancelClaudeSetup() { clickLatestButton('Cancel') },
+    returnToLocal() { clickToolbarButton('#local') },
+    isClaudeMode() { return !fakeDocument.querySelector('#mode').hidden },
     clearHistory() {
       clickToolbarButton('#settings')
       clickLatestButton('Clear history and favorites')
@@ -159,6 +172,21 @@ export function bootApp({
       }
     },
     turnNames() { return app.state.chat.map(turn => moodName(turn.moodId)) },
+    chatTurns() {
+      return app.state.chat.map(({ prompt, reply, generator }) =>
+        ({ prompt, reply, generator }))
+    },
+    currentChatId() { return app.state.chatId },
+    draft() { return fakeDocument.querySelector('textarea').value },
+    toast() { return fakeDocument.querySelector('#toast').textContent },
+    // Titles of the buttons a synchronous action draws, such as a re-render.
+    buttonTitlesCreatedBy(action) {
+      const createdBefore = createdElements.length
+      action()
+      return createdElements.slice(createdBefore)
+        .filter(element => element.onclick)
+        .map(element => element.title)
+    },
     headerName() { return fakeDocument.title },
     themeOnRoot() { return fakeDocument.documentElement.dataset.theme },
     historyLength() { return app.state.history.length },

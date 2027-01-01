@@ -278,7 +278,7 @@ ID 규칙:
 
 ## 7. Data Privacy
 
-1. 로컬 저장만 쓴다. 네트워크로 보내는 코드가 없고, dist에 `fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`, `EventSource`가 없음을 테스트가 확인한다.
+1. 로컬 저장만 쓴다. 네트워크로 보내는 코드가 없고, dist에 `fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`, `EventSource`가 없음을 테스트가 확인한다. (Phase 5에서 사용자가 켜는 Claude 대화용 두 파일만 예외가 됐다. `docs/phase5-design.md` 8장)
 2. 이벤트에는 질문, 답변, 키워드 원문이 없다. 테스트가 확인한다.
 3. 저장된 턴만 이벤트를 남긴다. 임시 채팅과 진지 모드 턴은 저장되지 않으므로 이벤트도 없다. 진지 모드 답변을 복사해도, 모델이 PASS를 내도 마찬가지다.
 4. "기록 및 즐겨찾기 삭제"는 턴, 이벤트, 남아 있을 수 있는 `lazy1`을 모두 지운다. 설정(언어, 말투)은 남긴다.

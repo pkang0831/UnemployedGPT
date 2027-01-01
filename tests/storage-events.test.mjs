@@ -487,14 +487,48 @@ describe('event privacy', () => {
     assert.equal(app.historyLength(), 0)
   })
 
-  test('the app has no code that sends data over the network', () => {
-    const distFolder = new URL('../dist/', import.meta.url)
-    const sourceFiles = readdirSync(distFolder)
-      .filter(name => name.endsWith('.js') || name.endsWith('.html'))
-    const networkApis = /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/
-    for (const name of sourceFiles) {
-      const source = readFileSync(new URL(name, distFolder), 'utf8')
-      assert.ok(!networkApis.test(source), name)
+  // Phase 4 checked that dist had no network code at all. Phase 5 adds the
+  // Claude chat, which the user turns on per chat, so exactly two modules may
+  // use the network: the page's same-origin requests to the local server and
+  // the server's one request to Anthropic. Every other file of the page and of
+  // the server still has none, and the two use only fixed addresses.
+  test('only the two Claude chat modules use the network, at fixed addresses', () => {
+    const networkApis = new RegExp([
+      // "fetch" as a name, not inside a header name such as sec-fetch-site
+      '(?<![\\w-])fetch(?![\\w-])',
+      'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'EventSource',
+      'node:(https?|http2|net|tls)\\b'
+    ].join('|'))
+    const addressPattern = /'((?:https?:\/\/|\/api\/)[^']*)'/g
+    const allowedNetworkUse = {
+      'dist/chat-client.js': {
+        addresses: ['/api/chat', '/api/status'],
+        fetchTargets: ['CHAT_URL', 'STATUS_URL']
+      },
+      'server/anthropic.js': {
+        addresses: ['https://api.anthropic.com/v1/messages'],
+        fetchTargets: ['MESSAGES_URL']
+      }
+    }
+    for (const folder of ['dist', 'server']) {
+      const folderUrl = new URL(`../${folder}/`, import.meta.url)
+      const sourceFiles = readdirSync(folderUrl)
+        .filter(name => name.endsWith('.js') || name.endsWith('.html'))
+      for (const name of sourceFiles) {
+        const relativePath = `${folder}/${name}`
+        const source = readFileSync(new URL(name, folderUrl), 'utf8')
+        const allowed = allowedNetworkUse[relativePath]
+        if (!allowed) {
+          assert.ok(!networkApis.test(source), relativePath)
+          continue
+        }
+        const quotedAddresses = [...source.matchAll(addressPattern)]
+          .map(match => match[1])
+        const fetchTargets = [...source.matchAll(/\bfetch(?:Impl)?\((\w+)/g)]
+          .map(match => match[1])
+        assert.deepEqual([...new Set(quotedAddresses)].sort(), allowed.addresses)
+        assert.deepEqual([...new Set(fetchTargets)].sort(), allowed.fetchTargets)
+      }
     }
   })
 

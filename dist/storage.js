@@ -17,7 +17,8 @@ const APPEARANCE_KEY = 'appearance'
 const APPEARANCES = ['light', 'dark', 'system']
 const DEFAULT_APPEARANCE = 'light'
 const LANGUAGES = ['en', 'ko']
-const SAVED_GENERATORS = ['scripted', 'model']
+// An older version reads an unknown generator, such as claude, as scripted.
+const SAVED_GENERATORS = ['scripted', 'model', 'claude']
 const VOTES = ['funny', 'meh']
 const DEFAULT_PERSONA_ID = PERSONAS[0].id
 const DEFAULT_MOOD_ID = MOODS[0].id

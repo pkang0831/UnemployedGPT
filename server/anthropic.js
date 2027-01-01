@@ -1,0 +1,99 @@
+// The only server code that calls out: one Anthropic Messages API request per
+// chat message, to a fixed address, with the model and limits chosen here.
+// The browser never picks the key, model, system prompt or address.
+// No SDK, because the project installs no dependencies; the SDK would also
+// retry on its own, and failed requests must not be retried automatically.
+
+const MESSAGES_URL = 'https://api.anthropic.com/v1/messages'
+const API_VERSION = '2026-10-21'
+export const CLAUDE_MODEL = 'claude-haiku-5-5'
+// Thinking stays at the model default (adaptive) and effort is low, as the API
+// guide recommends over turning thinking off. Thinking tokens count toward
+// max_tokens, so the cap leaves room for them; the prompt keeps replies short
+// and chat-api.js checks their length.
+const MAX_TOKENS = 1024
+const EFFORT = 'low'
+const MODEL_NAME_PATTERN = /^[a-z0-9.-]{1,64}$/
+
+// Credentials come from the environment only, in the order the official SDKs
+// use: an API key first, then a Console sign-in token.
+export function readCredentials(environment) {
+  if (environment.ANTHROPIC_API_KEY) return { apiKey: environment.ANTHROPIC_API_KEY }
+  if (environment.ANTHROPIC_AUTH_TOKEN) {
+    return { authToken: environment.ANTHROPIC_AUTH_TOKEN }
+  }
+  return null
+}
+
+function credentialHeaders(credentials) {
+  if (credentials.apiKey) return { 'x-api-key': credentials.apiKey }
+  return { authorization: 'Bearer ' + credentials.authToken }
+}
+
+// Resolves with { outcome: 'text', reply, model } or another outcome:
+// refused, truncated, empty, bad_response, http_error (with httpStatus),
+// unreachable or aborted. Error bodies are never read, so nothing from them
+// can be logged or passed on.
+export async function requestClaudeReply({
+  credentials,
+  system,
+  messages,
+  signal,
+  fetchImpl = fetch
+}) {
+  const requestBody = {
+    model: CLAUDE_MODEL,
+    max_tokens: MAX_TOKENS,
+    output_config: { effort: EFFORT },
+    system,
+    messages
+  }
+  let response
+  try {
+    response = await fetchImpl(MESSAGES_URL, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'anthropic-version': API_VERSION,
+        ...credentialHeaders(credentials)
+      },
+      body: JSON.stringify(requestBody),
+      signal
+    })
+  } catch {
+    return { outcome: signal?.aborted ? 'aborted' : 'unreachable' }
+  }
+
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => {})
+    return { outcome: 'http_error', httpStatus: response.status }
+  }
+  let message
+  try {
+    message = await response.json()
+  } catch {
+    return { outcome: signal?.aborted ? 'aborted' : 'bad_response' }
+  }
+  return readMessage(message)
+}
+
+// Only text blocks are read: a response can start with thinking blocks.
+function readMessage(message) {
+  const stopReason = message?.stop_reason
+  if (stopReason === 'refusal') return { outcome: 'refused' }
+  if (stopReason === 'max_tokens') return { outcome: 'truncated' }
+  if (stopReason !== 'end_turn' || !Array.isArray(message.content)) {
+    return { outcome: 'bad_response' }
+  }
+
+  const textParts = message.content
+    .filter(block => block?.type === 'text' && typeof block.text === 'string')
+    .map(block => block.text)
+  // One line: the share card wraps on spaces and cannot draw line breaks.
+  const reply = textParts.join(' ').replace(/\s+/g, ' ').trim()
+  if (!reply) return { outcome: 'empty' }
+
+  const hasModelName =
+    typeof message.model === 'string' && MODEL_NAME_PATTERN.test(message.model)
+  return { outcome: 'text', reply, model: hasModelName ? message.model : CLAUDE_MODEL }
+}
