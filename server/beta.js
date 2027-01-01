@@ -58,8 +58,9 @@ export function createBeta(env, now = Date.now) {
   const origin = env.BETA_ORIGIN
   const url = new URL(origin)
   if (url.protocol !== 'https:' || url.origin !== origin) throw Error('Expected an HTTPS origin')
-  if (!/^[a-zA-Z0-9_-]{32,128}$/.test(env.BETA_INVITE || '')) throw Error('Invalid beta invite')
-  const expected = Buffer.from(env.BETA_INVITE)
+  const publicAccess = env.PUBLIC_ACCESS === 'true'
+  if (!publicAccess && !/^[a-zA-Z0-9_-]{32,128}$/.test(env.BETA_INVITE || '')) throw Error('Invalid beta invite')
+  const expected = publicAccess ? null : Buffer.from(env.BETA_INVITE)
   const reserve = dailyBudget(env.BETA_DATA_DIR, positive(env.BETA_DAILY_CALLS, 100), now)
   const sessions = new Map()
   let attempts = []
@@ -76,6 +77,13 @@ export function createBeta(env, now = Date.now) {
     if (req.url === '/healthz' && req.method === 'GET') return stop(200,'ok')
     if (req.headers.host !== url.host || req.headers['x-forwarded-proto'] !== 'https') return stop(403)
     if (req.method === 'POST' && req.headers.origin !== origin) return stop(403)
+    if (publicAccess) {
+      if (req.url.split('?')[0] === '/join') {
+        res.setHeader('Location', '/')
+        return stop(303)
+      }
+      return true
+    }
     const time = now()
     for (const [id, expiry] of sessions) if (expiry <= time) sessions.delete(id)
     if (req.url === '/join' && req.method === 'POST') {
