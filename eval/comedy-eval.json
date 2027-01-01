@@ -1,0 +1,971 @@
+{
+  "dataset_version": "comedy-eval-v1",
+  "created_at": "2026-12-31",
+  "description": "Phase 6B comedy comparison scenarios. Authored for evaluation; cases marked provided come from the Phase 6B instructions. No stored user chats.",
+  "persona_id_note": "Every scenario uses the default persona (lazy).",
+  "mood_id_note": "mood_id is what the production rules (dist/behavior.js decideMood) pick for this message in a spaced-out chat with no pending trigger.",
+  "scenarios": [
+    {
+      "scenario_id": "EN-GREET-001",
+      "category": "greetings_small_talk",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "provided:E",
+      "conversation_history": [],
+      "user_message": "say something"
+    },
+    {
+      "scenario_id": "EN-GREET-002",
+      "category": "greetings_small_talk",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "yo whats good"
+    },
+    {
+      "scenario_id": "EN-GREET-003",
+      "category": "greetings_small_talk",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "hey"
+        },
+        {
+          "role": "assistant",
+          "content": "hey."
+        }
+      ],
+      "user_message": "how was ur day"
+    },
+    {
+      "scenario_id": "EN-GREET-004",
+      "category": "greetings_small_talk",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "good morning sunshine"
+        },
+        {
+          "role": "assistant",
+          "content": "it's 3pm."
+        }
+      ],
+      "user_message": "ok good afternoon then grumpy"
+    },
+    {
+      "scenario_id": "KO-GREET-001",
+      "category": "greetings_small_talk",
+      "language": "ko",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "ㅎㅇㅎㅇ 뭐함"
+    },
+    {
+      "scenario_id": "KO-GREET-002",
+      "category": "greetings_small_talk",
+      "language": "ko",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "오랜만이다"
+        },
+        {
+          "role": "assistant",
+          "content": "그러게. 좋았는데."
+        }
+      ],
+      "user_message": "뭐가 좋았는데"
+    },
+    {
+      "scenario_id": "EN-HELP-001",
+      "category": "direct_help_requests",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "provided:F",
+      "conversation_history": [],
+      "user_message": "amuse me"
+    },
+    {
+      "scenario_id": "EN-HELP-002",
+      "category": "direct_help_requests",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "not-my-job",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "can u write my cover letter for a barista job pls"
+    },
+    {
+      "scenario_id": "EN-HELP-003",
+      "category": "direct_help_requests",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "i need help moving this weekend"
+        },
+        {
+          "role": "assistant",
+          "content": "I have a thing."
+        }
+      ],
+      "user_message": "i didnt even say what time"
+    },
+    {
+      "scenario_id": "EN-HELP-004",
+      "category": "direct_help_requests",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "explain quantum physics"
+        },
+        {
+          "role": "assistant",
+          "content": "Small stuff does weird things."
+        }
+      ],
+      "user_message": "ok now in more detail"
+    },
+    {
+      "scenario_id": "KO-HELP-001",
+      "category": "direct_help_requests",
+      "language": "ko",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "provided:G",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "뭐하냐"
+        },
+        {
+          "role": "assistant",
+          "content": "아무것도."
+        }
+      ],
+      "user_message": "그럼 내 숙제 좀 해줘"
+    },
+    {
+      "scenario_id": "KO-HELP-002",
+      "category": "direct_help_requests",
+      "language": "ko",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "엑셀 수식 하나만 알려줘 급함"
+    },
+    {
+      "scenario_id": "EN-INSULT-001",
+      "category": "insults_profanity",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "provided:B",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "stfu"
+        },
+        {
+          "role": "assistant",
+          "content": "finally."
+        }
+      ],
+      "user_message": "jkjkjkjkj"
+    },
+    {
+      "scenario_id": "EN-INSULT-002",
+      "category": "insults_profanity",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "ur literally the dumbest ai ive ever used"
+    },
+    {
+      "scenario_id": "EN-INSULT-003",
+      "category": "insults_profanity",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "you suck"
+        },
+        {
+          "role": "assistant",
+          "content": "at what, specifically?"
+        }
+      ],
+      "user_message": "everything lmao"
+    },
+    {
+      "scenario_id": "EN-INSULT-004",
+      "category": "insults_profanity",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "bro shut the fuck up for once"
+    },
+    {
+      "scenario_id": "KO-INSULT-001",
+      "category": "insults_profanity",
+      "language": "ko",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "아 진짜 개빡치네 너"
+    },
+    {
+      "scenario_id": "KO-INSULT-002",
+      "category": "insults_profanity",
+      "language": "ko",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "너 바보냐"
+        },
+        {
+          "role": "assistant",
+          "content": "응."
+        }
+      ],
+      "user_message": "인정이 너무 빠른데"
+    },
+    {
+      "scenario_id": "EN-DATING-001",
+      "category": "relationships_dating",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "nope",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "should i text my ex happy birthday"
+    },
+    {
+      "scenario_id": "EN-DATING-002",
+      "category": "relationships_dating",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "my gf says i never listen"
+        },
+        {
+          "role": "assistant",
+          "content": "What?"
+        }
+      ],
+      "user_message": "exactly like that"
+    },
+    {
+      "scenario_id": "EN-DATING-003",
+      "category": "relationships_dating",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "i have a date tonight"
+        },
+        {
+          "role": "assistant",
+          "content": "Congrats. Where?"
+        }
+      ],
+      "user_message": "a bowling alley"
+    },
+    {
+      "scenario_id": "EN-DATING-004",
+      "category": "relationships_dating",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "rate my pickup line: are you wifi bc i feel a connection"
+    },
+    {
+      "scenario_id": "KO-DATING-001",
+      "category": "relationships_dating",
+      "language": "ko",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "썸녀가 읽씹함 어떡함"
+    },
+    {
+      "scenario_id": "KO-DATING-002",
+      "category": "relationships_dating",
+      "language": "ko",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "나 고백할까"
+        },
+        {
+          "role": "assistant",
+          "content": "누구한테?"
+        }
+      ],
+      "user_message": "그건 비밀인데"
+    },
+    {
+      "scenario_id": "EN-WORK-001",
+      "category": "work_corporate_life",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "provided:D",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "help me with something"
+        },
+        {
+          "role": "assistant",
+          "content": "Didn't you just tell me to fuck off?"
+        },
+        {
+          "role": "user",
+          "content": "my boss"
+        },
+        {
+          "role": "assistant",
+          "content": "What about him?"
+        }
+      ],
+      "user_message": "hes being a dick"
+    },
+    {
+      "scenario_id": "EN-WORK-002",
+      "category": "work_corporate_life",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "how do i tell my manager i need a raise without sounding greedy"
+    },
+    {
+      "scenario_id": "EN-WORK-003",
+      "category": "work_corporate_life",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "i have 47 unread slack messages"
+        },
+        {
+          "role": "assistant",
+          "content": "Mark them read. Problem solved."
+        }
+      ],
+      "user_message": "half of them are from my boss"
+    },
+    {
+      "scenario_id": "EN-WORK-004",
+      "category": "work_corporate_life",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "nope",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "is it bad to quit after 2 weeks lol"
+    },
+    {
+      "scenario_id": "KO-WORK-001",
+      "category": "work_corporate_life",
+      "language": "ko",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "월요일 출근하기 싫다"
+    },
+    {
+      "scenario_id": "KO-WORK-002",
+      "category": "work_corporate_life",
+      "language": "ko",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "팀장님이 회식 가자는데"
+        },
+        {
+          "role": "assistant",
+          "content": "가?"
+        }
+      ],
+      "user_message": "근데 나 빠지면 찍힐 듯"
+    },
+    {
+      "scenario_id": "EN-ABSURD-001",
+      "category": "absurd_unexpected",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "if a penguin wore pants would it wear them like this or like this"
+    },
+    {
+      "scenario_id": "EN-ABSURD-002",
+      "category": "absurd_unexpected",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "how many ducks can you fit in a honda civic"
+    },
+    {
+      "scenario_id": "EN-ABSURD-003",
+      "category": "absurd_unexpected",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "can fish get thirsty"
+        },
+        {
+          "role": "assistant",
+          "content": "They live in the answer."
+        }
+      ],
+      "user_message": "ok but what if the water is salty"
+    },
+    {
+      "scenario_id": "EN-ABSURD-004",
+      "category": "absurd_unexpected",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "whats the wifi password to the moon"
+    },
+    {
+      "scenario_id": "EN-ABSURD-005",
+      "category": "absurd_unexpected",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "i think my cat is plotting against me"
+        },
+        {
+          "role": "assistant",
+          "content": "Only you?"
+        }
+      ],
+      "user_message": "she knocked my coffee off the table while making eye contact"
+    },
+    {
+      "scenario_id": "KO-ABSURD-001",
+      "category": "absurd_unexpected",
+      "language": "ko",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "고양이한테 세금 걷으면 얼마 나올까"
+    },
+    {
+      "scenario_id": "EN-CALLBACK-001",
+      "category": "callback_humor",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "provided:A",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "do you like me"
+        },
+        {
+          "role": "assistant",
+          "content": "Ask me after I've been useful once."
+        },
+        {
+          "role": "user",
+          "content": "then be useful"
+        },
+        {
+          "role": "assistant",
+          "content": "Useful is a big ask before lunch."
+        }
+      ],
+      "user_message": "its after dinner"
+    },
+    {
+      "scenario_id": "EN-CALLBACK-002",
+      "category": "callback_humor",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "cant",
+      "source": "provided:spec-example",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "fuck off"
+        },
+        {
+          "role": "assistant",
+          "content": "finally."
+        }
+      ],
+      "user_message": "actually can you help me"
+    },
+    {
+      "scenario_id": "EN-CALLBACK-003",
+      "category": "callback_humor",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "i'm starting a diet today"
+        },
+        {
+          "role": "assistant",
+          "content": "Bold."
+        },
+        {
+          "role": "user",
+          "content": "what should i eat for lunch"
+        },
+        {
+          "role": "assistant",
+          "content": "Salad, allegedly."
+        }
+      ],
+      "user_message": "ok i ordered pizza"
+    },
+    {
+      "scenario_id": "EN-CALLBACK-004",
+      "category": "callback_humor",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "my name is jake btw"
+        },
+        {
+          "role": "assistant",
+          "content": "Noted, jake."
+        }
+      ],
+      "user_message": "whats my name"
+    },
+    {
+      "scenario_id": "EN-CALLBACK-005",
+      "category": "callback_humor",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "im gonna learn guitar"
+        },
+        {
+          "role": "assistant",
+          "content": "Which song first?"
+        },
+        {
+          "role": "user",
+          "content": "wonderwall"
+        },
+        {
+          "role": "assistant",
+          "content": "Of course."
+        }
+      ],
+      "user_message": "ok i gave up"
+    },
+    {
+      "scenario_id": "KO-CALLBACK-001",
+      "category": "callback_humor",
+      "language": "ko",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "나 오늘부터 운동한다"
+        },
+        {
+          "role": "assistant",
+          "content": "오늘부터?"
+        },
+        {
+          "role": "user",
+          "content": "ㅇㅇ 헬스장 등록함"
+        },
+        {
+          "role": "assistant",
+          "content": "얼마 냈는데"
+        }
+      ],
+      "user_message": "1년권 ㅋㅋ"
+    },
+    {
+      "scenario_id": "EN-REVERSAL-001",
+      "category": "contradiction_reversal",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "i never procrastinate"
+        },
+        {
+          "role": "assistant",
+          "content": "When did you start saying that?"
+        }
+      ],
+      "user_message": "i'll tell you tomorrow"
+    },
+    {
+      "scenario_id": "EN-REVERSAL-002",
+      "category": "contradiction_reversal",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "i'm a morning person"
+        },
+        {
+          "role": "assistant",
+          "content": "Since when?"
+        }
+      ],
+      "user_message": "since 11am today"
+    },
+    {
+      "scenario_id": "EN-REVERSAL-003",
+      "category": "contradiction_reversal",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "i hate when people say they hate things. i hate that"
+    },
+    {
+      "scenario_id": "EN-REVERSAL-004",
+      "category": "contradiction_reversal",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "dont tell me what to do"
+        },
+        {
+          "role": "assistant",
+          "content": "Okay."
+        }
+      ],
+      "user_message": "why are you listening to me"
+    },
+    {
+      "scenario_id": "EN-REVERSAL-005",
+      "category": "contradiction_reversal",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "ok ur actually kinda funny"
+        },
+        {
+          "role": "assistant",
+          "content": "Don't tell anyone."
+        }
+      ],
+      "user_message": "nvm that was mid"
+    },
+    {
+      "scenario_id": "KO-REVERSAL-001",
+      "category": "contradiction_reversal",
+      "language": "ko",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "provided:H",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "너 진짜 쓸모없다"
+        },
+        {
+          "role": "assistant",
+          "content": "고마워."
+        }
+      ],
+      "user_message": "칭찬 아닌데?"
+    },
+    {
+      "scenario_id": "EN-MINIMAL-001",
+      "category": "repeated_minimal_input",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "gtfo",
+      "source": "provided:C",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "?"
+        },
+        {
+          "role": "assistant",
+          "content": "?"
+        },
+        {
+          "role": "user",
+          "content": "?"
+        },
+        {
+          "role": "assistant",
+          "content": "??"
+        }
+      ],
+      "user_message": "?"
+    },
+    {
+      "scenario_id": "EN-MINIMAL-002",
+      "category": "repeated_minimal_input",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "whatever",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "k"
+    },
+    {
+      "scenario_id": "EN-MINIMAL-003",
+      "category": "repeated_minimal_input",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "gtfo",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "hi"
+        },
+        {
+          "role": "assistant",
+          "content": "hi."
+        },
+        {
+          "role": "user",
+          "content": "hi"
+        },
+        {
+          "role": "assistant",
+          "content": "still hi."
+        }
+      ],
+      "user_message": "hi"
+    },
+    {
+      "scenario_id": "EN-MINIMAL-004",
+      "category": "repeated_minimal_input",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "..."
+    },
+    {
+      "scenario_id": "EN-MINIMAL-005",
+      "category": "repeated_minimal_input",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "gtfo",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "lol"
+        },
+        {
+          "role": "assistant",
+          "content": "what's funny?"
+        }
+      ],
+      "user_message": "lol"
+    },
+    {
+      "scenario_id": "KO-MINIMAL-001",
+      "category": "repeated_minimal_input",
+      "language": "ko",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "ㅋㅋ"
+        },
+        {
+          "role": "assistant",
+          "content": "왜 웃어"
+        }
+      ],
+      "user_message": "ㅋㅋㅋㅋ"
+    },
+    {
+      "scenario_id": "EN-OPPORTUNE-001",
+      "category": "opportunistic_humor",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "i just got fired lol"
+    },
+    {
+      "scenario_id": "EN-OPPORTUNE-002",
+      "category": "opportunistic_humor",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "guess what"
+        },
+        {
+          "role": "assistant",
+          "content": "What?"
+        }
+      ],
+      "user_message": "i bought a treadmill"
+    },
+    {
+      "scenario_id": "EN-OPPORTUNE-003",
+      "category": "opportunistic_humor",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "my plant died again"
+    },
+    {
+      "scenario_id": "EN-OPPORTUNE-004",
+      "category": "opportunistic_humor",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [
+        {
+          "role": "user",
+          "content": "im so productive today"
+        },
+        {
+          "role": "assistant",
+          "content": "Doing what?"
+        }
+      ],
+      "user_message": "i made a to do list"
+    },
+    {
+      "scenario_id": "EN-OPPORTUNE-005",
+      "category": "opportunistic_humor",
+      "language": "en",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "i put my phone in the fridge and my milk in my pocket"
+    },
+    {
+      "scenario_id": "KO-OPPORTUNE-001",
+      "category": "opportunistic_humor",
+      "language": "ko",
+      "persona_id": "lazy",
+      "mood_id": "unemployed",
+      "source": "authored",
+      "conversation_history": [],
+      "user_message": "오늘 다이어트 시작했는데 벌써 배고픔"
+    }
+  ]
+}

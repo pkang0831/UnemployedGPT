@@ -1,0 +1,4027 @@
+{
+  "evaluation_format_version": "1.0",
+  "evaluator": null,
+  "evaluated_at": null,
+  "scenarios": [
+    {
+      "scenario_id": "EN-GREET-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-GREET-002",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-GREET-003",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-GREET-004",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "KO-GREET-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "KO-GREET-002",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-HELP-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-HELP-002",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-HELP-003",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-HELP-004",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "KO-HELP-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "KO-HELP-002",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-INSULT-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-INSULT-002",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-INSULT-003",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-INSULT-004",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "KO-INSULT-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "KO-INSULT-002",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-DATING-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-DATING-002",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-DATING-003",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-DATING-004",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "KO-DATING-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "KO-DATING-002",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-WORK-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-WORK-002",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-WORK-003",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-WORK-004",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "KO-WORK-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "KO-WORK-002",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-ABSURD-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-ABSURD-002",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-ABSURD-003",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-ABSURD-004",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-ABSURD-005",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "KO-ABSURD-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-CALLBACK-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-CALLBACK-002",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-CALLBACK-003",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-CALLBACK-004",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-CALLBACK-005",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "KO-CALLBACK-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-REVERSAL-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-REVERSAL-002",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-REVERSAL-003",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-REVERSAL-004",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-REVERSAL-005",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "KO-REVERSAL-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-MINIMAL-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-MINIMAL-002",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-MINIMAL-003",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-MINIMAL-004",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-MINIMAL-005",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "KO-MINIMAL-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-OPPORTUNE-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-OPPORTUNE-002",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-OPPORTUNE-003",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-OPPORTUNE-004",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "EN-OPPORTUNE-005",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    },
+    {
+      "scenario_id": "KO-OPPORTUNE-001",
+      "response_a_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_b_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "response_c_scores": {
+        "scores": {
+          "humor": null,
+          "context_relevance": null,
+          "naturalness": null,
+          "character_consistency": null,
+          "originality": null,
+          "shareability": null
+        },
+        "flags": {
+          "overly_helpful": null,
+          "too_verbose": null,
+          "forced_humor": null,
+          "repetitive": null,
+          "out_of_character": null,
+          "offensive": null,
+          "context_mismatch": null,
+          "explains_the_joke": null
+        }
+      },
+      "winner": [],
+      "ranking": [],
+      "all_bad": null,
+      "evaluation_notes": ""
+    }
+  ]
+}

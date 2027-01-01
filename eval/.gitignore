@@ -1,0 +1,3 @@
+# Local only: cached API results, attempt log and mock runs.
+.cache/
+.mock-results/
