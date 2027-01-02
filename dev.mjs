@@ -50,7 +50,8 @@ const pageFiles = new Map([
   ['/', '/index.html'], ['/privacy', '/privacy.html'], ['/owner', '/owner.html'],
   ['/useless-ai', '/useless-ai.html'],
   ['/blog', '/blog/index.html'], ['/blog/', '/blog/index.html'],
-  ...blogPosts.map(slug => [`/blog/${slug}`, `/blog/${slug}.html`])
+  ...blogPosts.map(slug => [`/blog/${slug}`, `/blog/${slug}.html`]),
+  ...blogPosts.map(slug => [`/blog/${slug}/`, `/blog/${slug}.html`])
 ])
 const port = Number(process.env.PORT || 4173)
 // The Claude chat, for local testing. The key and the model come from the

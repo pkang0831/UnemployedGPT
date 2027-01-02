@@ -27,8 +27,10 @@ const blogPostFiles = readdirSync(new URL('blog/', distFolder))
 function fileForPath(path) {
   const exactRule = vercelConfig.rewrites.find(rule => rule.source === path)
   if (exactRule) return exactRule.destination
-  const postSlug = path.match(/^\/blog\/([a-z0-9-]+)$/)?.[1]
-  const postRule = vercelConfig.rewrites.find(rule => rule.source === '/blog/:slug')
+  // A post also answers with a trailing slash, which links often gain when shared.
+  const [, postSlug, trailingSlash] = path.match(/^\/blog\/([a-z0-9-]+)(\/?)$/) ?? []
+  const postSource = trailingSlash ? '/blog/:slug/' : '/blog/:slug'
+  const postRule = vercelConfig.rewrites.find(rule => rule.source === postSource)
   if (postSlug && postRule) return postRule.destination.replace(':slug', postSlug)
   return null
 }
@@ -98,7 +100,10 @@ describe('blog and landing pages', () => {
   })
 
   test('Vercel serves every page from an existing file', () => {
-    for (const path of [...staticPagePaths, '/blog']) {
+    const postPathsWithSlash = staticPagePaths
+      .filter(path => /^\/blog\/[a-z0-9-]+$/.test(path))
+      .map(path => path + '/')
+    for (const path of [...staticPagePaths, '/blog', ...postPathsWithSlash]) {
       const file = fileForPath(path)
       assert.ok(file, 'no rewrite for ' + path)
       assert.ok(existsSync(new URL('.' + file, distFolder)), file)
@@ -176,7 +181,10 @@ describe('blog and landing pages', () => {
   test('the local server serves every page, robots.txt and the sitemap', async () => {
     const { server, address } = await startDevServer()
     try {
-      for (const path of [...staticPagePaths, '/blog']) {
+      const postPathsWithSlash = staticPagePaths
+        .filter(path => /^\/blog\/[a-z0-9-]+$/.test(path))
+        .map(path => path + '/')
+      for (const path of [...staticPagePaths, '/blog', ...postPathsWithSlash]) {
         const response = await fetch(address + path)
         assert.equal(response.status, 200, path)
         assert.match(response.headers.get('content-type'), /^text\/html/)

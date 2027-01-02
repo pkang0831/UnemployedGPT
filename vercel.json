@@ -33,6 +33,10 @@
       "destination": "/blog/:slug.html"
     },
     {
+      "source": "/blog/:slug/",
+      "destination": "/blog/:slug.html"
+    },
+    {
       "source": "/s/:id",
       "destination": "/api/shares/page?id=:id"
     },

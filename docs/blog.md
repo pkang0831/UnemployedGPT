@@ -8,7 +8,7 @@ plain HTML in `dist/`, no scripts, no cookies, no analytics, no Vercel function.
 | Address | File | Notes |
 | --- | --- | --- |
 | `/blog`, `/blog/` | `dist/blog/index.html` | List of posts. Canonical `https://unemployedgpt.com/blog/` |
-| `/blog/<slug>` | `dist/blog/<slug>.html` | One file per post |
+| `/blog/<slug>`, `/blog/<slug>/` | `dist/blog/<slug>.html` | One file per post; canonical without the slash |
 | `/useless-ai` | `dist/useless-ai.html` | Landing page |
 | `/robots.txt` | `dist/robots.txt` | Disallows `/api/`, `/auth/`, `/owner`; names the sitemap |
 | `/sitemap.xml` | `dist/sitemap.xml` | `/`, `/useless-ai`, `/blog/` and every post |
