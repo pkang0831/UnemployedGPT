@@ -9,7 +9,7 @@ import {
 import { readUsage } from '../server/meter.js'
 import {
   createQuota, FREE_REPLIES_PER_ADDRESS, FREE_REPLIES_PER_PERSON, readBudgets,
-  readFreeRepliesTotal
+  readFreeRepliesTotal, readFreeReplyLimits, REPLIES_PER_ADDRESS_PER_MINUTE
 } from '../server/quota.js'
 import { createHash } from 'node:crypto'
 import { buildSystemPrompt, PROMPT_VERSION } from '../server/claude-prompt.js'
@@ -46,14 +46,14 @@ function textReply(usage = USAGE) {
 }
 
 function bootQuota({
-  freeRepliesTotal = 500,
+  freeLimits = readFreeReplyLimits({}),
   addressKey = ADDRESS_KEY,
   failingPaths,
   budgets = NO_BUDGETS,
   reply = () => textReply()
 } = {}) {
-  const supabaseFake = fakeSupabase({ failingPaths })
   const clock = { now: 0 }
+  const supabaseFake = fakeSupabase({ failingPaths, now: () => clock.now })
   const claudeCalls = []
   const logLines = []
   const auth = createAuth({
@@ -62,9 +62,11 @@ function bootQuota({
     now: () => clock.now
   })
   const quota = createQuota({
-    supabase: supabaseFake.client, auth, freeRepliesTotal, addressKey, budgets
+    supabase: supabaseFake.client, auth, freeLimits, addressKey, budgets
   })
-  const chatApi = createChatApi({
+  // Two servers with one Supabase, as with several Railway replicas. send
+  // uses the first unless told otherwise.
+  const chatApis = [0, 1].map(() => createChatApi({
     port: PORT,
     quota,
     credentials: { apiKey: 'fake' },
@@ -74,11 +76,13 @@ function bootQuota({
       claudeCalls.push(request)
       return reply()
     }
-  })
+  }))
 
   // Each send is a minute after the last unless secondsLater says otherwise,
   // so the per-minute limit stays out of the way.
-  async function send({ cookie, clientAddress, text, ids, secondsLater = 61 } = {}) {
+  async function send({
+    cookie, clientAddress, text, ids, secondsLater = 61, server = 0
+  } = {}) {
     clock.now += secondsLater * 1000
     const request = Readable.from([Buffer.from(chatBody(text, ids))])
     request.method = 'POST'
@@ -101,7 +105,7 @@ function bootQuota({
         this.writableEnded = true
       }
     })
-    await chatApi.handle(request, response, '/api/chat')
+    await chatApis[server].handle(request, response, '/api/chat')
     return {
       status: response.statusCode,
       body: JSON.parse(response.body),
@@ -173,7 +177,7 @@ describe('free replies and credits', () => {
 
   test('the total cap stops everyone, and never spends credits instead', async () => {
     const { send, sendTimes, supabaseFake, claudeCalls } =
-      bootQuota({ freeRepliesTotal: 3 })
+      bootQuota({ freeLimits: { ...readFreeReplyLimits({}), total: 3 } })
     const cookie = '__Host-session=' + supabaseFake.seedSession()
     supabaseFake.balances.set(USER_ID, FIVE_DOLLARS)
 
@@ -323,6 +327,72 @@ describe('free replies and credits', () => {
     assert.equal(aMinuteLater.body.status, 'replied')
   })
 
+  test('the per-minute limit counts both servers together', async () => {
+    const { send, supabaseFake, claudeCalls } = bootQuota()
+    const cookie = '__Host-session=' + supabaseFake.seedSession()
+    // Alternating, so each server sees only half the requests itself.
+    for (let count = 0; count < REQUESTS_PER_PERSON_PER_MINUTE; count++) {
+      const reply = await send({ cookie, secondsLater: 1, server: count % 2 })
+      assert.equal(reply.body.status, 'replied')
+    }
+
+    const overLimit = await send({ cookie, secondsLater: 1, server: 1 })
+
+    assert.deepEqual(overLimit.body, { status: 'error', code: 'rate_limited' })
+    assert.equal(overLimit.status, 429)
+    assert.equal(claudeCalls.length, REQUESTS_PER_PERSON_PER_MINUTE)
+  })
+
+  test('a person waits for their reply on the other server too', async () => {
+    const releases = []
+    const { send, supabaseFake, claudeCalls } = bootQuota({
+      reply: () => new Promise(resolve => releases.push(() => resolve(textReply())))
+    })
+    const cookie = '__Host-session=' + supabaseFake.seedSession()
+    // Gives a request up to 200 ms to reach Claude, then lets every waiting
+    // reply go, so a test that goes wrong fails instead of hanging.
+    const releaseAllSoon = async () => {
+      for (let waited = 0; waited < 200 && releases.length === 0; waited += 5) {
+        await new Promise(resolve => setTimeout(resolve, 5))
+      }
+      await new Promise(resolve => setTimeout(resolve, 20))
+      for (const release of releases.splice(0)) release()
+    }
+
+    const first = send({ cookie, server: 0 })
+    while (releases.length === 0) await new Promise(resolve => setImmediate(resolve))
+    // Sent while the first is still with Claude on the other server.
+    const second = send({ cookie, server: 1, secondsLater: 1 })
+    await releaseAllSoon()
+    const [firstResult, secondResult] = await Promise.all([first, second])
+    const third = send({ cookie, server: 1, secondsLater: 1 })
+    await releaseAllSoon()
+
+    assert.equal(firstResult.body.status, 'replied')
+    assert.deepEqual(secondResult.body, { status: 'error', code: 'busy' })
+    assert.equal(secondResult.status, 429)
+    assert.equal((await third).body.status, 'replied')
+    assert.equal(claudeCalls.length, 2)
+  })
+
+  test(`browsers on one address get ${REPLIES_PER_ADDRESS_PER_MINUTE} a minute`,
+    async () => {
+      const { send, claudeCalls } = bootQuota()
+      // No cookie: every request is a new browser, as a script would be.
+      for (let count = 0; count < REPLIES_PER_ADDRESS_PER_MINUTE; count++) {
+        const reply = await send({ clientAddress: CLIENT_ADDRESS, secondsLater: 1 })
+        assert.equal(reply.body.status, 'replied')
+      }
+
+      const overLimit = await send({ clientAddress: CLIENT_ADDRESS, secondsLater: 1 })
+      const otherAddress =
+        await send({ clientAddress: '198.51.100.9', secondsLater: 1 })
+
+      assert.deepEqual(overLimit.body, { status: 'error', code: 'rate_limited' })
+      assert.equal(otherAddress.body.status, 'replied')
+      assert.equal(claudeCalls.length, REPLIES_PER_ADDRESS_PER_MINUTE + 1)
+    })
+
   test(`the server asks Claude at most ${MAX_REQUESTS_IN_FLIGHT} times at once`,
     async () => {
       const releases = []
@@ -360,6 +430,37 @@ describe('free replies and credits', () => {
     const secrets = [USER_ID, USER_EMAIL, visitorId, sessionToken, CLIENT_ADDRESS]
     for (const secret of secrets) {
       assert.ok(!allLines.includes(secret))
+    }
+  })
+
+  test('free replies per account and per browser are set apart', async () => {
+    const freeLimits = readFreeReplyLimits({
+      FREE_REPLIES_PER_BROWSER: '2', FREE_REPLIES_PER_ACCOUNT: '4'
+    })
+    assert.deepEqual(freeLimits,
+      { perAccount: 4, perBrowser: 2, perAddress: 6, total: 500 })
+    const { send, sendTimes, supabaseFake } = bootQuota({ freeLimits })
+    const browserCookie = (await send()).setCookie.split(';')[0]
+    const account = '__Host-session=' + supabaseFake.seedSession()
+
+    const browserReplies = await sendTimes(2, { cookie: browserCookie })
+    const accountReplies = await sendTimes(5, { cookie: account })
+
+    assert.deepEqual(browserReplies.map(reply => reply.body.code ?? reply.body.status),
+      ['replied', 'free_limit'])
+    assert.deepEqual(accountReplies.map(reply => reply.body.code ?? reply.body.status),
+      ['replied', 'replied', 'replied', 'replied', 'free_limit'])
+  })
+
+  test('free reply settings default to 20 and must be whole numbers', () => {
+    assert.deepEqual(readFreeReplyLimits({}),
+      { perAccount: 20, perBrowser: 20, perAddress: 60, total: 500 })
+    // 0 per browser: only logged-in people get free Claude replies.
+    assert.equal(readFreeReplyLimits({ FREE_REPLIES_PER_BROWSER: '0' }).perBrowser, 0)
+    for (const value of ['-1', '2.5', 'many', '1e3', ' 5']) {
+      for (const name of ['FREE_REPLIES_PER_BROWSER', 'FREE_REPLIES_PER_ACCOUNT']) {
+        assert.throws(() => readFreeReplyLimits({ [name]: value }), name + value)
+      }
     }
   })
 

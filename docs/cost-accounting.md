@@ -7,8 +7,10 @@ Money is integer nano-US-dollars (1 USD = 1,000,000,000) everywhere.
 
 ## Flow of one request
 
-1. `server/chat-api.js` checks the request, urgency and the memory-only rate
-   limits as before.
+1. `server/chat-api.js` checks the request, urgency and this server's own
+   rate limits: one request in progress and 10 a minute per person, 30 at
+   once. These keep floods off Supabase; step 3 enforces the per-person ones
+   for every server together.
 2. `cost.js planReservation` works out the request's worst case. The prompt is
    counted as one token per UTF-8 byte of the system prompt and the messages,
    plus 256 tokens and 16 per message. Output is the full `max_tokens` (1,024).
@@ -17,6 +19,12 @@ Money is integer nano-US-dollars (1 USD = 1,000,000,000) everywhere.
    - `heldCreditNanoUsd`: its price at 1.5×.
 3. `reserve_reply` (SQL) takes one advisory lock, so reservations from all
    servers happen one at a time. It then, in order:
+   - returns `busy` when the same person (account or browser) has a request
+     in progress, on any server: a reservation younger than 30 seconds (a
+     request times out after 15)
+   - returns `rate_limited` when the person already sent 10 requests to
+     Claude this UTC minute, or their network address 30 (counted in
+     `reply_rate`, added 2027-01-02)
    - returns `paused` when the kill switch is off
    - returns `budget` when an enforced day or month budget would be passed
    - counts the free reply (same counts as before) and returns `free`
@@ -40,7 +48,19 @@ Money is integer nano-US-dollars (1 USD = 1,000,000,000) everywhere.
 
 The page answers locally for `free_limit`, `free_budget`, `budget_exhausted`
 and `claude_paused`. The reply is labelled Scripted, a toast says why, and the
-usage stats record the `fallbackReason`.
+usage stats record the `fallbackReason`. For `busy` and `rate_limited` (429)
+the page keeps the message and says to try again in a minute.
+
+## Free replies
+
+Set on Railway; the server logs the values at start and stops on a bad one.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `FREE_REPLIES_PER_ACCOUNT` | 20 | free Claude replies per logged-in account per UTC day |
+| `FREE_REPLIES_PER_BROWSER` | 20 | per browser without login; 0 means only logged-in people get them |
+| (per network address) | 3 × per browser | browsers without login on one address together |
+| `FREE_DAILY_TOTAL` | 500 | free replies for everyone together per UTC day |
 
 ## Prices (`server/meter.js`, `PRICING_VERSION = anthropic-2027-01-02`)
 
@@ -101,8 +121,8 @@ budget.
 
 ## Kill switch
 
-`cost_controls.claude_enabled`. It takes effect from the next request, with no
-redeploy. Until the owner dashboard (Phase E) has a switch, use SQL:
+`cost_controls.claude_enabled`. It takes effect from the next request on every
+server, with no redeploy. Turn it off with the button on `/owner`, or in SQL:
 
 ```sql
 update public.cost_controls set claude_enabled = false, updated_at = now() where id = 1;

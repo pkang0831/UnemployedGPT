@@ -35,7 +35,7 @@ The SQL is checked against hand-worked numbers in `tests/sql/dashboard.test.sql`
 | New visitors | browsers whose first event ever falls in the range |
 | Returning visitors | unique − new |
 | New accounts | `auth.users` created in the range, owner excluded. Filters do not apply. |
-| Sources | new visitors by first-touch source: the UTM source of the first landing, else its referring host, else `direct`, or `unknown` without a landing event |
+| Sources | new visitors by first-touch source: the UTM source of the first landing, else `share_link` when it carries a share id, else `referral` when it carries a referral id, else its referring host, else `direct`, or `unknown` without a landing event |
 | Visitor → account | new accounts ÷ new visitors |
 
 ## Engagement
@@ -80,6 +80,25 @@ Stripe test-mode sessions (`cs_test_…`) and the owner's accounts are left out.
 | Repeat purchase | buyers with ≥ 2 purchases up to `to` ÷ buyers up to `to` |
 | Revenue by cohort | purchases up to `to` by the month the account was created |
 | Outstanding credit | the sum of positive balances now. This is a liability. |
+
+## Growth (launch, `owner_growth`)
+
+Unfiltered: the language, source, persona, model and prompt filters do not
+apply. Owner accounts and their browsers are left out, except in costs.
+
+| Metric | Definition |
+| --- | --- |
+| Daily active users (average) | browsers that sent a message that day, averaged over the range (the engagement section's DAU without its filters) |
+| New activated users | browsers whose first `message_sent` ever falls in the range |
+| Average messages per user | `message_sent` in the range ÷ browsers that sent one |
+| Share creation rate | browsers that made a share link, saved the image or shared it through the share sheet ÷ browsers that sent a message |
+| Referral conversion rate | c from Virality: new visitors brought by share links who wrote within 24 hours ÷ those brought |
+| D1 / D7 retention | as in Retention, without its filters |
+| API cost per new activated user | the range's Claude cost, the owner's requests included ÷ new activated users |
+| Today's API cost | UTC today, every request |
+| Funnel | the eleven launch events, counted as docs/analytics-events.md lists |
+| Campaigns | new visitors of the range by their first landing's `utm_source / medium / campaign / content` and referral id (only landings with a UTM source, content or referral id), with how many of them sent a message; at most 50 rows |
+| Daily cost | Claude cost and requests per UTC day of the range |
 
 ## Virality (share links, `owner_virality`)
 

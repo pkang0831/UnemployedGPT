@@ -148,12 +148,15 @@ export const OPTIONAL_REPLY_PROPERTIES = {
 }
 
 // Fields an event may leave out. A landing through a share link names the
-// share and whether it was the share page or the app.
+// share and whether it was the share page or the app; a landing with
+// utm_content or a referral id (?ref= or ?referral_id=) names those.
 const OPTIONAL_PROPERTIES = {
   reply_received: OPTIONAL_REPLY_PROPERTIES,
   landing_viewed: {
     shareId: matches(SHARE_ID_PATTERN),
-    page: oneOf(['app', 'share'])
+    page: oneOf(['app', 'share']),
+    utmContent: matches(CAMPAIGN_PATTERN),
+    referralId: matches(CAMPAIGN_PATTERN)
   }
 }
 
@@ -222,15 +225,32 @@ export function readShareId(searchText) {
 // Lowercased UTM words, or null when absent or not a plain word.
 export function readCampaign(searchText) {
   const query = new URLSearchParams(searchText)
-  const word = name => {
-    const value = query.get(name)?.trim().toLowerCase().slice(0, 64) ?? null
-    return value !== null && CAMPAIGN_PATTERN.test(value) ? value : null
-  }
   return {
-    utmSource: word('utm_source'),
-    utmMedium: word('utm_medium'),
-    utmCampaign: word('utm_campaign')
+    utmSource: readCampaignWord(query, 'utm_source'),
+    utmMedium: readCampaignWord(query, 'utm_medium'),
+    utmCampaign: readCampaignWord(query, 'utm_campaign')
   }
+}
+
+// utm_content and a referral id (?ref=, else ?referral_id=), lowercased
+// plain words, each only when present, as landing_viewed leaves them out.
+export function readCampaignDetails(searchText) {
+  const query = new URLSearchParams(searchText)
+  const details = {}
+  const utmContent = readCampaignWord(query, 'utm_content')
+  const referralId =
+    readCampaignWord(query, 'ref') ?? readCampaignWord(query, 'referral_id')
+  if (utmContent) details.utmContent = utmContent
+  if (referralId) details.referralId = referralId
+  return details
+}
+
+// The address words that carry a campaign, taken out once read.
+export const CAMPAIGN_QUERY_NAMES = ['s', 'ref', 'referral_id']
+
+function readCampaignWord(query, name) {
+  const value = query.get(name)?.trim().toLowerCase().slice(0, 64) ?? null
+  return value !== null && CAMPAIGN_PATTERN.test(value) ? value : null
 }
 
 // The referring site's host, never its path or query; null for this site.
