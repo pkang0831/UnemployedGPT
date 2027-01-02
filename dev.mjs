@@ -26,18 +26,31 @@ const javascriptModules = [
   // Scripts of other pages: the owner dashboard and a shared conversation.
   'owner.js', 'share-page.js'
 ]
+// Static marketing pages without scripts (docs/blog.md): dist/blog/<slug>.html.
+const blogPosts = [
+  'unlock-all-16', 'field-guide-useless-ai', 'how-we-built-a-useless-ai',
+  'ai-took-your-job'
+]
 const types = new Map([
   ['/index.html', 'text/html'],
   ['/privacy.html', 'text/html'],
   ['/owner.html', 'text/html'],
-  // The image link previews show for a shared conversation.
+  // The image link previews show for a shared conversation and the blog.
   ['/og.png', 'image/png'],
   ['/style.css', 'text/css'],
+  ['/useless-ai.html', 'text/html'],
+  ['/blog/index.html', 'text/html'],
+  ...blogPosts.map(slug => [`/blog/${slug}.html`, 'text/html']),
+  ['/robots.txt', 'text/plain'],
+  ['/sitemap.xml', 'application/xml'],
   ...javascriptModules.map(name => ['/' + name, 'text/javascript'])
 ])
 // Pages served at an address without .html. vercel.json has the same rewrites.
 const pageFiles = new Map([
-  ['/', '/index.html'], ['/privacy', '/privacy.html'], ['/owner', '/owner.html']
+  ['/', '/index.html'], ['/privacy', '/privacy.html'], ['/owner', '/owner.html'],
+  ['/useless-ai', '/useless-ai.html'],
+  ['/blog', '/blog/index.html'], ['/blog/', '/blog/index.html'],
+  ...blogPosts.map(slug => [`/blog/${slug}`, `/blog/${slug}.html`])
 ])
 const port = Number(process.env.PORT || 4173)
 // The Claude chat, for local testing. The key and the model come from the

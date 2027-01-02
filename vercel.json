@@ -17,6 +17,22 @@
       "destination": "/owner.html"
     },
     {
+      "source": "/useless-ai",
+      "destination": "/useless-ai.html"
+    },
+    {
+      "source": "/blog",
+      "destination": "/blog/index.html"
+    },
+    {
+      "source": "/blog/",
+      "destination": "/blog/index.html"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/blog/:slug.html"
+    },
+    {
       "source": "/s/:id",
       "destination": "/api/shares/page?id=:id"
     },

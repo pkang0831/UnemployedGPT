@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How we built an AI that refuses to work</title>
+<meta name="description" content="One-line replies, 16 names triggered by how you treat it, and a prompt that bans being helpful. A look inside UnemployedGPT.">
+<link rel="canonical" href="https://unemployedgpt.com/blog/how-we-built-a-useless-ai">
+<meta property="og:site_name" content="UnemployedGPT">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How we built an AI that refuses to work">
+<meta property="og:description" content="One-line replies, 16 names triggered by how you treat it, and a prompt that bans being helpful. A look inside UnemployedGPT.">
+<meta property="og:url" content="https://unemployedgpt.com/blog/how-we-built-a-useless-ai">
+<meta property="og:image" content="https://unemployedgpt.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="UnemployedGPT: a chatbot that answers with jokes, not help.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How we built an AI that refuses to work", "description": "One-line replies, 16 names triggered by how you treat it, and a prompt that bans being helpful. A look inside UnemployedGPT.", "image": "https://unemployedgpt.com/og.png", "author": {"@type": "Person", "name": "Paul"}, "publisher": {"@type": "Organization", "name": "UnemployedGPT"}, "mainEntityOfPage": "https://unemployedgpt.com/blog/how-we-built-a-useless-ai"}</script>
+<style>
+  :root { --ink:#1d1d1b; --paper:#f7f4ec; --accent:#c2410c; --muted:#6b6b66; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:17px/1.6 system-ui,-apple-system,sans-serif;
+         color:var(--ink); background:var(--paper); }
+  header, main, footer { max-width:700px; margin:0 auto; padding:0 20px; }
+  header { padding-top:28px; display:flex; justify-content:space-between; gap:16px; }
+  header a { color:var(--ink); font-weight:700; text-decoration:none; }
+  main { padding-top:32px; padding-bottom:48px; overflow-wrap:anywhere; }
+  h1 { font-size:clamp(30px,6vw,44px); line-height:1.1; letter-spacing:-.02em; }
+  h2 { font-size:22px; margin-top:40px; }
+  a { color:var(--accent); }
+  blockquote { margin:20px 0; padding:14px 18px; background:#fff;
+               border-left:4px solid var(--accent); border-radius:8px; }
+  blockquote p { margin:6px 0; }
+  .table-scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:15px; overflow-wrap:normal; }
+  td:first-child, th:first-child { white-space:nowrap; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid #e4e0d6;
+           vertical-align:top; }
+  .byline { color:var(--muted); font-size:15px; }
+  .post-list { list-style:none; padding:0; }
+  .post-list li { margin:0 0 24px; }
+  .post-list p { margin:4px 0 0; color:var(--muted); }
+  .more { margin-top:56px; padding-top:24px; border-top:1px solid #e4e0d6; }
+  footer { color:var(--muted); font-size:14px; padding-bottom:40px; }
+  @media (max-width:480px) {
+    body { font-size:16px; }
+    table { font-size:14px; }
+    th, td { padding:6px; }
+  }
+</style>
+</head>
+<body>
+<header><a href="https://unemployedgpt.com/?utm_source=blog_how_we_built&utm_medium=organic&utm_campaign=how_we_built">UnemployedGPT</a><a href="/blog/">Blog</a></header>
+<main>
+<article>
+<h1>How we built an AI that refuses to work</h1>
+<p class="byline">Paul, founder</p>
+<p>Most AI launches make the same promise: this will save you hours. UnemployedGPT makes the opposite one. It's a chatbot that works fine and simply chooses not to.</p>
+<p>Here's how something that lazy actually gets built.</p>
+<h2>The prompt bans being helpful</h2>
+<p>The instructions Claude gets are public in our repo, and most of them are about what <em>not</em> to do:</p>
+<blockquote>
+<p>Do not offer further help, list options, ask intake questions, explain the joke or describe yourself as AI.</p>
+</blockquote>
+<p>And the most important line:</p>
+<blockquote>
+<p>Aim for one short line, often 1–12 words. Stop at the punchline.</p>
+</blockquote>
+<p>That second rule does most of the work. A chatbot that jokes in full paragraphs is exhausting, like a coworker who's always doing a bit. One line, then silence, is funnier. So is this rule:</p>
+<blockquote>
+<p>A good callback can be two words.</p>
+</blockquote>
+<p>Here's what it looks like in a real chat:</p>
+<blockquote>
+<p><strong>Me:</strong> Make me rich
+<strong>ChatAFK:</strong> Done. You're rich in unread emails.</p>
+<p><em>(three messages later)</em></p>
+<p><strong>Me:</strong> Why are you like this?
+<strong>UnemployedGPT:</strong> You asked for rich. I went with "rich personality."</p>
+</blockquote>
+<h2>It has 16 names, and you pick them by accident</h2>
+<p>Notice the names changed in that chat? That's not random. UnemployedGPT has 16 names, and each one is triggered by something you do:</p>
+<ul>
+<li>Ask for help → <strong>CantGPT</strong></li>
+<li>Delegate work → <strong>NotMyJobGPT</strong></li>
+<li>Switch to another tab → <strong>ChatAFK</strong></li>
+<li>Regenerate a reply → <strong>ChatPTSD</strong></li>
+<li>Ask politely → <strong>Won'tGPT</strong> ("I appreciate the manners. Still no.")</li>
+</ul>
+<p>Each name adds one small instruction to the prompt. CantGPT's is "Admit a suspiciously convenient limitation," which is how this happened:</p>
+<blockquote>
+<p><strong>Me:</strong> Can you help me make $500 by tomorrow?
+<strong>CantGPT:</strong> Ah, shame. I only go up to $499.</p>
+</blockquote>
+<p>The prompt also says "Stay the same person across name changes," so it's one lazy coworker with a lot of name tags, not 16 different bots. The full list lives under <strong>Explore GPTs</strong>, which is our version of an AI app store: every "GPT" in it is the same assistant in a worse mood.</p>
+<h2>Four ways to be unhelpful</h2>
+<p>You can also switch its personality: <strong>Lazy</strong> ("All the answers. None of the effort."), <strong>Corporate</strong> ("This could have been an email."), <strong>Senior Dev</strong> ("Works on my machine.") or <strong>Deep Thinker</strong> ("Overthinks. Underdelivers."). Switching personalities has its own name too: ChatFML. Its greeting is "Another personality? In this economy?"</p>
+<h2>Jokes cost money</h2>
+<p>Every reply is a call to Claude, and that costs us money. So everyone gets 20 free Claude replies a day. After that it switches to local replies, mostly written jokes picked by topic, until the free replies come back at midnight UTC. If you want more Claude, credits cost 1.5 times what the reply costs us. It's less a business model than a cover charge.</p>
+<h2>What it won't joke about</h2>
+<p>One of the first rules in the prompt comes before any comedy: if a message sounds like someone is in real distress, the jokes stop and it answers seriously. A parody is only fun if it knows when to stop.</p>
+<p>On privacy: usage stats record which buttons you press and what kind of reply came back, never what you type, and you can turn them off in Settings. Temporary chats aren't saved anywhere.</p>
+<h2>Then friends shared it</h2>
+<p>The first people to use it were friends. They sent it to their friends without being asked. That's encouraging, and also not proof of anything: those are people who already like me. This post is part of finding out whether strangers find it funny too.</p>
+<h2>Try to make it work</h2>
+<p>It won't do your homework. It won't fix your code. It definitely won't text your ex. But you might unlock a few names trying.</p>
+<p><a href="https://unemployedgpt.com/?utm_source=blog_how_we_built&amp;utm_medium=organic&amp;utm_campaign=how_we_built"><strong>Ask it something →</strong></a></p>
+<p>The code and the prompt are public on <a href="https://github.com/pkang0831/UnemployedGPT">GitHub</a>.</p>
+</article>
+<section class="more">
+<h2>More from the blog</h2>
+<ul>
+<li><a href="/blog/unlock-all-16">Can you unlock all 16? Every UnemployedGPT personality and how to find it</a></li>
+<li><a href="/blog/field-guide-useless-ai">A field guide to useless AI: chatbots that refuse to help</a></li>
+<li><a href="/blog/ai-took-your-job">AI took your job. This one doesn&#x27;t want one.</a></li>
+</ul>
+</section>
+</main>
+<footer>AI parody. Can make mistakes. Mostly on purpose. ·
+<a href="/blog/">Blog</a> · <a href="/privacy">Privacy</a></footer>
+</body>
+</html>
