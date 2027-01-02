@@ -752,17 +752,21 @@ export function startApp({
     }
     const syncedTurnIds = isSameAccount ? storedSync.turnIds : new Set()
     state.accountSync = { accountKey, turnIds: syncedTurnIds }
+    // Taken now: a turn uploaded while the history is on its way is missing
+    // from that older answer, and must not count as deleted elsewhere.
+    const syncedBeforeFetch = new Set(syncedTurnIds)
 
     const accountTurns = await account.fetchHistory()
     if (!accountTurns) return
     const { turns, localOnlyTurns } =
-      mergeSavedTurns(state.history, accountTurns, createId, syncedTurnIds)
+      mergeSavedTurns(state.history, accountTurns, createId, syncedBeforeFetch)
     state.history = turns
     const localOnlyTurnIds = new Set(localOnlyTurns.map(turn => turn.turnId))
     const accountTurnIds = turns
       .map(turn => turn.turnId)
       .filter(turnId => !localOnlyTurnIds.has(turnId))
-    state.accountSync.turnIds = new Set(accountTurnIds)
+    const uploadedMeanwhile = state.accountSync.turnIds
+    state.accountSync.turnIds = new Set([...accountTurnIds, ...uploadedMeanwhile])
     save()
     saveSyncedTurns()
     refresh()
@@ -953,10 +957,17 @@ export function startApp({
   // account. Whoever logs in here next can neither see nor upload them.
   async function logOutOfAccount() {
     dialog.close()
-    // Turns whose upload failed get one more try before they leave.
+    // Turns whose upload failed get one more try before they leave. If that
+    // fails too, the user stays logged in rather than lose them.
     const syncedTurnIds = state.accountSync?.turnIds ?? new Set()
     const unsyncedTurns = state.history.filter(turn => !syncedTurnIds.has(turn.turnId))
-    if (unsyncedTurns.length > 0) await account.saveHistory(unsyncedTurns)
+    if (unsyncedTurns.length > 0 && !await account.saveHistory(unsyncedTurns)) {
+      notify(t(
+        "Some chats aren't in your account yet, so you're still logged in. Try again.",
+        '아직 계정에 안 올라간 대화가 있어서 로그아웃 안 했어. 다시 해 봐.'
+      ), TIMING.errorToastMs)
+      return
+    }
     const loggedOut = await account.logOut()
     if (!loggedOut) {
       notify(t("Couldn't log out. Try again.", '로그아웃이 안 됐어. 다시 해 봐.'),
