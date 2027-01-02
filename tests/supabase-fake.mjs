@@ -26,6 +26,12 @@ export function fakeSupabase({ failingPaths = [] } = {}) {
   const analyticsEvents = new Map()
   const identityLinks = new Set()
   const counts = { errorBodyReads: 0, analyticsCleanups: 0 }
+  // Cost accounting, as reserve_reply and settle_reply keep it. The fake has
+  // one day and one month: everything counts toward every budget.
+  const reservations = new Map()
+  const usageRecords = new Map()
+  const budgetAlerts = new Set()
+  const costControls = { claudeEnabled: true }
 
   function unreadableErrorResponse() {
     const readBody = async () => {
@@ -50,6 +56,121 @@ export function fakeSupabase({ failingPaths = [] } = {}) {
     balances.set(body.p_user_id, newBalance)
     ledger.push(body)
     return newBalance
+  }
+
+  function budgetUsed(freeOnly) {
+    const counted = row => !freeOnly || row.funding === 'free'
+    const settled = [...usageRecords.values()].filter(counted)
+      .reduce((total, row) => total + (row.provider_cost_nano_usd ?? 0), 0)
+    const reserved = [...reservations.values()].filter(counted)
+      .reduce((total, row) => total + row.reserved_cost_nano_usd, 0)
+    return settled + reserved
+  }
+
+  function reserveReply(body) {
+    if (!costControls.claudeEnabled) return 'paused'
+    const enforce = body.p_enforce_budgets
+    const reserve = body.p_reserved_cost_nano_usd
+    const exceeds = budget => budget !== null && budgetUsed(false) + reserve > budget
+    if (enforce && (exceeds(body.p_total_day_budget_nano_usd) ||
+        exceeds(body.p_total_month_budget_nano_usd))) return 'budget'
+    let hasPersonalRoom = true
+    let hasSiteRoom = true
+    body.p_subjects.forEach((subject, index) => {
+      if ((freeCounts.get(subject) ?? 0) < body.p_limits[index]) return
+      if (subject === 'total') hasSiteRoom = false
+      else hasPersonalRoom = false
+    })
+    const freeBudget = body.p_free_day_budget_nano_usd
+    const freeBudgetAllows =
+      !enforce || freeBudget === null || budgetUsed(true) + reserve <= freeBudget
+    if (hasPersonalRoom && hasSiteRoom && freeBudgetAllows) {
+      for (const subject of body.p_subjects) {
+        freeCounts.set(subject, (freeCounts.get(subject) ?? 0) + 1)
+      }
+      reservations.set(body.p_request_id, {
+        user_id: body.p_user_id, funding: 'free',
+        reserved_cost_nano_usd: reserve, held_credit_nano_usd: 0
+      })
+      return 'free'
+    }
+    if (hasPersonalRoom) return 'free_budget'
+    if (body.p_user_id !== null) {
+      const alreadyHeld = [...reservations.values()]
+        .filter(row => row.user_id === body.p_user_id)
+        .reduce((total, row) => total + row.held_credit_nano_usd, 0)
+      const available = (balances.get(body.p_user_id) ?? 0) - alreadyHeld
+      if (available > 0) {
+        reservations.set(body.p_request_id, {
+          user_id: body.p_user_id, funding: 'credits', reserved_cost_nano_usd: reserve,
+          held_credit_nano_usd: Math.min(body.p_held_credit_nano_usd, available)
+        })
+        return 'credits'
+      }
+    }
+    return 'free_limit'
+  }
+
+  function settleReply(body) {
+    const requestId = body.p_request_id
+    if (usageRecords.has(requestId)) return { creditsNanoUsd: null, alerts: [] }
+    const reservation = reservations.get(requestId)
+    const reservedCost = reservation?.reserved_cost_nano_usd ?? 0
+    let discrepancy = body.p_discrepancy ?? (reservation ? null : 'reservation_missing')
+    if (body.p_provider_cost_nano_usd > reservedCost && reservedCost > 0) {
+      discrepancy ??= 'exceeded_reservation'
+    }
+    let charge = 0
+    let absorbed = 0
+    let creditsNanoUsd = null
+    if (body.p_funding === 'credits' && body.p_user_id !== null) {
+      const balance = balances.get(body.p_user_id) ?? 0
+      if (body.p_reply_shown && body.p_price_nano_usd !== null) {
+        charge = Math.min(body.p_price_nano_usd, Math.max(balance, 0))
+        absorbed = body.p_price_nano_usd - charge
+        if (absorbed > 0) discrepancy ??= 'charge_capped'
+        if (charge > 0) {
+          ledger.push({ kind: 'usage', user_id: body.p_user_id,
+            amount_nano_usd: -charge, request_id: requestId })
+          balances.set(body.p_user_id, balance - charge)
+        }
+      } else if (body.p_reply_shown) {
+        discrepancy ??= 'unpriced'
+      }
+      creditsNanoUsd = balance - charge
+    }
+    usageRecords.set(requestId, {
+      ...Object.fromEntries(Object.entries(body).map(([name, value]) =>
+        [name.replace(/^p_/, ''), value])),
+      customer_charge_nano_usd: charge,
+      absorbed_nano_usd: absorbed,
+      reserved_cost_nano_usd: reservedCost,
+      discrepancy
+    })
+    reservations.delete(requestId)
+    return { creditsNanoUsd, alerts: newBudgetAlerts(body) }
+  }
+
+  function newBudgetAlerts(body) {
+    const budgets = [
+      ['free_day', body.p_free_day_budget_nano_usd],
+      ['total_day', body.p_total_day_budget_nano_usd],
+      ['total_month', body.p_total_month_budget_nano_usd]
+    ]
+    const alerts = []
+    for (const [budget, limit] of budgets) {
+      if (!limit) continue
+      const spent = [...usageRecords.values()]
+        .filter(row => budget !== 'free_day' || row.funding === 'free')
+        .reduce((total, row) => total + (row.provider_cost_nano_usd ?? 0), 0)
+      for (const percent of [50, 75, 90, 100]) {
+        const key = budget + ' ' + percent
+        if (spent * 100 < limit * percent || budgetAlerts.has(key)) continue
+        budgetAlerts.add(key)
+        alerts.push({ budget, percent, spentNanoUsd: spent, limitNanoUsd: limit })
+      }
+    }
+    return alerts
   }
 
   function grantPurchaseCredits(body) {
@@ -107,6 +228,12 @@ export function fakeSupabase({ failingPaths = [] } = {}) {
         : []
       return Response.json(rows)
     }
+    if (pathname === '/rest/v1/rpc/reserve_reply') {
+      return Response.json(reserveReply(body))
+    }
+    if (pathname === '/rest/v1/rpc/settle_reply') {
+      return Response.json(settleReply(body))
+    }
     if (pathname === '/rest/v1/rpc/take_free_call') {
       return Response.json(takeFreeCall(body))
     }
@@ -163,6 +290,7 @@ export function fakeSupabase({ failingPaths = [] } = {}) {
 
   return {
     client, requests, sessions, freeCounts, balances, ledger, chatTurns, counts,
-    analyticsEvents, identityLinks, seedSession
+    analyticsEvents, identityLinks, reservations, usageRecords, costControls,
+    seedSession
   }
 }

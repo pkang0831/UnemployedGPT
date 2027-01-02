@@ -16,6 +16,7 @@ import {
   ALLOWED_CLAUDE_MODELS,
   CLAUDE_MODEL_ENV
 } from '../server/anthropic.js'
+import { priceUsage, readUsage, worstCaseCost } from '../server/meter.js'
 import { PROMPT_VERSION } from '../server/claude-prompt.js'
 
 // Phase 5: the local Claude API. Every upstream call goes to a fake; no test
@@ -415,19 +416,28 @@ describe('Anthropic request', () => {
     ['thinking then text', () => jsonResponse(endTurn([
       { type: 'thinking', thinking: '', signature: 'sig' },
       { type: 'text', text: '  어 왜\n불렀어  ' }
-    ])), { outcome: 'text', reply: '어 왜 불렀어', model: DEFAULT_CLAUDE_MODEL }],
+    ])), { outcome: 'text', reply: '어 왜 불렀어', model: DEFAULT_CLAUDE_MODEL,
+      usage: null }],
     ['an unexpected model name', () => jsonResponse({
       ...endTurn([{ type: 'text', text: 'ok' }]), model: '<b>x</b>'
-    }), { outcome: 'text', reply: 'ok', model: DEFAULT_CLAUDE_MODEL }],
+    }), { outcome: 'text', reply: 'ok', model: DEFAULT_CLAUDE_MODEL, usage: null }],
     ['a refusal', () => jsonResponse({ stop_reason: 'refusal', content: [] }),
-      { outcome: 'refused' }],
-    ['max_tokens', () => jsonResponse({
-      stop_reason: 'max_tokens', content: [{ type: 'text', text: 'half a' }]
-    }), { outcome: 'truncated' }],
+      { outcome: 'refused', model: DEFAULT_CLAUDE_MODEL, usage: null }],
+    ['max_tokens, with its usage', () => jsonResponse({
+      stop_reason: 'max_tokens', content: [{ type: 'text', text: 'half a' }],
+      usage: { input_tokens: 700, output_tokens: 1024 }
+    }), {
+      outcome: 'truncated',
+      model: DEFAULT_CLAUDE_MODEL,
+      usage: {
+        input: 700, output: 1024, cacheWrite5m: 0, cacheWrite1h: 0, cacheRead: 0,
+        cacheWriteUnsplit: 0, serviceTier: null
+      }
+    }],
     ['a tool call', () => jsonResponse({ stop_reason: 'tool_use', content: [] }),
-      { outcome: 'bad_response' }],
+      { outcome: 'bad_response', model: DEFAULT_CLAUDE_MODEL, usage: null }],
     ['thinking only', () => jsonResponse(endTurn([{ type: 'thinking', thinking: '' }])),
-      { outcome: 'empty' }],
+      { outcome: 'empty', model: DEFAULT_CLAUDE_MODEL, usage: null }],
     ['text that is not JSON', () => new Response('<html>', { status: 200 }),
       { outcome: 'bad_response' }],
     ['HTTP 429', () => jsonResponse({ error: { message: 'secret detail' } }, 429),
@@ -606,7 +616,7 @@ describe('dev server start (Phase 6C)', () => {
   })
 })
 
-describe('shadow metering without payment', () => {
+describe('cost logging on a server without Supabase', () => {
   const usage = { input_tokens: 1500, output_tokens: 100 }
   function fakeReply(text, counters, model = DEFAULT_CLAUDE_MODEL) {
     return requestClaudeReply({
@@ -618,30 +628,76 @@ describe('shadow metering without payment', () => {
     })
   }
 
-  test('successful chat logs numeric usage and 1.5x quote only on the server', async () => {
+  test('a reply logs its tokens, cost and 1.5× price only on the server', async () => {
     const { port, logLines } = await startChatServer({
       replyWith: () => fakeReply('test reply', { ...usage, extra: SECRET_KEY })
     })
     const result = await sendRequest(port, { body: chatBody() })
     assert.equal(result.body.status, 'replied')
-    assert.doesNotMatch(result.text, /meter|quote|cost|tokens/)
-    assert.match(logLines[0], /tokens=1500\/100 cost_nanoUSD=8000000 shadow_nanoUSD=12000000/)
+    assert.doesNotMatch(result.text, /price|cost|tokens/)
+    // 1,500 × 4,000 + 100 × 20,000 = 8,000,000; × 1.5 = 12,000,000.
+    assert.match(logLines[0],
+      /tokens=1500\/100 cost_nanoUSD=8000000 price_nanoUSD=12000000/)
     assert.ok(!logLines[0].includes(SECRET_KEY))
   })
 
-  test('no quote for sensitive replies', async () => {
+  test('a sensitive reply is not shown, but what it cost us is logged', async () => {
     const { port, logLines } = await startChatServer({ replyWith: () => fakeReply('PASS', usage) })
-    await sendRequest(port, { body: chatBody() })
-    assert.doesNotMatch(logLines[0], /shadow|tokens=/)
+    const result = await sendRequest(port, { body: chatBody() })
+    assert.equal(result.body.status, 'serious')
+    assert.doesNotMatch(result.text, /price|cost|tokens/)
+    assert.match(logLines[0], /cost_nanoUSD=8000000/)
   })
 
-  test('no guessed price for unknown, malformed, overflow or cached usage', async () => {
-    for (const counters of [{}, { input_tokens: -1 }, { output_tokens: 0.3 },
-      { output_tokens: Number.MAX_SAFE_INTEGER }, { cache_read_input_tokens: 50 },
-      { service_tier: 'priority' }]) {
-      const input = Object.keys(counters).length ? { ...usage, ...counters } : {}
-      assert.equal((await fakeReply('hi', input)).meter, null)
+  test('cache tokens are priced and shown in the log', async () => {
+    const cached = {
+      input_tokens: 10, output_tokens: 5, cache_read_input_tokens: 100,
+      cache_creation_input_tokens: 20, cache_creation: { ephemeral_5m_input_tokens: 20 }
     }
-    assert.equal((await fakeReply('hi', usage, 'other')).meter, null)
+    const { port, logLines } = await startChatServer({
+      replyWith: () => fakeReply('test reply', cached)
+    })
+    await sendRequest(port, { body: chatBody() })
+    // 10 × 4,000 + 5 × 20,000 + 20 × 5,000 + 100 × 200 = 260,000.
+    assert.match(logLines[0], /tokens=10\/5 cache=20\/0\/100 cost_nanoUSD=260000/)
+  })
+})
+
+describe('prices', () => {
+  test('no guessed price for missing, malformed or unknown usage', () => {
+    const cases = [
+      [{}, 'no_usage'],
+      [{ input_tokens: -1, output_tokens: 1 }, 'no_usage'],
+      [{ input_tokens: 1, output_tokens: 0.3 }, 'no_usage'],
+      [{ ...usage(), cache_creation_input_tokens: 50 }, 'unknown_cache_duration'],
+      [{ ...usage(), service_tier: 'priority' }, 'unknown_service_tier'],
+      [{ input_tokens: Number.MAX_SAFE_INTEGER, output_tokens: 1 }, 'too_large']
+    ]
+    for (const [counters, reason] of cases) {
+      const priced = priceUsage(DEFAULT_CLAUDE_MODEL, readUsage(counters))
+      const unpriced = { costNanoUsd: null, priceNanoUsd: null, discrepancy: reason }
+      assert.deepEqual(priced, unpriced, JSON.stringify(counters))
+    }
+    const otherModel = priceUsage('claude-other', readUsage(usage()))
+    assert.equal(otherModel.discrepancy, 'unknown_model')
+    function usage() { return { input_tokens: 1500, output_tokens: 100 } }
+  })
+
+  test('Sonnet, Haiku and Haiku over 100,000 prompt tokens have their own prices',
+    () => {
+    const price = (model, input, output) =>
+      priceUsage(model, readUsage({ input_tokens: input, output_tokens: output }))
+    assert.equal(price('claude-sonnet-5-6', 1000, 100).costNanoUsd, 3_000_000)
+    assert.equal(price('claude-haiku-5-5', 1000, 100).costNanoUsd, 150_000)
+    assert.equal(price('claude-haiku-5-5', 100_001, 1).costNanoUsd, 50_003_000)
+    })
+
+  test('the price is cost × 1.5, rounded up to whole nano-dollars', () => {
+    const priced = priceUsage('claude-haiku-5-5', readUsage({
+      input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 1
+    }))
+    assert.deepEqual([priced.costNanoUsd, priced.priceNanoUsd], [10, 15])
+    const odd = worstCaseCost('claude-haiku-5-5', 1, 0)
+    assert.deepEqual(odd, { costNanoUsd: 100, priceNanoUsd: 150 })
   })
 })

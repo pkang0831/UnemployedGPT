@@ -53,6 +53,14 @@ const GOOGLE_LOGIN_PATH = '/auth/google'
 const PRIVACY_PATH = '/privacy'
 // Usage stats count lengths and times up to these (analytics-schema.js).
 const MAX_COUNTED_PROMPT_LENGTH = 2000
+// Server answers after which the page answers locally, and the reason the
+// usage stats give for it.
+const LOCAL_FALLBACK_REASONS = {
+  free_limit: 'free_limit',
+  free_budget: 'free_budget',
+  budget_exhausted: 'budget',
+  claude_paused: 'paused'
+}
 const MAX_COUNTED_LATENCY_MS = 600_000
 const MAX_EMAIL_LENGTH = 254
 const RECENT_CHAT_REPLY_COUNT = 6
@@ -1185,7 +1193,10 @@ export function startApp({
       personaId: turn.personaId,
       moodId: turn.moodId,
       languageHint: turn.language,
-      messages
+      messages,
+      // Ties the request's cost to this chat on the server. Never any text.
+      chatId: turn.chatId,
+      turnId: turn.turnId
     }
     const claudeAnswer = askClaude(chatRequest)
     const [answer] = await Promise.all([claudeAnswer, wait(TIMING.displayDelayMs)])
@@ -1210,14 +1221,18 @@ export function startApp({
       // PASS, an urgent reply, or urgent input caught by the server.
       showSeriousReply(turn)
       finishTurn(turn, { ...generation, modelOutcome: 'replied' })
-    } else if (answer.code === 'free_limit') {
-      // No free replies left and nothing to pay with: this and every later
-      // reply until a reload is local, like a chat without Claude.
+    } else if (Object.hasOwn(LOCAL_FALLBACK_REASONS, answer.code)) {
+      // No free reply and nothing to pay with, or Claude is off for the site:
+      // this and every later reply until a reload is local, like a chat
+      // without Claude, and the reply is marked as scripted.
+      const fallbackReason = LOCAL_FALLBACK_REASONS[answer.code]
       state.claudeStatus = 'free_limit'
       renderChatMode()
-      trackUsage('free_limit_reached', {}, { chatId: turn.chatId })
-      await answerLocally(turn, false, { ...generation, fallbackReason: 'free_limit' })
-      notify(freeLimitMessage(), TIMING.errorToastMs)
+      if (answer.code === 'free_limit') {
+        trackUsage('free_limit_reached', {}, { chatId: turn.chatId })
+      }
+      await answerLocally(turn, false, { ...generation, fallbackReason })
+      notify(localFallbackMessage(answer.code), TIMING.errorToastMs)
     } else {
       trackUsage('reply_failed', {
         turnNumber: questionNumber(turn, state.history),
@@ -1303,6 +1318,22 @@ export function startApp({
       input.value = snapshot.draft
       state.longDraft = snapshot.longDraft
     }
+  }
+
+  function localFallbackMessage(code) {
+    if (code === 'free_budget') {
+      return t(
+        "Today's free Claude replies for everyone are used up, so replies are " +
+          'written jokes until midnight UTC. Your credits were not used.',
+        '오늘 모두에게 주는 무료 Claude 답변이 다 떨어져서 UTC 자정까지는 미리 쓴 ' +
+          '농담으로 답해. 크레딧은 안 썼어.'
+      )
+    }
+    if (code === 'budget_exhausted' || code === 'claude_paused') {
+      return t('Claude is off for now, so replies are written jokes.',
+        'Claude가 지금 쉬는 중이라 미리 쓴 농담으로 답해.')
+    }
+    return freeLimitMessage()
   }
 
   function freeLimitMessage() {

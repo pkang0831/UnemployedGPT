@@ -85,7 +85,7 @@ export const EVENT_PROPERTIES = {
     moodSource: orNull(oneOf(MOOD_SOURCES)),
     responseLatencyMs: isLatencyMs,
     // Why a local reply stands in for Claude, when it does.
-    fallbackReason: orNull(oneOf(['free_limit'])),
+    fallbackReason: orNull(oneOf(['free_limit', 'free_budget', 'budget', 'paused'])),
     retryOfTurnId: orNull(isId),
     candidateCount: wholeNumber(1, 1000),
     selectionProbability: orNull(isProbability),

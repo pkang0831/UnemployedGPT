@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { createChatApi } from './server/chat-api.js'
 import { createAuth } from './server/auth.js'
 import { createSupabaseClient, readSupabaseConfig } from './server/supabase.js'
-import { createQuota, readFreeRepliesTotal } from './server/quota.js'
+import { createQuota, readBudgets, readFreeRepliesTotal } from './server/quota.js'
 import { createBilling } from './server/billing.js'
 import { createHistory } from './server/history.js'
 import { createAnalytics, readOwnerUserIds } from './server/analytics.js'
@@ -55,13 +55,23 @@ const auth = createAuth({
   creditsForSale: Boolean(stripeConfig),
   log: line => console.log(line)
 })
-// With login set up, free replies and credits replace the beta's daily budget.
+// With login set up, free replies, credits and the USD budgets replace the
+// beta's daily call budget. A wrong budget setting stops the server here.
+let budgets = null
+try {
+  budgets = readBudgets(process.env)
+} catch (error) {
+  console.error(error.message)
+  process.exit(1)
+}
 const quota = supabase && createQuota({
   supabase,
   auth,
   freeRepliesTotal: readFreeRepliesTotal(process.env),
-  addressKey: process.env.PROXY_SECRET || null
+  addressKey: process.env.PROXY_SECRET || null,
+  budgets
 })
+if (quota) console.log(budgetSummary(budgets))
 const billing = stripeConfig && createBilling({
   stripe: createStripeClient(stripeConfig),
   webhookSecret: stripeConfig.webhookSecret,
@@ -137,3 +147,13 @@ createServer(async (request, response) => {
     : `off (no ANTHROPIC_API_KEY; model would be ${claudeModel})`
   console.log((beta?.origin ?? 'http://127.0.0.1:' + port) + '  Claude chat: ' + claudeState)
 })
+
+// "Budgets (alert only): free 5 USD/day, total 20 USD/day, 300 USD/month"
+function budgetSummary(budgets) {
+  const { freeDayNanoUsd, totalDayNanoUsd, totalMonthNanoUsd, enforce } = budgets
+  // For reading only; the budgets themselves stay whole nano-dollars.
+  const usd = nanoUsd => (nanoUsd === null ? 'none' : nanoUsd / 1e9 + ' USD')
+  return `Budgets (${enforce ? 'enforced' : 'alert only'}): ` +
+    `free ${usd(freeDayNanoUsd)}/day, total ${usd(totalDayNanoUsd)}/day, ` +
+    `${usd(totalMonthNanoUsd)}/month`
+}
