@@ -10,6 +10,7 @@ const PROMPT_FONT = '40px Arial'
 const PROMPT_LINE_HEIGHT = 54
 const REPLY_FONT = 'bold 58px Arial'
 const REPLY_LINE_HEIGHT = 76
+export const WATERMARK = 'unemployedgpt.com'
 
 export function drawShareCard({
   document,
@@ -63,6 +64,12 @@ export function drawShareCard({
 
   context.font = '30px Arial'
   context.fillText(footerText, TEXT_LEFT, canvas.height - 60)
+
+  // A quiet watermark, so a saved image still says where it came from.
+  context.fillStyle = dark ? '#8f8f8f' : '#948d7c'
+  context.font = '24px Arial'
+  context.textAlign = 'right'
+  context.fillText(WATERMARK, CARD_WIDTH - TEXT_LEFT, canvas.height - 24)
   return canvas
 }
 

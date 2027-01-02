@@ -258,7 +258,9 @@ export function createSupabaseClient({
         p_reserved_cost_nano_usd: reservation.reservedCostNanoUsd,
         p_held_credit_nano_usd: reservation.heldCreditNanoUsd,
         ...budgetArguments(reservation.budgets),
-        p_enforce_budgets: reservation.budgets.enforce
+        p_enforce_budgets: reservation.budgets.enforce,
+        p_rate_keys: reservation.rateKeys,
+        p_rate_limits: reservation.rateLimits
       }
     })
     if (!response.ok) throw new Error('Reserving a reply failed')
@@ -308,23 +310,30 @@ export function createSupabaseClient({
   }
 
   // A share link (shares.js).
+  // Stores a share unless its browser made linksPerHour in the last hour.
+  // Resolves with 'created' or 'rate_limited'.
   async function createShare(share) {
-    const response = await send('/rest/v1/shared_conversations', {
+    const response = await send('/rest/v1/rpc/create_share', {
       key: secretKey,
       method: 'POST',
       body: {
-        share_id: share.shareId,
-        delete_key_hash: share.deleteKeyHash,
-        expires_at: share.expiresAt,
-        creator_visitor_key: share.creatorVisitorKey,
-        creator_user_id: share.creatorUserId,
-        language: share.language,
-        scope: share.scope,
-        turns: share.turns
-      },
-      prefer: 'return=minimal'
+        p_share_id: share.shareId,
+        p_delete_key_hash: share.deleteKeyHash,
+        p_expires_at: share.expiresAt,
+        p_creator_visitor_key: share.creatorVisitorKey,
+        p_creator_user_id: share.creatorUserId,
+        p_language: share.language,
+        p_scope: share.scope,
+        p_turns: share.turns,
+        p_links_per_hour: share.linksPerHour
+      }
     })
     if (!response.ok) throw new Error('Saving a share failed')
+    const answer = await response.json()
+    if (answer !== 'created' && answer !== 'rate_limited') {
+      throw new Error('Unexpected share answer')
+    }
+    return answer
   }
 
   // The share's row, or null when it is unknown or deleted.
@@ -379,6 +388,17 @@ export function createSupabaseClient({
       body: { p_from: from, p_to: to, p_owner_ids: ownerUserIds }
     })
     if (!response.ok) throw new Error('Virality query failed')
+    return response.json()
+  }
+
+  // The launch funnel, activation, sharing, campaigns and daily cost.
+  async function ownerGrowth({ from, to, ownerUserIds }) {
+    const response = await send('/rest/v1/rpc/owner_growth', {
+      key: secretKey,
+      method: 'POST',
+      body: { p_from: from, p_to: to, p_owner_ids: ownerUserIds }
+    })
+    if (!response.ok) throw new Error('Growth query failed')
     return response.json()
   }
 
@@ -465,6 +485,7 @@ export function createSupabaseClient({
     deleteShare,
     deleteExpiredShares,
     ownerVirality,
+    ownerGrowth,
     ownerDashboard,
     setClaudeEnabled,
     addOperatingExpense,

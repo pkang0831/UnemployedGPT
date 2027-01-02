@@ -5,7 +5,8 @@ import { createAuth } from '../server/auth.js'
 import { createOwner, readRange } from '../server/owner.js'
 import { readBudgets } from '../server/quota.js'
 import {
-  deriveMetrics, formatPercent, formatUsd, rate, renderDashboard, SMALL_SAMPLE
+  deriveGrowth, deriveMetrics, formatPercent, formatUsd, rate, renderDashboard,
+  SMALL_SAMPLE
 } from '../dist/owner.js'
 import { fakeSupabase, USER_ID } from './supabase-fake.mjs'
 
@@ -153,11 +154,15 @@ describe('the owner API', () => {
       '&model=claude-opus-5-6&language=en')
 
     assert.equal(answer.status, 200)
-    assert.deepEqual(answer.body.dashboard,
-      { ...dashboardFixture(), virality: { linksCreated: 0 } })
-    assert.deepEqual(supabaseFake.owner.viralityRequests, [{
-      p_from: '2026-06-01', p_to: '2026-06-08', p_owner_ids: [USER_ID]
-    }])
+    assert.deepEqual(answer.body.dashboard, {
+      ...dashboardFixture(),
+      virality: { linksCreated: 0 },
+      growth: { activatedVisitors: 0 }
+    })
+    const rangeAndOwners =
+      { p_from: '2026-06-01', p_to: '2026-06-08', p_owner_ids: [USER_ID] }
+    assert.deepEqual(supabaseFake.owner.viralityRequests, [rangeAndOwners])
+    assert.deepEqual(supabaseFake.owner.growthRequests, [rangeAndOwners])
     assert.equal(answer.body.budgets.totalMonthNanoUsd, 300_000_000_000)
     assert.deepEqual(supabaseFake.owner.dashboardRequests, [{
       p_from: '2026-06-01', p_to: '2026-06-08', p_owner_ids: [USER_ID],
@@ -267,6 +272,48 @@ describe('the dashboard page sums', () => {
     assert.equal(deriveMetrics(dashboard, BUDGETS).breakEvenPaidConversion, 0.4)
   })
 
+  test('growth: messages per user, share rate, referral conversion, cost per user',
+    () => {
+      const derived = deriveGrowth(growthFixture(), { attributedNewVisitors: 4,
+        activatedNewVisitors: 1, activeVisitors: 8 })
+      assert.equal(derived.messagesPerActiveVisitor, 25 / 4)
+      assert.deepEqual(derived.shareRate, { value: 0.5, numerator: 2, denominator: 4 })
+      assert.deepEqual(derived.referralConversion,
+        { value: 0.25, numerator: 1, denominator: 4 })
+      assert.equal(derived.rangeCostNanoUsd, 180)
+      assert.equal(derived.costPerActivatedNanoUsd, 60)
+      assert.deepEqual(derived.retention.map(entry => entry.value), [0.2, 0.75])
+      assert.equal(deriveGrowth(growthFixture(), undefined).referralConversion, null)
+      const nobody = { ...growthFixture(), activatedVisitors: 0, activeVisitors: 0 }
+      assert.equal(deriveGrowth(nobody).costPerActivatedNanoUsd, null)
+      assert.equal(deriveGrowth(nobody).messagesPerActiveVisitor, null)
+    })
+
+  test('the page shows the launch funnel, campaigns and daily cost', () => {
+    const root = fakeNode()
+    const dashboard = { ...dashboardFixture(), growth: growthFixture(),
+      virality: { linksCreated: 1, chatLinksCreated: 0, sharers: 1, linkOpens: 2,
+        linkOpenVisitors: 2, attributedNewVisitors: 4, activatedNewVisitors: 1,
+        imageShareNewVisitors: 0, activeVisitors: 8, topShares: [] } }
+    renderDashboard(fakeDocument(), root, { dashboard, budgets: BUDGETS },
+      { switchClaude() {}, addExpense() {} })
+    const text = allText(root)
+    for (const name of ['landing_view', 'first_message_sent',
+      'first_response_received', 'conversation_started', 'conversation_5_messages',
+      'conversation_10_messages', 'share_clicked', 'share_created',
+      'shared_link_opened', 'referred_user_activated', 'returning_user']) {
+      assert.ok(text.includes(name), name)
+    }
+    assert.ok(text.includes('성장 (런치, 필터 무관)'))
+    // The growth section's own unfiltered numbers, not the filtered ones.
+    assert.ok(text.includes('3 / 4 · 표본 적음') && text.includes('75.0%'), 'D7')
+    assert.ok(text.includes('0.6'), 'unfiltered DAU')
+    assert.ok(text.includes('reddit / social / launch / post1'), 'campaign row')
+    assert.ok(text.includes('friend42'), 'referral id')
+    assert.ok(text.includes('2026-06-02'), 'daily cost row')
+    assert.ok(text.includes('2 / 4 · 표본 적음'), 'share rate with its sample')
+  })
+
   test('the page shows each rate with its sample and flags small samples', () => {
     const root = fakeNode()
     const switches = []
@@ -282,6 +329,33 @@ describe('the dashboard page sums', () => {
     assert.deepEqual(switches, [false])
   })
 })
+
+function growthFixture() {
+  return {
+    funnel: {
+      landingViews: 5, firstMessagesSent: 3, firstResponsesReceived: 1,
+      conversationsStarted: 2, conversationsReached5: 3, conversationsReached10: 1,
+      shareClicks: 1, shareLinksCreated: 1, sharedLinkOpens: 1, returningVisitors: 2
+    },
+    activatedVisitors: 3,
+    activeVisitors: 4,
+    messages: 25,
+    sharers: 2,
+    dauAverage: 0.571428,
+    retention: { day1: { eligible: 5, returned: 1 }, day7: { eligible: 4, returned: 3 } },
+    campaigns: [
+      { source: 'reddit', medium: 'social', campaign: 'launch', content: 'post1',
+        referralId: null, newVisitors: 2, activated: 2 },
+      { source: null, medium: null, campaign: null, content: null,
+        referralId: 'friend42', newVisitors: 1, activated: 0 }
+    ],
+    dailyCosts: [
+      { day: '2026-06-01', requests: 0, providerCostNanoUsd: 0 },
+      { day: '2026-06-02', requests: 2, providerCostNanoUsd: 150 },
+      { day: '2026-06-03', requests: 1, providerCostNanoUsd: 30 }
+    ]
+  }
+}
 
 // A document just big enough for renderDashboard.
 function fakeNode(tag = 'div') {

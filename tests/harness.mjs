@@ -92,6 +92,8 @@ export function bootApp({
       documentListeners.get(type).push(listener)
     }
   }
+  // As in dist/index.html.
+  fakeDocument.querySelector('textarea').maxLength = 350
   const fakeWindow = {
     matchMedia: () => ({ matches: false, addEventListener() {} }),
     innerWidth: 1200,

@@ -7,7 +7,7 @@ import {
   startCheckout
 } from './account-client.js'
 import { sendEvents } from './analytics-client.js'
-import { createShareLink } from './share-client.js'
+import { createShareLink, deleteShareLink } from './share-client.js'
 
 startApp({
   document,
@@ -39,5 +39,5 @@ startApp({
     browserAsksNotToTrack: window.navigator.globalPrivacyControl === true
   },
   // Share links, when the app server has them (the hosted app).
-  sharing: { createShareLink }
+  sharing: { createShareLink, deleteShareLink }
 })

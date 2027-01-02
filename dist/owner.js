@@ -38,6 +38,25 @@ export function deriveVirality(virality) {
   return { reach, activation, k }
 }
 
+// The launch numbers (docs/dashboard-metrics.md), all without the page's
+// filters. activated: browsers whose first message ever falls in the range.
+// The referral conversion is c from the share links (deriveVirality).
+export function deriveGrowth(growth, virality) {
+  const rangeCostNanoUsd = growth.dailyCosts
+    .reduce((total, day) => total + day.providerCostNanoUsd, 0)
+  return {
+    retention: [1, 7].map(day => {
+      const { returned, eligible } = growth.retention['day' + day]
+      return { day, ...rate(returned, eligible) }
+    }),
+    messagesPerActiveVisitor: divide(growth.messages, growth.activeVisitors),
+    shareRate: rate(growth.sharers, growth.activeVisitors),
+    referralConversion: virality ? deriveVirality(virality).activation : null,
+    rangeCostNanoUsd,
+    costPerActivatedNanoUsd: divide(rangeCostNanoUsd, growth.activatedVisitors)
+  }
+}
+
 export function deriveMetrics(dashboard, budgets) {
   const { acquisition, engagement, retention, humor, monetization, costs } = dashboard
   const month = costs.month
@@ -293,6 +312,7 @@ export function renderDashboard(document, root, { dashboard, budgets }, actions)
     ['가격 없는 요청', formatNumber(costs.unpricedRequests), '', '사용량이 없거나 가격을 모르는 요청']
   ])
 
+  if (dashboard.growth) renderGrowth(dashboard.growth, dashboard.virality)
   if (dashboard.virality) renderVirality(dashboard.virality)
 
   section('유입')
@@ -401,6 +421,65 @@ export function renderDashboard(document, root, { dashboard, budgets }, actions)
     `${formatUsd(alert.spentNanoUsd)} / ${formatUsd(alert.limitNanoUsd)}`,
     alert.periodStart])
   if (alertRows.length) table(alertRows, ['예산 알림', '단계', '사용 / 한도', '기간 시작'])
+
+  function renderGrowth(growth, virality) {
+    const derived = deriveGrowth(growth, virality)
+    const referral = derived.referralConversion
+    section('성장 (런치, 필터 무관)')
+    table([
+      ['하루 활성 사용자 (평균)', formatNumber(growth.dauAverage, 1), '',
+        '그날 메시지를 보낸 브라우저, 기간 평균'],
+      ['새 활성 사용자', formatNumber(growth.activatedVisitors), '',
+        '첫 메시지를 기간 안에 보낸 브라우저'],
+      ['사용자당 평균 메시지', formatNumber(derived.messagesPerActiveVisitor, 1),
+        `${growth.messages}개 / ${growth.activeVisitors}명`,
+        '기간 메시지 ÷ 메시지를 보낸 브라우저'],
+      rateRow('공유 생성률', derived.shareRate,
+        '링크를 만들거나 이미지를 저장·공유한 브라우저 ÷ 메시지를 보낸 브라우저'),
+      referral ? rateRow('추천 전환율', referral,
+        '공유 링크로 온 새 방문자 중 24시간 안에 메시지를 보낸 비율')
+        : ['추천 전환율', '—', '', '공유 링크 데이터 없음'],
+      ...derived.retention.map(entry =>
+        rateRow(`D${entry.day} 재방문`, entry,
+          `기간 새 방문자 중 ${entry.day}일 뒤 다시 온 비율`)),
+      ['새 활성 사용자당 API 비용', formatUsd(derived.costPerActivatedNanoUsd),
+        `${formatUsd(derived.rangeCostNanoUsd)} / ${growth.activatedVisitors}명`,
+        '기간 API 비용(주인 포함) ÷ 새 활성 사용자'],
+      ['오늘 API 비용', formatUsd(costs.todayCostNanoUsd), '', 'UTC 오늘, 모든 요청']
+    ])
+    const funnel = growth.funnel
+    table([
+      ['landing_view', formatNumber(funnel.landingViews), '페이지 열람, 재방문 포함'],
+      ['first_message_sent', formatNumber(funnel.firstMessagesSent), '브라우저의 첫 메시지'],
+      ['first_response_received', formatNumber(funnel.firstResponsesReceived),
+        '브라우저가 처음 받은 답변'],
+      ['conversation_started', formatNumber(funnel.conversationsStarted), '새 대화'],
+      ['conversation_5_messages', formatNumber(funnel.conversationsReached5),
+        '5번째 메시지가 기간 안에 온 대화'],
+      ['conversation_10_messages', formatNumber(funnel.conversationsReached10),
+        '10번째 메시지가 기간 안에 온 대화'],
+      ['share_clicked', formatNumber(funnel.shareClicks), '공유 창 열기'],
+      ['share_created', formatNumber(funnel.shareLinksCreated), '만든 공유 링크'],
+      ['shared_link_opened', formatNumber(funnel.sharedLinkOpens), '공유 페이지 열람'],
+      ['referred_user_activated',
+        virality ? formatNumber(virality.activatedNewVisitors) : '—',
+        '공유 링크로 와서 24시간 안에 메시지를 보낸 새 방문자'],
+      ['returning_user', formatNumber(funnel.returningVisitors),
+        '첫날보다 뒤의 날에 다시 온 브라우저']
+    ], ['이벤트', '수', '정의'])
+    if (growth.campaigns.length) {
+      table(growth.campaigns.map(campaign => [
+        [campaign.source, campaign.medium, campaign.campaign, campaign.content]
+          .map(word => word ?? '—').join(' / '),
+        campaign.referralId ?? '—',
+        formatNumber(campaign.newVisitors),
+        formatNumber(campaign.activated)
+      ]), ['캠페인 (source / medium / campaign / content)', '추천 id', '새 방문자',
+        '메시지 보냄'])
+    }
+    table(growth.dailyCosts.map(day => [day.day, formatUsd(day.providerCostNanoUsd),
+      formatNumber(day.requests), '']), ['날짜 (UTC)', 'API 비용', '요청', ''])
+  }
 
   function renderVirality(virality) {
     const { reach, activation, k } = deriveVirality(virality)

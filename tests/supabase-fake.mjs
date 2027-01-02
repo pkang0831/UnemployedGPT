@@ -12,8 +12,9 @@ export const USER_ID = '11111111-2222-3333-4444-555555555555'
 export const USER_EMAIL = 'pat@example.com'
 
 // failingPaths answer with an error. counts.errorBodyReads counts reads of an
-// error answer's body, which the server must never do.
-export function fakeSupabase({ failingPaths = [] } = {}) {
+// error answer's body, which the server must never do. now is the clock for
+// reserve_reply's per-minute counts.
+export function fakeSupabase({ failingPaths = [], now = () => 0 } = {}) {
   const requests = []
   const sessions = new Map()
   const freeCounts = new Map()
@@ -29,6 +30,8 @@ export function fakeSupabase({ failingPaths = [] } = {}) {
   // Cost accounting, as reserve_reply and settle_reply keep it. The fake has
   // one day and one month: everything counts toward every budget.
   const reservations = new Map()
+  // Requests that went to Claude, per "rate key minute", as reply_rate.
+  const replyRate = new Map()
   const usageRecords = new Map()
   const budgetAlerts = new Set()
   const costControls = { claudeEnabled: true }
@@ -37,7 +40,8 @@ export function fakeSupabase({ failingPaths = [] } = {}) {
   const shares = new Map()
   const owner = {
     dashboardRequests: [], dashboardAnswer: { acquisition: {} }, expenses: [],
-    viralityRequests: [], viralityAnswer: { linksCreated: 0 }
+    viralityRequests: [], viralityAnswer: { linksCreated: 0 },
+    growthRequests: [], growthAnswer: { activatedVisitors: 0 }
   }
 
   function unreadableErrorResponse() {
@@ -74,7 +78,29 @@ export function fakeSupabase({ failingPaths = [] } = {}) {
     return settled + reserved
   }
 
+  // The 12-argument reserve_reply: busy and per-minute limits, then the rest.
   function reserveReply(body) {
+    if (!body.p_rate_keys) return reserveFunding(body)
+    const minute = Math.floor(now() / 60_000)
+    const personKey = body.p_rate_keys[0]
+    const personBusy = [...reservations.values()]
+      .some(row => row.person_key === personKey)
+    if (personBusy) return 'busy'
+    const minuteKey = rateKey => rateKey + ' ' + minute
+    const isOverLimit = body.p_rate_keys.some((rateKey, index) =>
+      (replyRate.get(minuteKey(rateKey)) ?? 0) >= body.p_rate_limits[index])
+    if (isOverLimit) return 'rate_limited'
+    const funding = reserveFunding(body)
+    if (funding === 'free' || funding === 'credits') {
+      reservations.get(body.p_request_id).person_key = personKey
+      for (const rateKey of body.p_rate_keys) {
+        replyRate.set(minuteKey(rateKey), (replyRate.get(minuteKey(rateKey)) ?? 0) + 1)
+      }
+    }
+    return funding
+  }
+
+  function reserveFunding(body) {
     if (!costControls.claudeEnabled) return 'paused'
     const enforce = body.p_enforce_budgets
     const reserve = body.p_reserved_cost_nano_usd
@@ -235,12 +261,21 @@ export function fakeSupabase({ failingPaths = [] } = {}) {
         : []
       return Response.json(rows)
     }
+    if (pathname === '/rest/v1/rpc/create_share') {
+      // Counts and stores in one step, as the SQL function does under its lock.
+      const hourAgo = now() - 60 * 60 * 1000
+      const linksThisHour = [...shares.values()].filter(row =>
+        row.creator_visitor_key === body.p_creator_visitor_key &&
+        Date.parse(row.created_at) > hourAgo).length
+      if (linksThisHour >= body.p_links_per_hour) return Response.json('rate_limited')
+      const row = Object.fromEntries(Object.entries(body)
+        .filter(([name]) => name !== 'p_links_per_hour')
+        .map(([name, value]) => [name.replace(/^p_/, ''), value]))
+      shares.set(row.share_id, { ...row, created_at: new Date(now()).toISOString() })
+      return Response.json('created')
+    }
     if (pathname === '/rest/v1/shared_conversations') {
       const shareId = searchParams.get('share_id')?.replace(/^eq\./, '')
-      if (options.method === 'POST') {
-        shares.set(body.share_id, body)
-        return new Response(null, { status: 201 })
-      }
       const row = shares.get(shareId)
       const isLive = row !== undefined && row.deleted_at == null
       if (options.method === 'PATCH') {
@@ -255,6 +290,10 @@ export function fakeSupabase({ failingPaths = [] } = {}) {
     if (pathname === '/rest/v1/rpc/delete_expired_shares') {
       counts.shareCleanups = (counts.shareCleanups ?? 0) + 1
       return Response.json(0)
+    }
+    if (pathname === '/rest/v1/rpc/owner_growth') {
+      owner.growthRequests.push(body)
+      return Response.json(owner.growthAnswer)
     }
     if (pathname === '/rest/v1/rpc/owner_virality') {
       owner.viralityRequests.push(body)

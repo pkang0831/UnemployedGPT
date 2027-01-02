@@ -91,6 +91,17 @@ function sampleEvent(eventType = 'landing_viewed', overrides = {}) {
 }
 
 describe('the usage-stats event list', () => {
+  test('a landing may name utm_content and a referral id, as plain words', () => {
+    const landing = properties => sampleEvent('landing_viewed',
+      { properties: { ...SAMPLE_PROPERTIES.landing_viewed, ...properties } })
+    assert.ok(validateAnalyticsEvent(
+      landing({ utmContent: 'post-1', referralId: 'friend42' }), NOW))
+    for (const bad of [{ referralId: 'Friend42' }, { referralId: 'a b' },
+      { utmContent: '' }, { referralId: null }, { referralId: 'x'.repeat(65) }]) {
+      assert.equal(validateAnalyticsEvent(landing(bad), NOW), null, JSON.stringify(bad))
+    }
+  })
+
   test('every event type has a sample here, and every sample fits', () => {
     assert.deepEqual(Object.keys(SAMPLE_PROPERTIES).sort(),
       Object.keys(EVENT_PROPERTIES).sort())
@@ -375,7 +386,7 @@ describe('the app counts usage without words', () => {
   test('landing: the referring host and UTM words, then UTM leaves the address',
     async () => {
       const { sentEvents, replacements } = await bootHostedApp({
-        search: '?utm_source=Reddit&utm_campaign=launch&ref=x',
+        search: '?utm_source=Reddit&utm_campaign=launch&keep=x',
         referrer: 'https://www.reddit.com/r/funny/comments/abc'
       })
       const [landing] = eventsOfType(sentEvents(), 'landing_viewed')
@@ -383,8 +394,27 @@ describe('the app counts usage without words', () => {
         referrerHost: 'www.reddit.com', utmSource: 'reddit', utmMedium: null,
         utmCampaign: 'launch'
       })
-      assert.deepEqual(replacements, ['/?ref=x'])
+      assert.deepEqual(replacements, ['/?keep=x'])
     })
+
+  test('landing: utm_content and a referral id, only when present', async () => {
+    const { sentEvents, replacements } = await bootHostedApp({
+      search: '?utm_source=x&utm_content=Post-1&ref=Friend42&keep=y'
+    })
+    const [landing] = eventsOfType(sentEvents(), 'landing_viewed')
+    assert.equal(landing.properties.utmContent, 'post-1')
+    assert.equal(landing.properties.referralId, 'friend42')
+    assert.deepEqual(replacements, ['/?keep=y'])
+
+    const longName = await bootHostedApp({ search: '?referral_id=abc' })
+    const [viaLongName] = eventsOfType(longName.sentEvents(), 'landing_viewed')
+    assert.equal(viaLongName.properties.referralId, 'abc')
+
+    const plain = await bootHostedApp({ search: '?ref=not%20a%20word' })
+    const [plainLanding] = eventsOfType(plain.sentEvents(), 'landing_viewed')
+    assert.ok(!Object.hasOwn(plainLanding.properties, 'referralId'))
+    assert.ok(!Object.hasOwn(plainLanding.properties, 'utmContent'))
+  })
 
   test('a back-from-login visit does not count Google as a source', async () => {
     const { sentEvents } = await bootHostedApp({
