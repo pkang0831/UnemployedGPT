@@ -61,22 +61,15 @@ export function createShares({ supabase, auth, siteOrigin, now, log = () => {} }
       return sendJson(response, 400, errorBody('serious_content'))
     }
     const visitorKey = sha256(readVisitorId(request, response))
-    // Counted in the table, deleted links included, so every server sees the
-    // same number.
-    const recentShareCount = await supabase.countSharesSince({
-      creatorVisitorKey: visitorKey,
-      since: new Date(now() - HOUR_MS).toISOString(),
-      limit: SHARES_PER_VISITOR_PER_HOUR
-    })
-    if (recentShareCount >= SHARES_PER_VISITOR_PER_HOUR) {
-      return sendJson(response, 429, errorBody('rate_limited'))
-    }
     const user = await auth.findUser(request)
 
     const shareId = randomBytes(9).toString('base64url')
     const deleteKey = randomToken()
     const expiresAt = new Date(now() + SHARE_DAYS * DAY_MS).toISOString()
-    await supabase.createShare({
+    // create_share counts this browser's links of the last hour and stores
+    // the new one in one transaction, so every server and every parallel
+    // request sees the same count.
+    const answer = await supabase.createShare({
       shareId,
       deleteKeyHash: sha256(deleteKey),
       expiresAt,
@@ -84,8 +77,12 @@ export function createShares({ supabase, auth, siteOrigin, now, log = () => {} }
       creatorUserId: user?.userId ?? null,
       language: share.language,
       scope: share.scope,
-      turns: share.turns
+      turns: share.turns,
+      linksPerHour: SHARES_PER_VISITOR_PER_HOUR
     })
+    if (answer === 'rate_limited') {
+      return sendJson(response, 429, errorBody('rate_limited'))
+    }
     log(`Share link created: ${share.scope}, ${share.turns.length} turns`)
     await deleteExpiredOncePerDay()
     const url = `${siteOrigin}/s/${shareId}`

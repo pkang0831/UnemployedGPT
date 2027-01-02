@@ -100,6 +100,53 @@ grant execute on function public.reserve_reply(
 ) to service_role;
 
 -- Share links per browser per hour, counted in the table so every server
--- sees the same number.
+-- sees the same number. create_share counts and stores in one transaction,
+-- one request per browser at a time, so parallel requests cannot all pass
+-- the count. Deleted links still count. Returns 'created' or 'rate_limited'.
 create index shared_conversations_creator_idx
   on public.shared_conversations (creator_visitor_key, created_at);
+
+create function public.create_share(
+  p_share_id text,
+  p_delete_key_hash text,
+  p_expires_at timestamptz,
+  p_creator_visitor_key text,
+  p_creator_user_id uuid,
+  p_language text,
+  p_scope text,
+  p_turns jsonb,
+  p_links_per_hour integer
+)
+returns text
+language plpgsql
+set search_path = ''
+as $$
+declare
+  links_this_hour integer;
+begin
+  if p_creator_visitor_key is null or p_links_per_hour is null then
+    raise exception 'A browser and a per-hour limit are needed';
+  end if;
+  perform pg_advisory_xact_lock(
+    hashtext('public.create_share:' || p_creator_visitor_key));
+  select count(*) into links_this_hour
+  from public.shared_conversations
+  where creator_visitor_key = p_creator_visitor_key
+    and created_at > now() - interval '1 hour';
+  if links_this_hour >= p_links_per_hour then
+    return 'rate_limited';
+  end if;
+  insert into public.shared_conversations (share_id, delete_key_hash, expires_at,
+    creator_visitor_key, creator_user_id, language, scope, turns)
+  values (p_share_id, p_delete_key_hash, p_expires_at, p_creator_visitor_key,
+    p_creator_user_id, p_language, p_scope, p_turns);
+  return 'created';
+end;
+$$;
+
+revoke execute on function public.create_share(
+  text, text, timestamptz, text, uuid, text, text, jsonb, integer
+) from public, anon, authenticated;
+grant execute on function public.create_share(
+  text, text, timestamptz, text, uuid, text, text, jsonb, integer
+) to service_role;

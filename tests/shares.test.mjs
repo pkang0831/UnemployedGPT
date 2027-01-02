@@ -175,6 +175,17 @@ describe('making a share link', () => {
     assert.equal((await create(share)).status, 200)
     })
 
+  test('parallel requests of one browser cannot pass the hourly limit', async () => {
+    const { create } = bootShares()
+    const share = { scope: 'reply', language: 'en', turns: [sharedTurn()] }
+    const attempts = Array.from({ length: SHARES_PER_VISITOR_PER_HOUR + 10 },
+      () => create(share))
+    const statuses = (await Promise.all(attempts)).map(result => result.status)
+    assert.equal(statuses.filter(status => status === 200).length,
+      SHARES_PER_VISITOR_PER_HOUR)
+    assert.equal(statuses.filter(status => status === 429).length, 10)
+  })
+
   test('expired links are cleaned up at most once a day', async () => {
     const { create, supabaseFake, clock } = bootShares()
     const share = { scope: 'reply', language: 'en', turns: [sharedTurn()] }

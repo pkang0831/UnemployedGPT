@@ -310,39 +310,30 @@ export function createSupabaseClient({
   }
 
   // A share link (shares.js).
+  // Stores a share unless its browser made linksPerHour in the last hour.
+  // Resolves with 'created' or 'rate_limited'.
   async function createShare(share) {
-    const response = await send('/rest/v1/shared_conversations', {
+    const response = await send('/rest/v1/rpc/create_share', {
       key: secretKey,
       method: 'POST',
       body: {
-        share_id: share.shareId,
-        delete_key_hash: share.deleteKeyHash,
-        expires_at: share.expiresAt,
-        creator_visitor_key: share.creatorVisitorKey,
-        creator_user_id: share.creatorUserId,
-        language: share.language,
-        scope: share.scope,
-        turns: share.turns
-      },
-      prefer: 'return=minimal'
+        p_share_id: share.shareId,
+        p_delete_key_hash: share.deleteKeyHash,
+        p_expires_at: share.expiresAt,
+        p_creator_visitor_key: share.creatorVisitorKey,
+        p_creator_user_id: share.creatorUserId,
+        p_language: share.language,
+        p_scope: share.scope,
+        p_turns: share.turns,
+        p_links_per_hour: share.linksPerHour
+      }
     })
     if (!response.ok) throw new Error('Saving a share failed')
-  }
-
-  // How many share links this browser made after the given time, deleted
-  // ones included; at most limit are counted.
-  async function countSharesSince({ creatorVisitorKey, since, limit }) {
-    const query = new URLSearchParams({
-      creator_visitor_key: 'eq.' + creatorVisitorKey,
-      created_at: 'gt.' + since,
-      select: 'share_id',
-      limit: String(limit)
-    })
-    const path = `/rest/v1/shared_conversations?${query}`
-    const response = await send(path, { key: secretKey })
-    if (!response.ok) throw new Error('Counting shares failed')
-    const rows = await response.json()
-    return rows.length
+    const answer = await response.json()
+    if (answer !== 'created' && answer !== 'rate_limited') {
+      throw new Error('Unexpected share answer')
+    }
+    return answer
   }
 
   // The share's row, or null when it is unknown or deleted.
@@ -490,7 +481,6 @@ export function createSupabaseClient({
 
   return {
     createShare,
-    countSharesSince,
     findShare,
     deleteShare,
     deleteExpiredShares,

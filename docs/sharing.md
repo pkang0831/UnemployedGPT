@@ -30,7 +30,10 @@ and as a link, and measure the viral coefficient K = i × c. Owner decisions
    - the fields are prompt, reply, generator, persona and mood
    - lengths follow the saved-turn limits
    - urgent text is refused (`serious_content`)
-   - at most 20 links an hour per browser
+   - at most 20 links an hour per browser, deleted ones included: the SQL
+     function `create_share` counts and stores in one transaction, one request
+     per browser at a time, so neither several servers nor parallel requests
+     get past it
    It stores the turns in `shared_conversations` with the SHA-256 of a new
    delete key, the creator's hashed visitor cookie and account, and the expiry.
    It returns the link and the delete key. A request may be up to 128 KB: ten

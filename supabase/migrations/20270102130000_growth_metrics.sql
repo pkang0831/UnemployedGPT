@@ -36,6 +36,8 @@ $$;
 -- - funnel: the launch events, each worked out from collected events
 -- - activated: browsers whose first message ever falls in the range
 -- - activeVisitors, messages, sharers (any share: link, image saved or shared)
+-- - dauAverage and D1 / D7 retention, as owner_dashboard counts them but
+--   without its language and source filters, like everything here
 -- - campaigns: new browsers of the range by their first landing's UTM words
 --   and referral id, with how many of them sent a message
 -- - dailyCosts: Claude cost per UTC day, the owner's requests included
@@ -48,6 +50,7 @@ as $$
 declare
   range_start timestamptz := p_from::timestamp at time zone 'utc';
   range_end timestamptz := p_to::timestamp at time zone 'utc';
+  today date := (now() at time zone 'utc')::date;
   result jsonb;
 begin
   if p_from is null or p_to is null or p_to <= p_from or p_to - p_from > 400 then
@@ -107,8 +110,38 @@ begin
   ),
   range_days as (
     select generate_series(p_from, p_to - 1, interval '1 day')::date as day
+  ),
+  -- Browsers that sent a message, per UTC day of the range.
+  daily_actives as (
+    select range_days.day, count(distinct range_events.visitor_key) as actives
+    from range_days
+    left join range_events
+      on range_events.event_type = 'message_sent'
+      and (range_events.occurred_at at time zone 'utc')::date = range_days.day
+    group by range_days.day
+  ),
+  cohort as (
+    select visitor_key, (first_seen_at at time zone 'utc')::date as first_day
+    from visitors
+    where first_seen_at >= range_start and first_seen_at < range_end
+  ),
+  visit_days as (
+    select distinct visitor_key, (occurred_at at time zone 'utc')::date as day
+    from clean
   )
   select jsonb_build_object(
+    'dauAverage', (select avg(actives) from daily_actives),
+    'retention', (
+      select jsonb_object_agg('day' || offsets.day_offset, jsonb_build_object(
+        'eligible', (select count(*) from cohort
+          where cohort.first_day + offsets.day_offset < today),
+        'returned', (select count(*) from cohort
+          where cohort.first_day + offsets.day_offset < today
+            and exists (select 1 from visit_days
+              where visit_days.visitor_key = cohort.visitor_key
+                and visit_days.day = cohort.first_day + offsets.day_offset))))
+      from (values (1), (7)) as offsets (day_offset)
+    ),
     'funnel', jsonb_build_object(
       'landingViews', (select count(*) from range_events
         where event_type = 'landing_viewed'),

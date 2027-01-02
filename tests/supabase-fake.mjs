@@ -261,24 +261,21 @@ export function fakeSupabase({ failingPaths = [], now = () => 0 } = {}) {
         : []
       return Response.json(rows)
     }
+    if (pathname === '/rest/v1/rpc/create_share') {
+      // Counts and stores in one step, as the SQL function does under its lock.
+      const hourAgo = now() - 60 * 60 * 1000
+      const linksThisHour = [...shares.values()].filter(row =>
+        row.creator_visitor_key === body.p_creator_visitor_key &&
+        Date.parse(row.created_at) > hourAgo).length
+      if (linksThisHour >= body.p_links_per_hour) return Response.json('rate_limited')
+      const row = Object.fromEntries(Object.entries(body)
+        .filter(([name]) => name !== 'p_links_per_hour')
+        .map(([name, value]) => [name.replace(/^p_/, ''), value]))
+      shares.set(row.share_id, { ...row, created_at: new Date(now()).toISOString() })
+      return Response.json('created')
+    }
     if (pathname === '/rest/v1/shared_conversations') {
       const shareId = searchParams.get('share_id')?.replace(/^eq\./, '')
-      if (options.method === 'POST') {
-        const createdAt = new Date(now()).toISOString()
-        shares.set(body.share_id, { ...body, created_at: createdAt })
-        return new Response(null, { status: 201 })
-      }
-      const creatorKey = searchParams.get('creator_visitor_key')
-      if (creatorKey) {
-        // countSharesSince: this browser's links after a time, deleted ones too.
-        const since = Date.parse(searchParams.get('created_at').replace(/^gt\./, ''))
-        const limit = Number(searchParams.get('limit'))
-        const made = [...shares.values()].filter(row =>
-          row.creator_visitor_key === creatorKey.replace(/^eq\./, '') &&
-          Date.parse(row.created_at) > since)
-        const counted = made.slice(0, limit)
-        return Response.json(counted.map(row => ({ share_id: row.share_id })))
-      }
       const row = shares.get(shareId)
       const isLive = row !== undefined && row.deleted_at == null
       if (options.method === 'PATCH') {

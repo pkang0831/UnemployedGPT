@@ -88,12 +88,12 @@ apply. Owner accounts and their browsers are left out, except in costs.
 
 | Metric | Definition |
 | --- | --- |
-| Daily active users (average) | the engagement section's DAU: browsers that sent a message that day, averaged over the range |
+| Daily active users (average) | browsers that sent a message that day, averaged over the range (the engagement section's DAU without its filters) |
 | New activated users | browsers whose first `message_sent` ever falls in the range |
 | Average messages per user | `message_sent` in the range ÷ browsers that sent one |
 | Share creation rate | browsers that made a share link, saved the image or shared it through the share sheet ÷ browsers that sent a message |
 | Referral conversion rate | c from Virality: new visitors brought by share links who wrote within 24 hours ÷ those brought |
-| D1 / D7 retention | as in Retention |
+| D1 / D7 retention | as in Retention, without its filters |
 | API cost per new activated user | the range's Claude cost, the owner's requests included ÷ new activated users |
 | Today's API cost | UTC today, every request |
 | Funnel | the eleven launch events, counted as docs/analytics-events.md lists |

@@ -44,12 +44,13 @@ select pg_temp.messages('b', 'c2', '2026-08-03 10:01+00', 10);
 select pg_temp.event('b3', 'reply_received', '2026-08-03 10:02+00', 'b', '{}', 'c2');
 select pg_temp.event('b4', 'share_clicked', '2026-08-03 10:20+00', 'b', '{}', 'c2');
 select pg_temp.event('b5', 'share_link_created', '2026-08-03 10:21+00', 'b', '{}', 'c2');
--- After the range: not counted.
+-- After the range: not counted, except b's return on day 7 for retention.
 select pg_temp.messages('b', 'c9', '2026-08-09 10:00+00', 1);
--- c: new on 08-04 through a referral link, leaves, comes back on 08-06.
+select pg_temp.event('b6', 'landing_viewed', '2026-08-10 10:00+00', 'b', pg_temp.landing('{}'));
+-- c: new on 08-04 through a referral link, leaves, comes back the next day.
 select pg_temp.event('c1', 'landing_viewed', '2026-08-04 10:00+00', 'c',
   pg_temp.landing('{"referralId": "friend42"}'));
-select pg_temp.event('c2', 'landing_viewed', '2026-08-06 10:00+00', 'c', pg_temp.landing('{}'));
+select pg_temp.event('c2', 'landing_viewed', '2026-08-05 10:00+00', 'c', pg_temp.landing('{}'));
 -- d: new on 08-05 from the same reddit post, one message, no reply, saves an image.
 select pg_temp.event('d1', 'landing_viewed', '2026-08-05 10:00+00', 'd', pg_temp.landing(
   '{"utmSource": "reddit", "utmMedium": "social", "utmCampaign": "launch",
@@ -102,6 +103,11 @@ begin
   assert g -> 'activeVisitors' = '4', 'active: a, b, d and f';
   assert g -> 'messages' = '25', 'messages: 5 + 10 + 1 + 9';
   assert g -> 'sharers' = '2', 'sharers: b (link) and d (image)';
+  -- Messages on 08-02 (a), 08-03 (b), 08-05 (d), 08-07 (f): 4 over 7 days.
+  assert round((g ->> 'dauAverage')::numeric, 4) = 0.5714, g ->> 'dauAverage';
+  -- New in the range: b, c, d, e, f. c came back on day 1, b on day 7.
+  assert g -> 'retention' = '{"day1": {"eligible": 5, "returned": 1},
+    "day7": {"eligible": 5, "returned": 1}}'::jsonb, g ->> 'retention';
   if g -> 'campaigns' is distinct from expected_campaigns then
     raise exception E'campaigns:\nexpected %\ngot      %', expected_campaigns,
       g -> 'campaigns';

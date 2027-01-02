@@ -38,13 +38,17 @@ export function deriveVirality(virality) {
   return { reach, activation, k }
 }
 
-// The launch numbers (docs/dashboard-metrics.md). activated: browsers whose
-// first message ever falls in the range. The referral conversion is c from
-// the share links (deriveVirality).
+// The launch numbers (docs/dashboard-metrics.md), all without the page's
+// filters. activated: browsers whose first message ever falls in the range.
+// The referral conversion is c from the share links (deriveVirality).
 export function deriveGrowth(growth, virality) {
   const rangeCostNanoUsd = growth.dailyCosts
     .reduce((total, day) => total + day.providerCostNanoUsd, 0)
   return {
+    retention: [1, 7].map(day => {
+      const { returned, eligible } = growth.retention['day' + day]
+      return { day, ...rate(returned, eligible) }
+    }),
     messagesPerActiveVisitor: divide(growth.messages, growth.activeVisitors),
     shareRate: rate(growth.sharers, growth.activeVisitors),
     referralConversion: virality ? deriveVirality(virality).activation : null,
@@ -421,9 +425,9 @@ export function renderDashboard(document, root, { dashboard, budgets }, actions)
   function renderGrowth(growth, virality) {
     const derived = deriveGrowth(growth, virality)
     const referral = derived.referralConversion
-    section('성장 (런치)')
+    section('성장 (런치, 필터 무관)')
     table([
-      ['하루 활성 사용자 (평균)', formatNumber(engagement.dauAverage, 1), '',
+      ['하루 활성 사용자 (평균)', formatNumber(growth.dauAverage, 1), '',
         '그날 메시지를 보낸 브라우저, 기간 평균'],
       ['새 활성 사용자', formatNumber(growth.activatedVisitors), '',
         '첫 메시지를 기간 안에 보낸 브라우저'],
@@ -435,7 +439,7 @@ export function renderDashboard(document, root, { dashboard, budgets }, actions)
       referral ? rateRow('추천 전환율', referral,
         '공유 링크로 온 새 방문자 중 24시간 안에 메시지를 보낸 비율')
         : ['추천 전환율', '—', '', '공유 링크 데이터 없음'],
-      ...metrics.retention.filter(entry => entry.day <= 7).map(entry =>
+      ...derived.retention.map(entry =>
         rateRow(`D${entry.day} 재방문`, entry,
           `기간 새 방문자 중 ${entry.day}일 뒤 다시 온 비율`)),
       ['새 활성 사용자당 API 비용', formatUsd(derived.costPerActivatedNanoUsd),

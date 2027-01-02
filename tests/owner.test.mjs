@@ -282,6 +282,7 @@ describe('the dashboard page sums', () => {
         { value: 0.25, numerator: 1, denominator: 4 })
       assert.equal(derived.rangeCostNanoUsd, 180)
       assert.equal(derived.costPerActivatedNanoUsd, 60)
+      assert.deepEqual(derived.retention.map(entry => entry.value), [0.2, 0.75])
       assert.equal(deriveGrowth(growthFixture(), undefined).referralConversion, null)
       const nobody = { ...growthFixture(), activatedVisitors: 0, activeVisitors: 0 }
       assert.equal(deriveGrowth(nobody).costPerActivatedNanoUsd, null)
@@ -303,7 +304,10 @@ describe('the dashboard page sums', () => {
       'shared_link_opened', 'referred_user_activated', 'returning_user']) {
       assert.ok(text.includes(name), name)
     }
-    assert.ok(text.includes('성장 (런치)'))
+    assert.ok(text.includes('성장 (런치, 필터 무관)'))
+    // The growth section's own unfiltered numbers, not the filtered ones.
+    assert.ok(text.includes('3 / 4 · 표본 적음') && text.includes('75.0%'), 'D7')
+    assert.ok(text.includes('0.6'), 'unfiltered DAU')
     assert.ok(text.includes('reddit / social / launch / post1'), 'campaign row')
     assert.ok(text.includes('friend42'), 'referral id')
     assert.ok(text.includes('2026-06-02'), 'daily cost row')
@@ -337,6 +341,8 @@ function growthFixture() {
     activeVisitors: 4,
     messages: 25,
     sharers: 2,
+    dauAverage: 0.571428,
+    retention: { day1: { eligible: 5, returned: 1 }, day7: { eligible: 4, returned: 3 } },
     campaigns: [
       { source: 'reddit', medium: 'social', campaign: 'launch', content: 'post1',
         referralId: null, newVisitors: 2, activated: 2 },
