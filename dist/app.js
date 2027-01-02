@@ -27,7 +27,9 @@ import {
 } from './storage.js'
 import { createEventLog } from './events.js'
 import { createSilentTracker, createTracker } from './analytics.js'
-import { readCampaign, readReferrerHost } from './analytics-schema.js'
+import { readCampaign, readReferrerHost, readShareId } from './analytics-schema.js'
+import { rememberShareKey } from './share-keys.js'
+import { APP_VERSION } from './version.js'
 import { containsHangul } from './text.js'
 import { buildClaudeMessages, chooseLanguageHint } from './context.js'
 import { icon } from './icons.js'
@@ -53,6 +55,9 @@ const GOOGLE_LOGIN_PATH = '/auth/google'
 const PRIVACY_PATH = '/privacy'
 // Usage stats count lengths and times up to these (analytics-schema.js).
 const MAX_COUNTED_PROMPT_LENGTH = 2000
+// Share links (server/shares.js SHARE_DAYS and MAX_SHARED_TURNS).
+const SHARE_LINK_DAYS = 90
+const MAX_SHARED_TURNS = 10
 // Server answers after which the page answers locally, and the reason the
 // usage stats give for it.
 const LOCAL_FALLBACK_REASONS = {
@@ -71,7 +76,7 @@ const IDEA_ICONS = ['book', 'cash', 'dev', 'heart']
 const SERIOUS_MOOD_ID = 'unemployed'
 const SERIOUS_ICON = 'face'
 // Logged with every event. Keep in sync with package.json (a test checks).
-export const APP_VERSION = '0.4.0'
+export { APP_VERSION }
 // A model's output is not a choice among known candidates, so it is logged
 // as one candidate with this id.
 const MODEL_CANDIDATE_ID = 'model'
@@ -97,7 +102,10 @@ export function startApp({
   account = null,
   // { sendEvents, browserAsksNotToTrack } for usage stats (analytics.js), or
   // null, which sends none.
-  analytics = null
+  analytics = null,
+  // { createShareLink } from share-client.js, or null, which leaves out share
+  // links (the image can still be shared).
+  sharing = null
 }) {
   const $ = selector => document.querySelector(selector)
   const input = $('textarea')
@@ -160,6 +168,7 @@ export function startApp({
   let idleTimer
   let loginLinkPending = false
   let checkoutPending = false
+  let shareLinkPending = false
   let legacyMigrationPending = isFromLegacy
 
   // ---- Small helpers -------------------------------------------------------
@@ -1473,6 +1482,11 @@ export function startApp({
   // Only the hosted app, whose server has login, takes usage stats, and
   // nothing is counted in a temporary chat.
   function serverTakesUsageStats() {
+    return isHostedApp()
+  }
+
+  // The hosted app's server has login; a local server does not.
+  function isHostedApp() {
     return ['signed_in', 'signed_out'].includes(state.account.status)
   }
 
@@ -1497,13 +1511,17 @@ export function startApp({
     const referrerHost = isReturnFromLoginOrPayment
       ? null
       : readReferrerHost(document.referrer, window.location.hostname)
-    trackUsage('landing_viewed', { referrerHost, ...campaign })
+    // "Ask it yourself" on a share page: the visit came through that share.
+    const shareId = readShareId(window.location.search)
+    const shareProperties = shareId ? { shareId, page: 'app' } : {}
+    trackUsage('landing_viewed', { referrerHost, ...campaign, ...shareProperties })
     removeCampaignFromAddress()
   }
 
   function removeCampaignFromAddress() {
     const query = new URLSearchParams(window.location.search)
-    const campaignNames = [...query.keys()].filter(name => name.startsWith('utm_'))
+    const campaignNames =
+      [...query.keys()].filter(name => name.startsWith('utm_') || name === 's')
     if (campaignNames.length === 0) return
     campaignNames.forEach(name => query.delete(name))
     const remainingQuery = query.toString()
@@ -1685,8 +1703,13 @@ export function startApp({
     cardCanvas.toBlob(blob => {
       if (!blob || !dialog.open || !cardImage.isConnected) return
       const files = [new window.File([blob], 'incompetence.png', { type: 'image/png' })]
-      if (!window.navigator.canShare?.({ files })) return
-      const shareImage = () => window.navigator.share({ files })
+      // The site's address goes along, marked so the visits it brings count.
+      const siteOrigin = window.location?.origin
+      const imageShare = siteOrigin
+        ? { files, url: siteOrigin + '/?utm_source=share_image' }
+        : { files }
+      if (!window.navigator.canShare?.(imageShare)) return
+      const shareImage = () => window.navigator.share(imageShare)
         .then(() => {
           recordEvent('share_completed', turn, {
             jokeId: turn.jokeId,
@@ -1702,6 +1725,100 @@ export function startApp({
         .catch(() => {})
       createButton(dialogOptions, 'share', t('Share image', '이미지 공유'), shareImage)
     })
+    // A link is public and stored on the server, so never for a temporary chat.
+    if (sharing && isHostedApp() && state.history.includes(turn)) {
+      createButton(dialogOptions, 'up', t('Share a link', '링크로 공유'),
+        () => chooseShareScope(turn))
+    }
+  }
+
+  // ---- Share links (docs/sharing.md) ---------------------------------------
+
+  function chooseShareScope(turn) {
+    openDialog(t('Share as a link', '링크로 공유'))
+    const note = document.createElement('p')
+    note.textContent = t(
+      `Anyone with the link can read what you share. It is not listed by search ` +
+        `engines and is deleted after ${SHARE_LINK_DAYS} days; you can delete it ` +
+        'sooner from the link, in this browser.',
+      `링크를 가진 사람은 누구나 볼 수 있어. 검색에는 안 나오고 ${SHARE_LINK_DAYS}일 ` +
+        '뒤 지워져. 그 전에 지우려면 이 브라우저에서 링크를 열어 지우면 돼.'
+    )
+    dialogOptions.append(note)
+    createButton(dialogOptions, 'share', t('This reply', '이 답변만'),
+      () => createShareLinkFor(turn, 'reply'), false)
+    if (sharedChatTurns(turn).length > 1) {
+      createButton(dialogOptions, 'share',
+        t(`The whole chat (up to ${MAX_SHARED_TURNS})`,
+          `대화 전체 (최대 ${MAX_SHARED_TURNS}개)`),
+        () => createShareLinkFor(turn, 'chat'), false)
+    }
+  }
+
+  // The chat's saved turns up to this one, oldest first, at most
+  // MAX_SHARED_TURNS. Serious-mode turns are never saved, so never shared.
+  function sharedChatTurns(turn) {
+    const savedTurns = state.history
+      .filter(saved => saved.chatId === turn.chatId)
+      .reverse()
+    const upToTurn = savedTurns.slice(0, savedTurns.indexOf(turn) + 1)
+    return upToTurn.slice(-MAX_SHARED_TURNS)
+  }
+
+  async function createShareLinkFor(turn, scope) {
+    if (shareLinkPending) return
+    shareLinkPending = true
+    const turns = scope === 'reply' ? [turn] : sharedChatTurns(turn)
+    const result = await sharing.createShareLink({
+      scope,
+      language: turn.language,
+      turns: turns.map(({ prompt, reply, generator, personaId, moodId }) =>
+        ({ prompt, reply, generator, personaId, moodId }))
+    })
+    shareLinkPending = false
+    if (!result.url) {
+      notify(shareLinkErrorMessage(result.code), TIMING.errorToastMs)
+      return
+    }
+    rememberShareKey(storage, result, now())
+    const turnFacts = { jokeId: turn.jokeId, responseSource: turn.generator }
+    trackTurn('share_link_created', turn,
+      { ...turnFacts, scope, turnCount: turns.length })
+    showShareLink(result.url)
+    if (window.navigator.share) {
+      window.navigator.share({ url: result.url })
+        .then(() => trackTurn('share_completed', turn,
+          { ...turnFacts, method: 'link_share' }))
+        // Cancelling the share sheet rejects; nothing was shared.
+        .catch(() => {})
+      return
+    }
+    try {
+      await window.navigator.clipboard.writeText(result.url)
+      notify(t('Link copied.', '링크를 복사했어.'))
+      trackTurn('share_link_copied', turn, turnFacts)
+    } catch {
+      // The link stays on screen to copy by hand.
+    }
+  }
+
+  function showShareLink(url) {
+    openDialog(t('Your link', '공유 링크'))
+    const link = document.createElement('a')
+    link.href = url
+    link.textContent = url
+    dialogOptions.append(link)
+  }
+
+  function shareLinkErrorMessage(code) {
+    if (code === 'serious_content') {
+      return t("This conversation can't be shared.", '이 대화는 공유할 수 없어.')
+    }
+    if (code === 'rate_limited') {
+      return t('Too many links right now. Try again later.',
+        '지금 링크를 너무 많이 만들었어. 나중에 다시 해 봐.')
+    }
+    return t("Couldn't make the link. Try again later.", '링크를 못 만들었어. 나중에 다시 해 봐.')
   }
 
   // ---- Wiring --------------------------------------------------------------

@@ -28,6 +28,16 @@ function divide(amount, count) {
 
 // Everything the page shows that is worked out from the server's numbers.
 // Money stays in nano-US-dollars until it is formatted.
+// The viral coefficient K = i × c for the range (docs/dashboard-metrics.md):
+// i, new browsers brought by share links per active browser; c, the share of
+// them that wrote within 24 hours. K is also activated ÷ active.
+export function deriveVirality(virality) {
+  const reach = rate(virality.attributedNewVisitors, virality.activeVisitors)
+  const activation = rate(virality.activatedNewVisitors, virality.attributedNewVisitors)
+  const k = rate(virality.activatedNewVisitors, virality.activeVisitors)
+  return { reach, activation, k }
+}
+
 export function deriveMetrics(dashboard, budgets) {
   const { acquisition, engagement, retention, humor, monetization, costs } = dashboard
   const month = costs.month
@@ -279,6 +289,8 @@ export function renderDashboard(document, root, { dashboard, budgets }, actions)
     ['가격 없는 요청', formatNumber(costs.unpricedRequests), '', '사용량이 없거나 가격을 모르는 요청']
   ])
 
+  if (dashboard.virality) renderVirality(dashboard.virality)
+
   section('유입')
   table([
     ['순 방문자', formatNumber(acquisition.uniqueVisitors), '', '기간에 이벤트가 있는 브라우저'],
@@ -383,6 +395,29 @@ export function renderDashboard(document, root, { dashboard, budgets }, actions)
     `${formatUsd(alert.spentNanoUsd)} / ${formatUsd(alert.limitNanoUsd)}`,
     alert.periodStart])
   if (alertRows.length) table(alertRows, ['예산 알림', '단계', '사용 / 한도', '기간 시작'])
+
+  function renderVirality(virality) {
+    const { reach, activation, k } = deriveVirality(virality)
+    section('바이럴 (공유 링크)')
+    table([
+      ['K = i × c', k.value === null ? '—' : k.value.toFixed(2), rateDetail(k),
+        '공유로 와서 24시간 안에 채팅한 새 방문자 ÷ 기간 활성 방문자'],
+      ['i (도달)', reach.value === null ? '—' : reach.value.toFixed(2), rateDetail(reach),
+        '공유 링크로 온 새 방문자 ÷ 기간 활성 방문자'],
+      rateRow('c (전환)', activation, '그중 24시간 안에 메시지를 보낸 비율'),
+      ['만든 링크', formatNumber(virality.linksCreated),
+        `대화 전체 ${virality.chatLinksCreated}개`, `공유한 사람 ${virality.sharers}명`],
+      ['링크 열람', formatNumber(virality.linkOpens),
+        `${virality.linkOpenVisitors}개 브라우저`, '공유 페이지 방문, 재방문 포함'],
+      ['이미지 공유로 온 새 방문자', formatNumber(virality.imageShareNewVisitors), '',
+        'utm_source=share_image, K에는 안 넣음']
+    ])
+    if (virality.topShares.length) {
+      table(virality.topShares.map(share => [share.shareId,
+        formatNumber(share.newVisitors), formatNumber(share.activated), '']),
+      ['공유 링크', '새 방문자', '24시간 안 채팅', ''])
+    }
+  }
 
   section('운영비 입력')
   const expenseForm = element('form')

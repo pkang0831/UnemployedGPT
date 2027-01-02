@@ -81,6 +81,20 @@ Stripe test-mode sessions (`cs_test_…`) and the owner's accounts are left out.
 | Revenue by cohort | purchases up to `to` by the month the account was created |
 | Outstanding credit | the sum of positive balances now. This is a liability. |
 
+## Virality (share links, `owner_virality`)
+
+| Metric | Definition |
+| --- | --- |
+| Links created | share links made in the range, excluding owner accounts and their browsers. Chat links and distinct sharers are shown beside it. |
+| Link opens | share-page landings in the range (`landing_viewed` with `page: 'share'`), and their distinct browsers. Repeat visits included. |
+| Brought new visitors | new visitors of the range whose first landing ever carries a `shareId`. The link creator's own browser and browsers tied to the creator's account are excluded. |
+| Activated | brought new visitors who sent a message within 24 hours of their first event |
+| i (reach) | brought new visitors ÷ active visitors in the range |
+| c (conversion) | activated ÷ brought |
+| **K = i × c** | activated ÷ active visitors in the range |
+| Image shares | new visitors whose first landing has UTM source `share_image`. Not part of K. |
+| Top links | the 10 links with the most activated visitors |
+
 ## Costs (`usage_records`, every request, the owner's included)
 
 | Metric | Definition |

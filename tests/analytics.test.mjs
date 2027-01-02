@@ -60,6 +60,10 @@ const SAMPLE_PROPERTIES = {
   share_clicked: { jokeId: null, responseSource: 'claude', trigger: 'reply_button' },
   share_image_downloaded: { jokeId: null, responseSource: 'claude' },
   share_completed: { jokeId: null, responseSource: 'claude', method: 'web_share' },
+  share_link_created: {
+    jokeId: null, responseSource: 'claude', scope: 'chat', turnCount: 3
+  },
+  share_link_copied: { jokeId: null, responseSource: 'claude' },
   free_limit_reached: {},
   login_started: { method: 'google' },
   login_completed: {},
