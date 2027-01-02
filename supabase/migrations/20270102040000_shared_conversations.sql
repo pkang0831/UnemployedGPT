@@ -6,6 +6,9 @@
 -- turns holds what they shared (their questions and the replies), checked by
 -- the server: at most 10 turns, no serious-mode text. The creator can delete
 -- it with a key kept in their browser; only its SHA-256 is stored here.
+-- Deleting or expiring a share removes its turns and sets deleted_at; the row
+-- stays, without content, so past attribution does not change. Rows older
+-- than 400 days (the usage stats' retention) are removed entirely.
 create table public.shared_conversations (
   share_id text primary key check (share_id ~ '^[A-Za-z0-9_-]{12}$'),
   delete_key_hash text not null check (delete_key_hash ~ '^[0-9a-f]{64}$'),
@@ -15,10 +18,15 @@ create table public.shared_conversations (
   creator_user_id uuid references auth.users (id) on delete set null,
   language text not null check (language in ('en', 'ko')),
   scope text not null check (scope in ('reply', 'chat')),
-  turns jsonb not null check (
-    jsonb_typeof(turns) = 'array'
-    and jsonb_array_length(turns) between 1 and 10
-    and pg_column_size(turns) < 32000
+  -- Ten turns of 1,000 + 2,000 Korean characters are about 90 KB.
+  turns jsonb,
+  deleted_at timestamptz,
+  constraint shared_conversations_turns_check check (
+    (deleted_at is null and turns is not null
+      and jsonb_typeof(turns) = 'array'
+      and jsonb_array_length(turns) between 1 and 10
+      and pg_column_size(turns) < 131072)
+    or (deleted_at is not null and turns is null)
   )
 );
 create index shared_conversations_expires_idx on public.shared_conversations (expires_at);
@@ -27,18 +35,22 @@ create index shared_conversations_created_idx on public.shared_conversations (cr
 alter table public.shared_conversations enable row level security;
 revoke all on table public.shared_conversations from anon, authenticated;
 
--- Deletes shares past their expiry and returns how many went.
+-- Removes the turns of shares past their expiry, and whole rows older than
+-- 400 days. Returns how many shares lost their turns.
 create function public.delete_expired_shares()
 returns integer
 language plpgsql
 set search_path = ''
 as $$
 declare
-  deleted_count integer;
+  expired_count integer;
 begin
-  delete from public.shared_conversations where expires_at < now();
-  get diagnostics deleted_count = row_count;
-  return deleted_count;
+  update public.shared_conversations
+  set turns = null, deleted_at = now()
+  where expires_at < now() and deleted_at is null;
+  get diagnostics expired_count = row_count;
+  delete from public.shared_conversations where created_at < now() - interval '400 days';
+  return expired_count;
 end;
 $$;
 

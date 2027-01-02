@@ -241,14 +241,16 @@ export function fakeSupabase({ failingPaths = [] } = {}) {
         shares.set(body.share_id, body)
         return new Response(null, { status: 201 })
       }
-      if (options.method === 'DELETE') {
+      const row = shares.get(shareId)
+      const isLive = row !== undefined && row.deleted_at == null
+      if (options.method === 'PATCH') {
+        // Deleting a share: its turns go, the row stays (deleted_at is.null).
         const keyHash = searchParams.get('delete_key_hash').replace(/^eq\./, '')
-        const row = shares.get(shareId)
-        if (!row || row.delete_key_hash !== keyHash) return Response.json([])
-        shares.delete(shareId)
+        if (!isLive || row.delete_key_hash !== keyHash) return Response.json([])
+        Object.assign(row, body)
         return Response.json([row])
       }
-      return Response.json(shares.has(shareId) ? [shares.get(shareId)] : [])
+      return Response.json(isLive ? [row] : [])
     }
     if (pathname === '/rest/v1/rpc/delete_expired_shares') {
       counts.shareCleanups = (counts.shareCleanups ?? 0) + 1

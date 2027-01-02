@@ -30,7 +30,8 @@ and as a link, and measure the viral coefficient K = i × c. Owner decisions
    - at most 20 links an hour per browser
    It stores the turns in `shared_conversations` with the SHA-256 of a new
    delete key, the creator's hashed visitor cookie and account, and the expiry.
-   It returns the link and the delete key.
+   It returns the link and the delete key. A request may be up to 128 KB: ten
+   turns of 1,000 + 2,000 Korean characters are about 90 KB.
 4. The page keeps the delete key in `unemployedgpt.shares.v1` (`share-keys.js`).
    It then opens the share sheet with the link, or copies the link. Copying is
    not counted as sharing.
@@ -47,7 +48,10 @@ and as a link, and measure the viral coefficient K = i × c. Owner decisions
    - shows **Delete this share** only where the delete key is stored
 7. The app reads `?s=<id>` and adds `shareId` and `page: 'app'` to its own
    `landing_viewed`. It then takes `s` out of the address, like UTM words.
-8. Expired rows are deleted once a day per server (`delete_expired_shares`).
+8. Deleting a share, by its creator or at expiry (`delete_expired_shares`,
+   once a day per server), removes its turns and sets `deleted_at`. The row
+   stays, without content, so past attribution and K do not change. Rows older
+   than 400 days, the usage stats' retention, are removed entirely.
 
 Usage-stats events:
 

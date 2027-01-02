@@ -81,7 +81,7 @@ const routes = {
     usageStats: true
   },
   shareCreate: {
-    method: 'POST', path: '/api/shares/create', type: 'application/json', limit: 49152,
+    method: 'POST', path: '/api/shares/create', type: 'application/json', limit: 131072,
     cookies: ['__Host-session', '__Host-visitor'],
     setCookies: ['__Host-visitor']
   },

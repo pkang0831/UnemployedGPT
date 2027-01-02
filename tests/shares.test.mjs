@@ -103,6 +103,15 @@ describe('making a share link', () => {
       assert.ok(!JSON.stringify(logLines).includes('taxes'), 'no text in the log')
     })
 
+  test('ten long Korean turns fit, within the saved-turn limits', async () => {
+    const { create } = bootShares()
+    const koreanTurn = sharedTurn({ prompt: '가'.repeat(1000), reply: '나'.repeat(2000) })
+    const turns = Array.from({ length: 10 }, () => koreanTurn)
+    const body = JSON.stringify({ scope: 'chat', language: 'ko', turns })
+    assert.ok(Buffer.byteLength(body) > 90_000, 'about 90 KB of UTF-8')
+    assert.equal((await create({ scope: 'chat', language: 'ko', turns })).status, 200)
+  })
+
   test('a chat link takes up to 10 turns; a reply link exactly one', async () => {
     const { create } = bootShares()
     const statusFor = async (scope, count) => {
@@ -224,7 +233,16 @@ describe('deleting a share link', () => {
     const rightKey = await call('POST', '/api/shares/delete',
       { body: JSON.stringify({ shareId, deleteKey }) })
     assert.deepEqual(rightKey.body, { status: 'ok' })
-    assert.equal(supabaseFake.shares.size, 0)
+    // The turns are gone; who made it stays, so past attribution holds.
+    const row = supabaseFake.shares.get(shareId)
+    assert.equal(row.turns, null)
+    assert.ok(row.deleted_at)
+    assert.equal(row.creator_visitor_key, sha256(VISITOR_ID))
+    const page = await call('GET', `/api/shares/page?id=${shareId}`)
+    assert.equal(page.status, 404)
+    const again = await call('POST', '/api/shares/delete',
+      { body: JSON.stringify({ shareId, deleteKey }) })
+    assert.equal(again.status, 404)
   })
 })
 
@@ -401,8 +419,9 @@ describe('sharing is described truthfully', () => {
   test('the privacy page names share links, their keeping time and deletion', () => {
     assert.ok(privacyPage.includes('<h2>Share links</h2>'))
     assert.ok(privacyPage.includes('<h2>공유 링크</h2>'))
-    assert.ok(privacyPage.includes(`deleted after ${SHARE_DAYS} days`))
-    assert.ok(privacyPage.includes(`${SHARE_DAYS}일 뒤 지워지고`))
+    assert.ok(privacyPage.includes(`deleted\nafter ${SHARE_DAYS} days`))
+    assert.ok(privacyPage.includes(`대화는 ${SHARE_DAYS}일 뒤 지워지고`))
+    assert.ok(privacyPage.includes('for 400 days, like the usage stats'))
   })
 
   test('the link preview image is a 1200 × 630 PNG', () => {

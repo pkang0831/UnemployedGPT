@@ -327,10 +327,11 @@ export function createSupabaseClient({
     if (!response.ok) throw new Error('Saving a share failed')
   }
 
-  // The share's row, or null.
+  // The share's row, or null when it is unknown or deleted.
   async function findShare(shareId) {
     const query = new URLSearchParams({
       share_id: 'eq.' + shareId,
+      deleted_at: 'is.null',
       select: 'share_id,language,scope,turns,expires_at'
     })
     const path = `/rest/v1/shared_conversations?${query}`
@@ -340,15 +341,18 @@ export function createSupabaseClient({
     return Array.isArray(rows) && rows.length === 1 ? rows[0] : null
   }
 
-  // Resolves with whether a share with this id and delete key was deleted.
+  // Removes the turns of the share with this id and delete key, keeping the
+  // row for attribution. Resolves with whether a live share was deleted.
   async function deleteShare({ shareId, deleteKeyHash }) {
     const query = new URLSearchParams({
       share_id: 'eq.' + shareId,
-      delete_key_hash: 'eq.' + deleteKeyHash
+      delete_key_hash: 'eq.' + deleteKeyHash,
+      deleted_at: 'is.null'
     })
     const response = await send(`/rest/v1/shared_conversations?${query}`, {
       key: secretKey,
-      method: 'DELETE',
+      method: 'PATCH',
+      body: { turns: null, deleted_at: new Date().toISOString() },
       prefer: 'return=representation'
     })
     if (!response.ok) throw new Error('Deleting a share failed')

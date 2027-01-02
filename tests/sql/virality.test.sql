@@ -71,6 +71,13 @@ begin
   if v is distinct from expected then
     raise exception E'owner_virality mismatch:\nexpected %\ngot      %', expected, v;
   end if;
+  -- Deleting a share's content must not change past numbers.
+  update public.shared_conversations set turns = null, deleted_at = now()
+  where share_id in ('AAAAAAAAAAAA', 'BBBBBBBBBBBB');
+  v := public.owner_virality('2026-07-01', '2026-07-08', owners);
+  if v is distinct from expected then
+    raise exception E'owner_virality changed after deleting content:\n%', v;
+  end if;
   -- First-touch source: link arrivals are share_link, the image one share_image.
   select jsonb_object_agg(left(visitor_key, 1), source) into visitors
   from public.dashboard_visitors(owners) where left(visitor_key, 1) in ('1', '4');
@@ -80,14 +87,33 @@ begin
 end;
 $$;
 
--- Expired shares go.
+-- Expired shares lose their turns and keep their row; after 400 days the
+-- row goes too.
 set local role service_role;
 do $$
 begin
   assert public.delete_expired_shares() = 0;
   update public.shared_conversations set expires_at = now() - interval '1 day'
-  where share_id = 'BBBBBBBBBBBB';
+  where share_id = 'OOOOOOOOOOOO';
   assert public.delete_expired_shares() = 1;
+  assert (select turns is null and deleted_at is not null
+    from public.shared_conversations where share_id = 'OOOOOOOOOOOO');
+  update public.shared_conversations set created_at = now() - interval '401 days'
+  where share_id = 'OOOOOOOOOOOO';
+  perform public.delete_expired_shares();
+  assert not exists (select 1 from public.shared_conversations
+    where share_id = 'OOOOOOOOOOOO');
+  -- A deleted share must have no turns; a live one must have them.
+  begin
+    update public.shared_conversations set deleted_at = now() where share_id = 'AAAAAAAAAAAA'
+      and turns is not null;
+    insert into public.shared_conversations (share_id, delete_key_hash, expires_at,
+      language, scope, turns)
+    values ('CCCCCCCCCCCC', repeat('0', 64), now() + interval '1 day', 'en', 'reply', null);
+    raise exception 'a live share without turns was accepted';
+  exception when check_violation then
+    null;
+  end;
 end;
 $$;
 reset role;

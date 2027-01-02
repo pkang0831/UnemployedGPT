@@ -24,7 +24,8 @@ export const SHARE_ID_PATTERN = /^[A-Za-z0-9_-]{12}$/
 const SHARE_PATHS = [SHARE_CREATE_PATH, SHARE_DELETE_PATH, SHARE_PAGE_PATH]
 const HOUR_MS = 60 * 60 * 1000
 const DAY_MS = 24 * HOUR_MS
-const MAX_BODY_BYTES = 48 * 1024
+// Ten turns of 1,000 + 2,000 Korean characters are about 90 KB of UTF-8.
+const MAX_BODY_BYTES = 128 * 1024
 // The limits of saved turns (supabase/migrations/…_initial_tables.sql).
 const MAX_PROMPT_LENGTH = 1000
 const MAX_REPLY_LENGTH = 2000
