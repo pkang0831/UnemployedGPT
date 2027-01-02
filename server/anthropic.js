@@ -50,7 +50,10 @@ function credentialHeaders(credentials) {
   return { authorization: 'Bearer ' + credentials.authToken }
 }
 
-// Resolves with { outcome: 'text', reply, model } or another outcome:
+// With responseFormat (the v5 beat plan) the model answers in JSON; the reply
+// is the candidate it picked, and plan holds the beat role, the pick and the
+// candidate count, never the candidates' text.
+// Resolves with { outcome: 'text', reply, model, plan } or another outcome:
 // refused, truncated, empty, bad_response, http_error (with httpStatus),
 // unreachable or aborted. model is the one the API says answered. Error
 // bodies are never read, so nothing from them can be logged or passed on.
@@ -59,13 +62,17 @@ export async function requestClaudeReply({
   model = DEFAULT_CLAUDE_MODEL,
   system,
   messages,
+  responseFormat = null,
   signal,
   fetchImpl = fetch
 }) {
+  const outputConfig = responseFormat
+    ? { effort: EFFORT, format: responseFormat }
+    : { effort: EFFORT }
   const requestBody = {
     model,
     max_tokens: MAX_TOKENS,
-    output_config: { effort: EFFORT },
+    output_config: outputConfig,
     system,
     messages
   }
@@ -95,13 +102,13 @@ export async function requestClaudeReply({
   } catch {
     return { outcome: signal?.aborted ? 'aborted' : 'bad_response' }
   }
-  const result = readMessage(message, model)
+  const result = readMessage(message, model, Boolean(responseFormat))
   if (message?.usage) result.meter = measure(message.model, message.usage)
   return result
 }
 
 // Only text blocks are read: a response can start with thinking blocks.
-function readMessage(message, requestedModel) {
+function readMessage(message, requestedModel, expectsPlan) {
   const stopReason = message?.stop_reason
   if (stopReason === 'refusal') return { outcome: 'refused' }
   if (stopReason === 'max_tokens') return { outcome: 'truncated' }
@@ -113,11 +120,42 @@ function readMessage(message, requestedModel) {
     .filter(block => block?.type === 'text' && typeof block.text === 'string')
     .map(block => block.text)
   // One line: the share card wraps on spaces and cannot draw line breaks.
-  const reply = textParts.join(' ').replace(/\s+/g, ' ').trim()
+  const text = textParts.join(' ')
+  let reply = text
+  let plan
+  if (expectsPlan) {
+    const picked = readBeatPlan(text)
+    if (!picked) return { outcome: 'bad_response' }
+    ;({ reply, plan } = picked)
+  }
+  reply = reply.replace(/\s+/g, ' ').trim()
   if (!reply) return { outcome: 'empty' }
 
   const hasModelName =
     typeof message.model === 'string' && MODEL_NAME_PATTERN.test(message.model)
   const answeredModel = hasModelName ? message.model : requestedModel
-  return { outcome: 'text', reply, model: answeredModel }
+  const result = { outcome: 'text', reply, model: answeredModel }
+  if (plan) result.plan = plan
+  return result
+}
+
+const BEAT_ROLES = ['bait', 'deadpan', 'payoff', 'deflect', 'plain']
+
+// The picked candidate and the plan, or null when the JSON is not what the
+// format asked for.
+function readBeatPlan(text) {
+  let answer
+  try {
+    answer = JSON.parse(text)
+  } catch {
+    return null
+  }
+  const candidates = answer?.candidates
+  const hasCandidates = Array.isArray(candidates) && candidates.length > 0 &&
+    candidates.every(candidate => typeof candidate === 'string')
+  if (!hasCandidates || !BEAT_ROLES.includes(answer.role)) return null
+  const pick = answer.pick
+  if (!Number.isInteger(pick) || pick < 0 || pick >= candidates.length) return null
+  const plan = { role: answer.role, pick, candidateCount: candidates.length }
+  return { reply: candidates[pick], plan }
 }

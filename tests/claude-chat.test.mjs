@@ -13,7 +13,7 @@ import {
 // the network.
 
 const SPACED_OUT_MS = APP_TIMING.rapidWindowMs + 1_000
-const GENERATOR_VERSION = 'claude-opus-5-6/unemployed-chat-v4'
+const GENERATOR_VERSION = 'claude-opus-5-6/unemployed-chat-v5'
 
 function repliedAnswer(reply) {
   return { status: 'replied', reply, generatorVersion: GENERATOR_VERSION }

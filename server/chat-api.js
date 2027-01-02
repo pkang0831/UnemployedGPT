@@ -7,7 +7,7 @@
 import { isUrgentMessage } from '../dist/safety.js'
 import { isPassSignal } from '../dist/model.js'
 import { MOODS, PERSONAS } from '../dist/content.js'
-import { buildSystemPrompt, PROMPT_VERSION } from './claude-prompt.js'
+import { BEAT_FORMAT, buildSystemPrompt, PROMPT_VERSION } from './claude-prompt.js'
 import { ALLOWED_CLAUDE_MODELS, DEFAULT_CLAUDE_MODEL } from './anthropic.js'
 
 export const CHAT_PATH = '/api/chat'
@@ -191,9 +191,11 @@ export function createChatApi({
         model,
         system: buildSystemPrompt(chatRequest),
         messages: chatRequest.messages,
+        responseFormat: BEAT_FORMAT,
         signal: abortController.signal
       })
       details.answeredModel = result.model ?? null
+      if (result.plan) details.plan = result.plan
       details.upstreamMs = now() - startedAt
       const page = toPageResult(result, timedOut)
       if (result.meter && page[1].status === 'replied') details.meter = result.meter
@@ -228,6 +230,10 @@ function chatLogLine(statusCode, body, details) {
   if (details.meter) {
     const { input, output, cost, quote } = details.meter
     parts.push(`tokens=${input}/${output} cost_nanoUSD=${cost} shadow_nanoUSD=${quote}`)
+  }
+  if (details.plan) {
+    const { role, pick, candidateCount } = details.plan
+    parts.push(`beat=${role} pick=${pick + 1}/${candidateCount}`)
   }
   if (details.payment) parts.push('paid by ' + details.payment)
   if (details.charge) parts.push(details.charge)

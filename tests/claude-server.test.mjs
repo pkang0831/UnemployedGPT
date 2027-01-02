@@ -146,6 +146,8 @@ describe('Claude API: a good request', () => {
     assert.ok(system.includes('ChatWTF'))
     assert.ok(system.includes('Language hint: English'))
     assert.ok(system.includes('output exactly PASS'))
+    assert.ok(system.includes('play one beat'))
+    assert.equal(upstreamCalls[0].responseFormat.type, 'json_schema')
     assert.ok(!system.includes('stop joking'))
   })
 

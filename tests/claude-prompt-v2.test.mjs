@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {buildSystemPrompt, PROMPT_VERSION} from '../server/claude-prompt.js'
+import {buildSystemPromptV4 as buildSystemPrompt, PREVIOUS_PROMPT_VERSION as PROMPT_VERSION} from '../server/claude-prompt.js'
 import {MOODS, PERSONAS} from '../dist/content.js'
 
 test('cloud v4 holds the character under pressure and keeps jokes on the subject',()=>{

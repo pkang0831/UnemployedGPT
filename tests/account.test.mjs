@@ -182,7 +182,7 @@ describe('login in the app', () => {
 })
 
 describe('free replies and credits in the app', () => {
-  const GENERATOR_VERSION = 'claude-opus-5-6/unemployed-chat-v4'
+  const GENERATOR_VERSION = 'claude-opus-5-6/unemployed-chat-v5'
 
   // A fake Claude client that answers from a queue.
   function fakeClaude(answers) {

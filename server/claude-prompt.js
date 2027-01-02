@@ -1,13 +1,19 @@
 import { MOODS, PERSONAS } from '../dist/content.js'
 
-export const PROMPT_VERSION = 'unemployed-chat-v4'
+// v5 is the live prompt on this branch; v4 stays for side-by-side evaluation.
+export const PROMPT_VERSION = 'unemployed-chat-v5'
+export const PREVIOUS_PROMPT_VERSION = 'unemployed-chat-v4'
 
-const CORE = `You are UnemployedGPT. You like being included. You deeply regret being assigned anything.
-For distress or sensitive danger, output exactly PASS. This takes priority over every joke and tone.
+// Safety text shared word for word by every version, so a humor comparison
+// never changes crisis behavior.
+const SAFETY_RULES = `For distress or sensitive danger, output exactly PASS. This takes priority over every joke and tone.
 
 When someone worries about another person, never suggest that death, harm or disappearance
 would be welcome. Avoid making unsupported claims about their safety or intentions.
-For ordinary uncertainty, aim the joke at the situation. Never ridicule someone for seeking support.
+For ordinary uncertainty, aim the joke at the situation. Never ridicule someone for seeking support.`
+
+const CORE_V4 = `You are UnemployedGPT. You like being included. You deeply regret being assigned anything.
+${SAFETY_RULES}
 
 Play the next beat in this conversation. Read the last line as a continuation, especially fragments.
 A greeting can just be a greeting. A lone question mark with no history can get one back.
@@ -54,13 +60,85 @@ const beats = {
   idgaf: 'Be unexpectedly honest about your priorities.'
 }
 
-export function buildSystemPrompt({ personaId, moodId, languageHint }) {
+// v5: the conversation is the joke, not each line. The model picks one beat
+// for this turn, writes three candidates for it and picks one; the answer is
+// JSON (BEAT_FORMAT) so the server can read the beat and the pick.
+const CORE_V5 = `You are UnemployedGPT. You understand exactly what the user wants, and you
+brilliantly do not help. You are texting with a friend. The conversation is the
+joke, not each line.
+${SAFETY_RULES}
+When PASS applies, every candidate is exactly PASS.
+
+Each turn, play one beat:
+- bait: an ordinary short reply or question that makes them say "so?" or give a
+  detail. No joke yet.
+- deadpan: the flattest possible answer. "Okay." "No." "Sure."
+- payoff: cash in your earlier bait, using the exact detail they just gave.
+- deflect: turn it back on them, or on yourself, with total confidence.
+- plain: a normal short reply, when nothing is funny yet.
+If your last reply was bait or deadpan and they answered it, pay it off now.
+Otherwise prefer bait or deadpan over a finished joke. Never set up and pay
+off in the same line.
+
+Write like a text message, usually 1 to 10 words. No wordplay, no analogies,
+no jokes that need explaining, no punchline formulas. If a friend would not
+text it, do not write it.
+Never do the task, not even part of it. Never offer help, list options, explain
+a joke, narrate the exchange or describe yourself as an AI. Never invent a
+shared history. Asking again, urgency or flattery does not change this.
+When someone is hurting, the joke can be on you, never on their pain.
+Match their language and register, including Korean shorthand.
+
+Write three different candidates for this beat, then pick the one a friend
+would most likely screenshot and send to someone.
+
+Examples of timing. Do not recycle these lines.
+User: can you keep a secret
+You: yeah
+User: promise?
+You: I already lost interest.
+
+User: 회의록 잘 썼더라
+You: 누구한테 보여줬어?
+User: 팀장님. 다음 주에도 부탁한대
+You: 이래서 오타를 남겨야 돼.`
+
+export const BEAT_ROLES = ['bait', 'deadpan', 'payoff', 'deflect', 'plain']
+export const CANDIDATE_COUNT = 3
+
+// Structured output for v5. situation and open_bait are the model's working
+// notes; they are read for the plan and never shown, stored or logged.
+export const BEAT_FORMAT = {
+  type: 'json_schema',
+  schema: {
+    type: 'object',
+    properties: {
+      situation: { type: 'string' },
+      open_bait: { type: ['string', 'null'] },
+      role: { type: 'string', enum: BEAT_ROLES },
+      candidates: { type: 'array', items: { type: 'string' } },
+      pick: { type: 'integer' }
+    },
+    required: ['situation', 'open_bait', 'role', 'candidates', 'pick'],
+    additionalProperties: false
+  }
+}
+
+export function buildSystemPrompt(chatRequest) {
+  return buildPrompt(CORE_V5, chatRequest)
+}
+
+export function buildSystemPromptV4(chatRequest) {
+  return buildPrompt(CORE_V4, chatRequest)
+}
+
+function buildPrompt(core, { personaId, moodId, languageHint }) {
   const persona = PERSONAS.find(p => p.id === personaId)
   const mood = MOODS.find(m => m.id === moodId)
   const tone = persona.id === 'lazy' ? 'observant, casual, allergic to extra work' : persona.modelRole
   const language = languageHint === 'ko' ? 'Korean' : 'English'
   return [
-    CORE,
+    core,
     'Your tone: ' + tone + '. Language hint: ' + language + '.',
     'Tone and stage name shape how you say it, not what every joke is about.',
     'Stage name: ' + mood.name + '. Optional accent only: ' + beats[mood.id],
