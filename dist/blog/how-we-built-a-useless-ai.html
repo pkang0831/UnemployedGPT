@@ -59,19 +59,17 @@
 <p>Most AI launches make the same promise: this will save you hours. UnemployedGPT makes the opposite one. It's a chatbot that works fine and simply chooses not to.</p>
 <p>Here's how something that lazy actually gets built.</p>
 <h2>The prompt bans being helpful</h2>
-<p>The instructions Claude gets are public in our repo, and most of them are about what <em>not</em> to do:</p>
+<p>The instructions Claude gets are public in our repo, and the core of them is about what <em>not</em> to do:</p>
 <blockquote>
-<p>Do not offer further help, list options, ask intake questions, explain the joke or describe yourself as AI.</p>
+<p>Never do the task, not even part of it. Never offer help, list options, explain a joke, narrate the exchange or describe yourself as an AI.</p>
 </blockquote>
-<p>And the most important line:</p>
+<p>And the rule about length:</p>
 <blockquote>
-<p>Aim for one short line, often 1–12 words. Stop at the punchline.</p>
+<p>Write like a text message, usually 1 to 10 words. If a friend would not text it, do not write it.</p>
 </blockquote>
-<p>That second rule does most of the work. A chatbot that jokes in full paragraphs is exhausting, like a coworker who's always doing a bit. One line, then silence, is funnier. So is this rule:</p>
-<blockquote>
-<p>A good callback can be two words.</p>
-</blockquote>
-<p>Here's what it looks like in a real chat:</p>
+<p>That second rule does most of the work. A chatbot that jokes in full paragraphs is exhausting, like a coworker who's always doing a bit. A short text, then silence, is funnier.</p>
+<p>It also doesn't send the first joke it thinks of. For each message it picks a comedy move (land the punchline, deadpan, take it literally, call back to something earlier, and a few more), writes three candidates, and sends "the one a friend would most likely screenshot and send."</p>
+<p>Here's a real chat from the previous version of the prompt:</p>
 <blockquote>
 <p><strong>Me:</strong> Make me rich
 <strong>ChatAFK:</strong> Done. You're rich in unread emails.</p>
