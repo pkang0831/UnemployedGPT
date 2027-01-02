@@ -244,6 +244,42 @@ export function createSupabaseClient({
     if (!response.ok) throw new Error('Deleting chat turns failed')
   }
 
+  // Usage-stats rows (analytics.js). A row whose event_id is already stored
+  // is skipped, so a batch that arrives twice is counted once.
+  async function insertAnalyticsEvents(rows) {
+    const response = await send('/rest/v1/analytics_events?on_conflict=event_id', {
+      key: secretKey,
+      method: 'POST',
+      body: rows,
+      prefer: 'resolution=ignore-duplicates,return=minimal'
+    })
+    if (!response.ok) throw new Error('Saving usage stats failed')
+  }
+
+  // Notes that this browser was used by this account, once per pair.
+  async function linkVisitorToUser({ visitorKey, userId }) {
+    const path = '/rest/v1/identity_links?on_conflict=visitor_key,user_id'
+    const response = await send(path, {
+      key: secretKey,
+      method: 'POST',
+      body: [{ visitor_key: visitorKey, user_id: userId }],
+      prefer: 'resolution=ignore-duplicates,return=minimal'
+    })
+    if (!response.ok) throw new Error('Linking a browser to an account failed')
+  }
+
+  // Resolves with how many usage-stats rows older than keepDays were deleted.
+  async function deleteOldAnalyticsEvents(keepDays) {
+    const response = await send('/rest/v1/rpc/delete_old_analytics_events', {
+      key: secretKey,
+      method: 'POST',
+      body: { p_keep_days: keepDays }
+    })
+    if (!response.ok) throw new Error('Deleting old usage stats failed')
+    const deletedCount = await response.json()
+    return Number.isSafeInteger(deletedCount) ? deletedCount : 0
+  }
+
   return {
     authorizeUrl,
     sendEmailLink,
@@ -258,6 +294,9 @@ export function createSupabaseClient({
     grantPurchaseCredits,
     loadChatTurns,
     saveChatTurns,
-    deleteChatTurns
+    deleteChatTurns,
+    insertAnalyticsEvents,
+    linkVisitorToUser,
+    deleteOldAnalyticsEvents
   }
 }

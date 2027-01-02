@@ -26,6 +26,8 @@ import {
   removeAccountSync
 } from './storage.js'
 import { createEventLog } from './events.js'
+import { createSilentTracker, createTracker } from './analytics.js'
+import { readCampaign, readReferrerHost } from './analytics-schema.js'
 import { containsHangul } from './text.js'
 import { buildClaudeMessages, chooseLanguageHint } from './context.js'
 import { icon } from './icons.js'
@@ -49,6 +51,9 @@ const MOBILE_MAX_WIDTH = 780 // keep in sync with the CSS media query
 // A page visit, not a request: the server sends the browser on to Google.
 const GOOGLE_LOGIN_PATH = '/auth/google'
 const PRIVACY_PATH = '/privacy'
+// Usage stats count lengths and times up to these (analytics-schema.js).
+const MAX_COUNTED_PROMPT_LENGTH = 2000
+const MAX_COUNTED_LATENCY_MS = 600_000
 const MAX_EMAIL_LENGTH = 254
 const RECENT_CHAT_REPLY_COUNT = 6
 const RECENT_PERSONA_REPLY_COUNT = 12
@@ -81,7 +86,10 @@ export function startApp({
   // { fetchAccount, sendLoginLink, logOut, startCheckout, fetchHistory,
   // saveHistory, clearSavedHistory } from account-client.js, or null, which
   // leaves out login.
-  account = null
+  account = null,
+  // { sendEvents, browserAsksNotToTrack } for usage stats (analytics.js), or
+  // null, which sends none.
+  analytics = null
 }) {
   const $ = selector => document.querySelector(selector)
   const input = $('textarea')
@@ -94,6 +102,18 @@ export function startApp({
   const { savedState, removedTurnCount, isFromLegacy } =
     loadSavedState(storage, createId)
   const eventLog = createEventLog({ storage, now, createId, appVersion: APP_VERSION })
+  const tracker = analytics
+    ? createTracker({
+      storage,
+      now,
+      createId,
+      setTimeout,
+      clearTimeout,
+      sendEvents: analytics.sendEvents,
+      appVersion: APP_VERSION,
+      browserAsksNotToTrack: analytics.browserAsksNotToTrack
+    })
+    : createSilentTracker()
   const state = {
     koreanUi: savedState.uiLanguage === 'ko',
     personaId: savedState.personaId,
@@ -137,6 +157,7 @@ export function startApp({
   // ---- Small helpers -------------------------------------------------------
 
   const t = (english, korean) => (state.koreanUi ? korean : english)
+  const uiLanguage = () => (state.koreanUi ? 'ko' : 'en')
   const personaLabel = personaId => {
     const persona = personaById(personaId)
     return t(persona.label.en, persona.label.ko)
@@ -478,6 +499,11 @@ export function startApp({
         previousVote,
         vote: turn.vote
       })
+      trackTurn(voteEventType(turn.vote), turn, {
+        jokeId: turn.jokeId,
+        responseSource: turn.generator,
+        previousVote
+      })
       save()
       if (state.history.includes(turn)) uploadTurns([turn])
       refresh()
@@ -497,12 +523,19 @@ export function startApp({
       dialogOptions.textContent = turn.reply
     }
     recordEvent('reply_copied', turn, { jokeId: turn.jokeId, method })
+    trackTurn('reply_copied', turn, {
+      jokeId: turn.jokeId,
+      responseSource: turn.generator,
+      method
+    })
   }
 
   // ---- Menus and chats -----------------------------------------------------
 
   function toggleLanguage() {
+    const fromLanguage = uiLanguage()
     state.koreanUi = !state.koreanUi
+    trackUsage('language_changed', { fromLanguage, toLanguage: uiLanguage() })
     save()
     render()
   }
@@ -512,7 +545,11 @@ export function startApp({
     for (const persona of PERSONAS) {
       const label = personaLabel(persona.id)
       const button = createButton(dialogOptions, persona.icon, label, () => {
+        const fromPersonaId = state.personaId
         state.personaId = persona.id
+        if (fromPersonaId !== persona.id) {
+          trackUsage('persona_changed', { fromPersonaId, toPersonaId: persona.id })
+        }
         registerTrigger('fml')
         save()
         render()
@@ -540,14 +577,17 @@ export function startApp({
         'chats are also saved to your account (Supabase) until you clear them. ' +
         'Past the free replies, credits bought through Stripe pay for each reply ' +
         'at 1.5 times what it costs us. Credits are never refunded. Card ' +
-        'details go to Stripe only. ' +
-        'Temporary chats and crisis messages are never saved anywhere.',
+        'details go to Stripe only. Usage stats (what you press and which kind of ' +
+        'reply came back, never your words) go to our server too; turn them off ' +
+        'in Settings. ' +
+        'Temporary chats and crisis messages are never saved or counted anywhere.',
       '이 사이트에서는 누구나 하루 20개의 무료 Claude 답변을 받아. 로그인하면 ' +
         '계정 기준, 아니면 브라우저(쿠키)와 네트워크 주소(복원할 수 없는 값으로만 ' +
         '보관) 기준으로 세. 로그인하면 최근 대화 60개가 지울 때까지 계정(Supabase)에도 ' +
         '저장돼. 무료를 다 쓰면 Stripe로 산 크레딧에서 답변마다 우리 비용의 1.5배를 ' +
-        '빼. 크레딧은 환불되지 않아. 카드 정보는 Stripe에만 가. 임시 채팅과 위기 ' +
-        '메시지는 어디에도 저장하지 않아.'
+        '빼. 크레딧은 환불되지 않아. 카드 정보는 Stripe에만 가. 사용 통계(누른 버튼과 ' +
+        '어떤 종류의 답이 왔는지, 네가 쓴 말은 빼고)도 우리 서버로 가. 설정에서 끌 수 ' +
+        '있어. 임시 채팅과 위기 메시지는 어디에도 저장하거나 세지 않아.'
     )
     const privacyLink = document.createElement('a')
     privacyLink.href = PRIVACY_PATH
@@ -627,8 +667,36 @@ export function startApp({
       dialog.close()
       openAbout()
     })
+    if (serverTakesUsageStats()) {
+      createButton(dialogOptions, 'grid', usageStatsLabel(), switchUsageStats)
+    }
     const clearLabel = t('Clear history and favorites', '기록 및 즐겨찾기 삭제')
     createButton(dialogOptions, 'clock', clearLabel, clearHistory)
+  }
+
+  function usageStatsLabel() {
+    if (tracker.browserAsksNotToTrack) {
+      return t('Usage stats: off (browser setting)', '사용 통계: 꺼짐(브라우저 설정)')
+    }
+    return tracker.isTurnedOff()
+      ? t('Usage stats: off', '사용 통계: 꺼짐')
+      : t('Usage stats: on', '사용 통계: 켜짐')
+  }
+
+  function switchUsageStats() {
+    dialog.close()
+    if (tracker.browserAsksNotToTrack) {
+      notify(t('Your browser asks sites not to track, so usage stats stay off.',
+        '브라우저가 추적하지 말라고 요청해서 사용 통계는 계속 꺼져 있어.'))
+      return
+    }
+    const turnOn = tracker.isTurnedOff()
+    tracker.setTurnedOn(turnOn)
+    const turnedOnMessage = t('Usage stats on. Still never your words.',
+      '사용 통계를 켰어. 네가 쓴 말은 여전히 안 보내.')
+    const turnedOffMessage = t('Usage stats off. Nothing more is sent.',
+      '사용 통계를 껐어. 이제 아무것도 안 보내.')
+    notify(turnOn ? turnedOnMessage : turnedOffMessage)
   }
 
   // ---- Login ---------------------------------------------------------------
@@ -646,8 +714,10 @@ export function startApp({
       window.history.replaceState(null, '', window.location.pathname)
     }
     await loadAccount()
+    trackLanding({ isReturnFromLoginOrPayment: Boolean(loginResult || purchaseResult) })
 
     if (loginResult === 'ok' && state.account.status === 'signed_in') {
+      trackUsage('login_completed', {})
       notify(t('Logged in. Still unemployed.', '로그인 완료. 여전히 백수야.'))
     } else if (loginResult === 'ok' || loginResult === 'failed') {
       notify(t(
@@ -660,6 +730,7 @@ export function startApp({
         '결제 완료. 크레딧은 몇 초 안에 들어와.'), TIMING.errorToastMs)
       setTimeout(refreshAccount, TIMING.creditsRefreshMs)
     } else if (purchaseResult === 'cancelled') {
+      trackUsage('checkout_cancelled', {})
       notify(t('Payment cancelled. Nothing was charged.', '결제를 취소했어. 청구된 건 없어.'))
     }
     render()
@@ -795,6 +866,8 @@ export function startApp({
     const result = await account.startCheckout()
     checkoutPending = false
     if (result.url) {
+      trackUsage('checkout_started', {})
+      tracker.flush({ keepalive: true })
       window.location.assign(result.url)
       return
     }
@@ -830,7 +903,11 @@ export function startApp({
     dialogOptions.append(note)
     const googleButton = createButton(
       dialogOptions, null, t('Continue with Google', 'Google로 계속하기'),
-      () => window.location.assign(GOOGLE_LOGIN_PATH)
+      () => {
+        trackUsage('login_started', { method: 'google' })
+        tracker.flush({ keepalive: true })
+        window.location.assign(GOOGLE_LOGIN_PATH)
+      }
     )
     googleButton.className = 'orange'
     const emailField = document.createElement('input')
@@ -852,6 +929,7 @@ export function startApp({
     loginLinkPending = true
     const result = await account.sendLoginLink(email.trim())
     loginLinkPending = false
+    if (result === 'sent') trackUsage('login_started', { method: 'email' })
     notify(loginLinkMessage(result), TIMING.errorToastMs)
     if (result === 'sent') dialog.close()
   }
@@ -1066,7 +1144,7 @@ export function startApp({
   }
 
   // The on-device model for English, otherwise a scripted line.
-  async function answerLocally(turn, urgent, { moodSource, submittedAt }) {
+  async function answerLocally(turn, urgent, generation) {
     // The model is tried only for English, alongside the display delay.
     const modelAttempt =
       !urgent && turn.language === 'en' ? askModelWithTimeout(turn) : null
@@ -1086,7 +1164,7 @@ export function startApp({
       turn.reply = rankedCandidates[0].text
       turn.jokeId = rankedCandidates[0].jokeId
     }
-    finishTurn(turn, { moodSource, modelOutcome, rankedCandidates, submittedAt })
+    finishTurn(turn, { ...generation, modelOutcome, rankedCandidates })
   }
 
   // One request and no automatic retry. A failure shows no made-up reply: the
@@ -1126,9 +1204,15 @@ export function startApp({
       // reply until a reload is local, like a chat without Claude.
       state.claudeStatus = 'free_limit'
       renderChatMode()
-      await answerLocally(turn, false, generation)
+      trackUsage('free_limit_reached', {}, { chatId: turn.chatId })
+      await answerLocally(turn, false, { ...generation, fallbackReason: 'free_limit' })
       notify(freeLimitMessage(), TIMING.errorToastMs)
     } else {
+      trackUsage('reply_failed', {
+        turnNumber: questionNumber(turn, state.history),
+        errorCode: answer.code,
+        responseLatencyMs: latencySince(generation.submittedAt)
+      }, { chatId: turn.chatId })
       restoreSendState(stateBeforeSend)
       notify(claudeErrorMessage(answer.code), TIMING.errorToastMs)
     }
@@ -1175,10 +1259,12 @@ export function startApp({
       save()
       uploadTurns([turn])
     }
-    recordReplyShown(turn, {
+    const shownGeneration = {
       ...generation,
       responseLatencyMs: now() - generation.submittedAt
-    })
+    }
+    recordReplyShown(turn, shownGeneration)
+    trackReply(turn, shownGeneration)
   }
 
   // What a send changes before its reply arrives, so a failed Claude request
@@ -1340,6 +1426,121 @@ export function startApp({
     })
   }
 
+  // ---- Usage stats ---------------------------------------------------------
+
+  // Only the hosted app, whose server has login, takes usage stats, and
+  // nothing is counted in a temporary chat.
+  function serverTakesUsageStats() {
+    return ['signed_in', 'signed_out'].includes(state.account.status)
+  }
+
+  function trackUsage(eventType, properties, { chatId = null, turnId = null } = {}) {
+    if (!serverTakesUsageStats() || state.temporary) return
+    tracker.track(eventType, { chatId, turnId, uiLanguage: uiLanguage(), properties })
+  }
+
+  // Like the local event log, only saved turns are counted, so never a
+  // serious-mode exchange.
+  function trackTurn(eventType, turn, properties) {
+    if (!state.history.includes(turn)) return
+    trackUsage(eventType, properties, { chatId: turn.chatId, turnId: turn.turnId })
+  }
+
+  // A return from the login or payment page is not a new arrival, so its
+  // referrer (Google, Supabase or Stripe) is not counted as a source. UTM
+  // words are taken out of the address once read.
+  function trackLanding({ isReturnFromLoginOrPayment }) {
+    if (!serverTakesUsageStats()) return
+    const campaign = readCampaign(window.location.search)
+    const referrerHost = isReturnFromLoginOrPayment
+      ? null
+      : readReferrerHost(document.referrer, window.location.hostname)
+    trackUsage('landing_viewed', { referrerHost, ...campaign })
+    removeCampaignFromAddress()
+  }
+
+  function removeCampaignFromAddress() {
+    const query = new URLSearchParams(window.location.search)
+    const campaignNames = [...query.keys()].filter(name => name.startsWith('utm_'))
+    if (campaignNames.length === 0) return
+    campaignNames.forEach(name => query.delete(name))
+    const remainingQuery = query.toString()
+    const queryText = remainingQuery ? '?' + remainingQuery : ''
+    window.history.replaceState(null, '', window.location.pathname + queryText)
+  }
+
+  // A shown, saved reply: the question, the reply and, for the first saved
+  // turn of a chat or a "Try again", one more event.
+  function trackReply(turn, generation) {
+    if (!state.history.includes(turn)) return
+    const savedTurnsBefore = state.history.slice(state.history.indexOf(turn) + 1)
+    const isRetry = turn.retryOfTurnId !== null
+    const turnNumber = questionNumber(turn, savedTurnsBefore)
+    const isFirstTurnOfChat =
+      !savedTurnsBefore.some(saved => saved.chatId === turn.chatId)
+    if (isFirstTurnOfChat) {
+      const chatMode = turn.generator === 'claude' ? 'claude' : 'local'
+      trackTurn('conversation_started', turn, { chatMode })
+    }
+    trackTurn('message_sent', turn, {
+      turnNumber,
+      promptLength: Math.min(turn.prompt.length, MAX_COUNTED_PROMPT_LENGTH),
+      language: turn.language,
+      personaId: turn.personaId,
+      isRetry
+    })
+    const isScripted = turn.generator === 'scripted'
+    const { candidateIds, generatorVersion } = describeGeneration(turn, generation)
+    const claudeVersion = turn.generator === 'claude' ? generatorVersion ?? '' : ''
+    const [modelId = null, promptVersion = null] =
+      claudeVersion ? claudeVersion.split('/') : []
+    trackTurn('reply_received', turn, {
+      turnNumber,
+      responseSource: turn.generator,
+      generatorVersion: generatorVersion ?? null,
+      modelId,
+      promptVersion,
+      jokeId: turn.jokeId,
+      personaId: turn.personaId,
+      moodId: turn.moodId,
+      moodSource: generation.moodSource ?? null,
+      responseLatencyMs: latencySince(generation.submittedAt),
+      fallbackReason: generation.fallbackReason ?? null,
+      retryOfTurnId: turn.retryOfTurnId,
+      candidateCount: candidateIds.length,
+      // Same rule as the local log: only the scripted pick has a known chance.
+      selectionProbability: isScripted ? 1 : null,
+      rankingVersion: isScripted ? RANKING_POLICY_VERSION : null,
+      contentVersion: isScripted ? CONTENT_VERSION : null
+    })
+    if (isRetry) {
+      trackTurn('reply_regenerated', turn, {
+        retryOfTurnId: turn.retryOfTurnId,
+        responseSource: turn.generator
+      })
+    }
+  }
+
+  // Which question of its chat this is, counting each question once: a retry
+  // gets the number of the question it asked again. Only saved turns count,
+  // so in a chat longer than the saved history the numbers start later.
+  function questionNumber(turn, savedTurnsBefore) {
+    const earlierQuestions = savedTurnsBefore.filter(saved =>
+      saved.chatId === turn.chatId && saved.retryOfTurnId === null)
+    const isRetry = turn.retryOfTurnId !== null
+    return Math.max(1, earlierQuestions.length + (isRetry ? 0 : 1))
+  }
+
+  function latencySince(submittedAt) {
+    return Math.min(Math.max(0, now() - submittedAt), MAX_COUNTED_LATENCY_MS)
+  }
+
+  function voteEventType(vote) {
+    if (vote === 'funny') return 'funny_vote'
+    if (vote === 'meh') return 'meh_vote'
+    return 'vote_removed'
+  }
+
   // ---- Event log -----------------------------------------------------------
 
   // Only saved turns are logged. Temporary chats and serious-mode turns are
@@ -1404,6 +1605,11 @@ export function startApp({
   function openShareDialog(turn, trigger) {
     openDialog(t('Share this exchange', '이 대화 공유'))
     recordEvent('share_clicked', turn, { jokeId: turn.jokeId, trigger })
+    trackTurn('share_clicked', turn, {
+      jokeId: turn.jokeId,
+      responseSource: turn.generator,
+      trigger
+    })
     const cardCanvas = drawShareCard({
       document,
       mascotCanvas,
@@ -1425,6 +1631,10 @@ export function startApp({
       downloadLink.download = 'artificial-incompetence.png'
       downloadLink.click()
       recordEvent('share_image_downloaded', turn, { jokeId: turn.jokeId })
+      trackTurn('share_image_downloaded', turn, {
+        jokeId: turn.jokeId,
+        responseSource: turn.generator
+      })
     }
     const saveLabel = t('Save PNG', 'PNG 저장')
     const saveButton = createButton(dialogOptions, 'share', saveLabel, downloadCard)
@@ -1435,10 +1645,17 @@ export function startApp({
       const files = [new window.File([blob], 'incompetence.png', { type: 'image/png' })]
       if (!window.navigator.canShare?.({ files })) return
       const shareImage = () => window.navigator.share({ files })
-        .then(() => recordEvent('share_completed', turn, {
-          jokeId: turn.jokeId,
-          method: 'web_share'
-        }))
+        .then(() => {
+          recordEvent('share_completed', turn, {
+            jokeId: turn.jokeId,
+            method: 'web_share'
+          })
+          trackTurn('share_completed', turn, {
+            jokeId: turn.jokeId,
+            responseSource: turn.generator,
+            method: 'web_share'
+          })
+        })
         // Cancelling the share sheet rejects; nothing was shared.
         .catch(() => {})
       createButton(dialogOptions, 'share', t('Share image', '이미지 공유'), shareImage)
@@ -1469,6 +1686,8 @@ export function startApp({
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && !state.busy) registerTrigger('afk')
     else resetIdleTimer()
+    // The page may be closed next, so waiting usage stats go now.
+    if (document.hidden) tracker.flush({ keepalive: true })
   })
 
   $('#theme').onclick = () => chooseAppearance(isDark() ? 'light' : 'dark')

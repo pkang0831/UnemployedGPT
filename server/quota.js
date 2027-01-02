@@ -48,7 +48,7 @@ export function createQuota({ supabase, auth, freeRepliesTotal, addressKey }) {
         limits: [freeRepliesTotal, FREE_REPLIES_PER_PERSON]
       }
     }
-    const personKey = 'browser:' + sha256(visitorId(request, response))
+    const personKey = 'browser:' + sha256(readVisitorId(request, response))
     const subjects = ['total', personKey]
     const limits = [freeRepliesTotal, FREE_REPLIES_PER_PERSON]
     const address = trustedClientAddress(request)
@@ -90,17 +90,6 @@ export function createQuota({ supabase, auth, freeRepliesTotal, addressKey }) {
     }
   }
 
-  // The browser's visitor id; a browser without one gets a new cookie.
-  function visitorId(request, response) {
-    const knownId = readCookie(request, VISITOR_COOKIE)
-    if (knownId) return knownId
-    const newId = randomToken()
-    const maxAgeSeconds = VISITOR_COOKIE_DAYS * 24 * 60 * 60
-    const visitorCookie = cookie(VISITOR_COOKIE, newId, maxAgeSeconds, 'Strict')
-    response.setHeader('Set-Cookie', visitorCookie)
-    return newId
-  }
-
   function trustedClientAddress(request) {
     if (!addressKey) return null
     const address = request.headers[CLIENT_ADDRESS_HEADER]
@@ -114,4 +103,16 @@ export function createQuota({ supabase, auth, freeRepliesTotal, addressKey }) {
   }
 
   return { identify, reserve, charge }
+}
+
+// The browser's visitor id; a browser without one gets a new cookie. Usage
+// stats (analytics.js) count browsers by the same id.
+export function readVisitorId(request, response) {
+  const knownId = readCookie(request, VISITOR_COOKIE)
+  if (knownId) return knownId
+  const newId = randomToken()
+  const maxAgeSeconds = VISITOR_COOKIE_DAYS * 24 * 60 * 60
+  const visitorCookie = cookie(VISITOR_COOKIE, newId, maxAgeSeconds, 'Strict')
+  response.setHeader('Set-Cookie', visitorCookie)
+  return newId
 }

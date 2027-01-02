@@ -174,6 +174,50 @@ test('chat passes on the session, visitor cookie, client address and proxy secre
     assert.deepEqual(res['Set-Cookie'], [visitorCookie])
   })
 
+async function runUsageStats(name, extraHeaders) {
+  const req = Readable.from([Buffer.from('{"events":[]}')])
+  req.method = 'POST'
+  req.headers = {
+    host: 'app.example',
+    origin: 'https://app.example',
+    'content-type': 'application/json',
+    'user-agent': 'Mozilla/5.0 (Macintosh) Safari/605.1.15',
+    'x-real-ip': '203.0.113.7',
+    cookie: '__Host-session=' + 'c'.repeat(64) + '; __Host-visitor=' + 'd'.repeat(64),
+    ...extraHeaders
+  }
+  const res = {
+    setHeader(k, v) { this[k] = v },
+    writeHead(status) { this.status = status; return this },
+    end(data) { this.data = data }
+  }
+  let sent
+  await endpoint(name, async (target, options) => {
+    sent = { target, headers: options.headers }
+    return Response.json({ status: 'ok', accepted: 0 })
+  })(req, res)
+  return { res, sent }
+}
+
+test('usage stats pass on both cookies, the user agent and Sec-GPC, no address',
+  async () => {
+    const { res, sent } = await runUsageStats('events', { 'sec-gpc': '1' })
+    assert.equal(res.status, 200)
+    const railway = 'https://unemployedgpt-production.up.railway.app'
+    assert.equal(sent.target, railway + '/api/events')
+    assert.equal(sent.headers.cookie,
+      '__Host-session=' + 'c'.repeat(64) + '; __Host-visitor=' + 'd'.repeat(64))
+    assert.equal(sent.headers['user-agent'], 'Mozilla/5.0 (Macintosh) Safari/605.1.15')
+    assert.equal(sent.headers['sec-gpc'], '1')
+    assert.equal(sent.headers['x-client-ip'], undefined)
+  })
+
+test('only the usage-stats route passes on the user agent and Sec-GPC', async () => {
+  const { sent } = await runUsageStats('historySave', { 'sec-gpc': '1' })
+  assert.equal(sent.headers['user-agent'], undefined)
+  assert.equal(sent.headers['sec-gpc'], undefined)
+})
+
 test('no proxy secret is sent when none is set; only chat gets the address',
   async () => {
     const { sent } = await runGet('me', {}, () => Response.json({ status: 'ok' }))

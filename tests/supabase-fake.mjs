@@ -22,7 +22,10 @@ export function fakeSupabase({ failingPaths = [] } = {}) {
   const grantedSessions = new Set()
   // Saved chat turns as table rows, by user id.
   const chatTurns = new Map()
-  const counts = { errorBodyReads: 0 }
+  // Usage-stats rows by event_id, and "visitor_key user_id" pairs.
+  const analyticsEvents = new Map()
+  const identityLinks = new Set()
+  const counts = { errorBodyReads: 0, analyticsCleanups: 0 }
 
   function unreadableErrorResponse() {
     const readBody = async () => {
@@ -126,6 +129,21 @@ export function fakeSupabase({ failingPaths = [] } = {}) {
       const limit = Number(searchParams.get('limit'))
       return Response.json((chatTurns.get(userId) ?? []).slice(0, limit))
     }
+    if (pathname === '/rest/v1/analytics_events' && options.method === 'POST') {
+      // on_conflict=event_id with ignore-duplicates: a stored id is skipped.
+      for (const row of body) {
+        if (!analyticsEvents.has(row.event_id)) analyticsEvents.set(row.event_id, row)
+      }
+      return new Response(null, { status: 201 })
+    }
+    if (pathname === '/rest/v1/identity_links' && options.method === 'POST') {
+      for (const row of body) identityLinks.add(row.visitor_key + ' ' + row.user_id)
+      return new Response(null, { status: 201 })
+    }
+    if (pathname === '/rest/v1/rpc/delete_old_analytics_events') {
+      counts.analyticsCleanups++
+      return Response.json(0)
+    }
     throw new Error('Unexpected request to ' + pathname)
   }
 
@@ -145,6 +163,6 @@ export function fakeSupabase({ failingPaths = [] } = {}) {
 
   return {
     client, requests, sessions, freeCounts, balances, ledger, chatTurns, counts,
-    seedSession
+    analyticsEvents, identityLinks, seedSession
   }
 }

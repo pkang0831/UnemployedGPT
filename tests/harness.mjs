@@ -58,6 +58,8 @@ export function bootApp({
   writeFailsFor = [],
   claude = null,
   account = null,
+  analytics = null,
+  referrer = '',
   // Apps that share storage in one test need ids that do not collide.
   idPrefix = 'id-'
 } = {}) {
@@ -74,6 +76,7 @@ export function bootApp({
   const elementsBySelector = new Map()
   const fakeDocument = {
     hidden: false,
+    referrer,
     documentElement: fakeElement(),
     body: fakeElement(),
     createElement: () => fakeCreatedElement(),
@@ -122,7 +125,8 @@ export function bootApp({
     },
     clearTimeout(timerId) { pendingTimers.delete(timerId) },
     claude,
-    account
+    account,
+    analytics
   })
 
   function clickLatestButton(title) {
@@ -179,6 +183,10 @@ export function bootApp({
     logOut() {
       clickToolbarButton('#settings')
       return clickLatestButton('Log out')
+    },
+    clickSettingsItem(title) {
+      clickToolbarButton('#settings')
+      return clickLatestButton(title)
     },
     buyCredits() {
       clickToolbarButton('#settings')

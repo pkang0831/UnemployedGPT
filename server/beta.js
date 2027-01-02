@@ -45,10 +45,12 @@ button{background:#ff9463;color:#191915;font-weight:bold;cursor:pointer}
 small{letter-spacing:.12em}p{word-break:keep-all}</style>
 <small>UNEMPLOYEDGPT / PRIVATE BETA</small><h1>Who let you in?</h1>
 <p>Claude chats send your message, up to six previous exchanges and character settings to
-Anthropic. Temporary chats stay local. Regular history, votes and usage events stay in this browser.
+Anthropic. Temporary chats stay local. Regular history and votes stay in this
+browser; usage stats without any text go to our server (turn them off in Settings).
 Use a private window on shared devices. Comedy only. Avoid sensitive information.</p>
 <p lang="ko">Claude 대화에서는 현재 메시지, 이전 문답 최대 6개와 캐릭터 설정을 Anthropic으로 보내요.
-임시 채팅은 로컬에서만 처리해요. 일반 기록과 투표, 사용 이벤트는 이 브라우저에 남아요.
+임시 채팅은 로컬에서만 처리해요. 일반 기록과 투표는 이 브라우저에 남고, 글 내용 없는 사용
+통계는 서버로 가요(설정에서 끌 수 있어요).
 공용 기기에선 비공개 창을 사용하고 민감한 내용은 입력하지 마세요. 코미디 전용 앱이에요.</p>
 <form method="post" action="/join"><label>Invite code · 초대 코드
 <input type="password" name="code" maxlength="128" required autocomplete="off"></label>
