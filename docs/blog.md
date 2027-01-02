@@ -58,13 +58,9 @@ Global Privacy Control rules.
 
 - No migration, no environment variable, no Railway change is needed. Vercel serves the
   files. `dev.mjs` changes only what the local and Railway servers serve directly.
-- The branch is based on `feature/share-links` (PR #13), because it uses `/og.png` and
-  the reformatted `vercel.json` from there. Merge it after PR #13. Then a Vercel
-  production deploy from `main` publishes it.
+- Merge to `main` through the pull request; a Vercel production deploy from `main` then
+  publishes the pages. They use `/og.png`, which shipped with PR #13.
 - Rollback: redeploy the previous Vercel production deployment.
-- If PR #13 is held: rebase onto `main`. Expect two small conflicts, in `vercel.json` (add
-  the four rewrites) and in the `types` / `pageFiles` maps of `dev.mjs`. `/og.png` then
-  has to come along from PR #13.
 - The global `Cache-Control: private, no-store` header also applies to these pages. It
   is fine for now. Relaxing it for `/blog/*`, `/useless-ai`, `/robots.txt` and
   `/sitemap.xml` would be a separate change.
