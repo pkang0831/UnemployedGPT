@@ -61,13 +61,20 @@ export async function requestClaudeReply({
   model = DEFAULT_CLAUDE_MODEL,
   system,
   messages,
+  // The prompt's structured answer (claude-prompt.js RESPONSE_FORMAT). With
+  // it, the reply is the candidate the model picked and plan holds the move,
+  // the pick and the candidate count, never the candidates' text.
+  responseFormat = null,
   signal,
   fetchImpl = fetch
 }) {
+  const outputConfig = responseFormat
+    ? { effort: EFFORT, format: responseFormat }
+    : { effort: EFFORT }
   const requestBody = {
     model,
     max_tokens: MAX_TOKENS,
-    output_config: { effort: EFFORT },
+    output_config: outputConfig,
     system,
     messages
   }
@@ -97,7 +104,7 @@ export async function requestClaudeReply({
   } catch {
     return { outcome: signal?.aborted ? 'aborted' : 'bad_response' }
   }
-  const result = readMessage(message, model)
+  const result = readMessage(message, model, Boolean(responseFormat))
   result.usage = readUsage(message?.usage)
   return result
 }
@@ -105,7 +112,7 @@ export async function requestClaudeReply({
 // Only text blocks are read: a response can start with thinking blocks.
 // model is the one the response names (it prices the usage), else the one
 // that was asked for.
-function readMessage(message, requestedModel) {
+function readMessage(message, requestedModel, expectsPlan) {
   const hasModelName =
     typeof message?.model === 'string' && MODEL_NAME_PATTERN.test(message.model)
   const model = hasModelName ? message.model : requestedModel
@@ -119,8 +126,46 @@ function readMessage(message, requestedModel) {
   const textParts = message.content
     .filter(block => block?.type === 'text' && typeof block.text === 'string')
     .map(block => block.text)
+  let text = textParts.join(' ')
+  let plan = null
+  if (expectsPlan) {
+    const picked = readPlan(text)
+    if (!picked) return { outcome: 'bad_response', model }
+    ;({ reply: text, plan } = picked)
+  }
   // One line: the share card wraps on spaces and cannot draw line breaks.
-  const reply = textParts.join(' ').replace(/\s+/g, ' ').trim()
+  const reply = text.replace(/\s+/g, ' ').trim()
   if (!reply) return { outcome: 'empty', model }
-  return { outcome: 'text', reply, model }
+  const result = { outcome: 'text', reply, model }
+  if (plan) result.plan = plan
+  return result
+}
+
+const COMEDY_MOVES = [
+  'land_it', 'bait', 'deadpan', 'deflect', 'self_deprecate', 'character_reaction',
+  'literal', 'complicity', 'callback_escalate', 'plain'
+]
+
+// The picked candidate and the plan, or null when the JSON is not what the
+// format asked for. A broken answer is never guessed at.
+function readPlan(text) {
+  let answer
+  try {
+    answer = JSON.parse(text)
+  } catch {
+    return null
+  }
+  const candidates = answer?.candidates
+  const hasCandidates = Array.isArray(candidates) && candidates.length > 0 &&
+    candidates.every(candidate => typeof candidate === 'string')
+  const hasMove = COMEDY_MOVES.includes(answer?.move) &&
+    typeof answer.already_setup === 'boolean'
+  if (!hasCandidates || !hasMove) return null
+  const pick = answer.pick
+  if (!Number.isInteger(pick) || pick < 0 || pick >= candidates.length) return null
+  return {
+    reply: candidates[pick],
+    plan: { move: answer.move, alreadySetup: answer.already_setup, pick,
+      candidateCount: candidates.length }
+  }
 }

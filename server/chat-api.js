@@ -7,7 +7,7 @@
 import { isUrgentMessage } from '../dist/safety.js'
 import { isPassSignal } from '../dist/model.js'
 import { MOODS, PERSONAS } from '../dist/content.js'
-import { buildSystemPrompt, PROMPT_VERSION } from './claude-prompt.js'
+import { buildSystemPrompt, PROMPT_VERSION, RESPONSE_FORMAT } from './claude-prompt.js'
 import { ALLOWED_CLAUDE_MODELS, DEFAULT_CLAUDE_MODEL } from './anthropic.js'
 import { planReservation, usageRecord } from './cost.js'
 import { priceUsage } from './meter.js'
@@ -236,9 +236,11 @@ export function createChatApi({
         model,
         system,
         messages: chatRequest.messages,
+        responseFormat: RESPONSE_FORMAT,
         signal: abortController.signal
       })
       details.answeredModel = result.model ?? null
+      if (result.plan) details.plan = result.plan
       details.upstreamMs = now() - startedAt
       const page = toPageResult(result, timedOut)
       return { page, result, latencyMs: details.upstreamMs }
@@ -271,6 +273,10 @@ function chatLogLine(statusCode, body, details) {
   if (details.messageCount) parts.push(`${details.messageCount} messages`)
   if (details.upstreamMs !== undefined) parts.push(`${details.upstreamMs} ms`)
   if (details.record?.usage) parts.push(usageLogText(details.record))
+  if (details.plan) {
+    const { move, pick, candidateCount } = details.plan
+    parts.push(`move=${move} pick=${pick + 1}/${candidateCount}`)
+  }
   if (details.payment) parts.push('paid by ' + details.payment)
   if (details.settleFailed) parts.push('not recorded')
   return parts.join(' · ')

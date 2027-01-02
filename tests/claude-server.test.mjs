@@ -147,6 +147,8 @@ describe('Claude API: a good request', () => {
     assert.ok(system.includes('ChatWTF'))
     assert.ok(system.includes('Language hint: English'))
     assert.ok(system.includes('output exactly PASS'))
+    assert.ok(system.includes('Land it now'))
+    assert.equal(upstreamCalls[0].responseFormat.type, 'json_schema')
     assert.ok(!system.includes('stop joking'))
   })
 
@@ -699,5 +701,18 @@ describe('prices', () => {
     assert.deepEqual([priced.costNanoUsd, priced.priceNanoUsd], [10, 15])
     const odd = worstCaseCost('claude-haiku-5-5', 1, 0)
     assert.deepEqual(odd, { costNanoUsd: 100, priceNanoUsd: 150 })
+  })
+})
+
+describe('prompt v6 plan in the log', () => {
+  test('the log line names the move and the pick, never the candidates', async () => {
+    const plan = { move: 'land_it', alreadySetup: true, pick: 1, candidateCount: 3 }
+    const { port, logLines } = await startChatServer({
+      replyWith: () => ({ ...textResult('fine, one line'), plan })
+    })
+    const answer = await sendRequest(port, { body: chatBody() })
+    assert.equal(answer.body.status, 'replied')
+    assert.match(logLines.at(-1), / · move=land_it pick=2\/3( · |$)/)
+    assert.ok(!logLines.at(-1).includes('fine, one line'))
   })
 })
