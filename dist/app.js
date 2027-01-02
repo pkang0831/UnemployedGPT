@@ -27,7 +27,9 @@ import {
 } from './storage.js'
 import { createEventLog } from './events.js'
 import { createSilentTracker, createTracker } from './analytics.js'
-import { readCampaign, readReferrerHost, readShareId } from './analytics-schema.js'
+import {
+  CAMPAIGN_QUERY_NAMES, readCampaign, readCampaignDetails, readReferrerHost, readShareId
+} from './analytics-schema.js'
 import { findShareKey, forgetShareKey, rememberShareKey } from './share-keys.js'
 import { APP_VERSION } from './version.js'
 import { containsHangul } from './text.js'
@@ -1510,13 +1512,15 @@ export function startApp({
   function trackLanding({ isReturnFromLoginOrPayment }) {
     if (!serverTakesUsageStats()) return
     const campaign = readCampaign(window.location.search)
+    const campaignDetails = readCampaignDetails(window.location.search)
     const referrerHost = isReturnFromLoginOrPayment
       ? null
       : readReferrerHost(document.referrer, window.location.hostname)
     // "Ask it yourself" on a share page: the visit came through that share.
     const shareId = readShareId(window.location.search)
     const shareProperties = shareId ? { shareId, page: 'app' } : {}
-    trackUsage('landing_viewed', { referrerHost, ...campaign, ...shareProperties })
+    trackUsage('landing_viewed',
+      { referrerHost, ...campaign, ...campaignDetails, ...shareProperties })
     removeCampaignFromAddress()
   }
 
@@ -1552,8 +1556,8 @@ export function startApp({
 
   function removeCampaignFromAddress() {
     const query = new URLSearchParams(window.location.search)
-    const campaignNames =
-      [...query.keys()].filter(name => name.startsWith('utm_') || name === 's')
+    const campaignNames = [...query.keys()].filter(name =>
+      name.startsWith('utm_') || CAMPAIGN_QUERY_NAMES.includes(name))
     if (campaignNames.length === 0) return
     campaignNames.forEach(name => query.delete(name))
     const remainingQuery = query.toString()
