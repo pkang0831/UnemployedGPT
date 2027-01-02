@@ -177,9 +177,9 @@ begin
   if p_reserved_cost_nano_usd < 0 or p_held_credit_nano_usd < 0 then
     raise exception 'Reservations are not negative';
   end if;
-  -- One reservation at a time across every server, so concurrent requests
-  -- cannot pass a budget or spend the same credit together.
-  perform pg_advisory_xact_lock(hashtext('public.reserve_reply'));
+  -- One reservation or settlement at a time across every server, so
+  -- concurrent requests cannot pass a budget or spend the same credit together.
+  perform pg_advisory_xact_lock(hashtext('public.reply_money'));
 
   if not (select claude_enabled from public.cost_controls where id = 1) then
     return 'paused';
@@ -310,6 +310,9 @@ declare
   budget_spent bigint;
   step smallint;
 begin
+  -- The same lock as reserve_reply: concurrent settlements would each miss
+  -- the other's cost and could both skip a budget alert.
+  perform pg_advisory_xact_lock(hashtext('public.reply_money'));
   if exists (select 1 from public.usage_records where request_id = p_request_id) then
     return jsonb_build_object('creditsNanoUsd', null, 'alerts', alerts);
   end if;

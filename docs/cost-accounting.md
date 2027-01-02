@@ -29,7 +29,8 @@ Money is integer nano-US-dollars (1 USD = 1,000,000,000) everywhere.
 4. The request goes to Anthropic. `anthropic.js` returns the token counts
    whenever a response body was read, shown or not.
 5. `cost.js usageRecord` prices the real usage (`meter.js`) and
-   `settle_reply` (SQL):
+   `settle_reply` (SQL), under the same lock, so concurrent settlements never miss
+   each other's cost when they check the budget steps:
    - stores one `usage_records` row.
    - charges a shown credit reply `min(price, balance)`. The last reply of a
      balance is allowed, the balance stops at 0, and the rest is recorded as
