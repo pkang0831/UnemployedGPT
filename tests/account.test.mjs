@@ -667,6 +667,53 @@ describe('account history stays with its account', () => {
     assert.deepEqual(server.savedTurnIds(ALICE), [turnId])
   })
 
+  test('when even the last upload fails, logging out waits, losing nothing',
+    async () => {
+      const server = fakeAccountServer()
+      const storage = new Map()
+      server.setUploadsWork(false)
+      const account = server.clientFor(ALICE)
+      const address = fakeAddress()
+      const alice = bootApp({
+        storage, idPrefix: 'alice-', account,
+        browserWindow: { location: address.location, history: address.history }
+      })
+      await alice.waitForAccount()
+      await alice.send('do my homework')
+      await uploadsSettle()
+
+      await alice.logOut()
+      assert.equal(account.calls.logOuts, 0)
+      assert.equal(alice.historyLength(), 1)
+      assert.equal(alice.toast(),
+        "Some chats aren't in your account yet, so you're still logged in. Try again.")
+
+      server.setUploadsWork(true)
+      await alice.logOut()
+      assert.equal(account.calls.logOuts, 1)
+      assert.equal(server.savedTurnIds(ALICE).length, 1)
+    })
+
+  test('a turn sent while the history is still loading is kept', async () => {
+    const server = fakeAccountServer()
+    const account = server.clientFor(ALICE)
+    let answerHistory
+    account.fetchHistory = () => new Promise(resolve => { answerHistory = resolve })
+    const address = fakeAddress()
+    const alice = bootApp({
+      idPrefix: 'alice-', account,
+      browserWindow: { location: address.location, history: address.history }
+    })
+    while (!answerHistory) await uploadsSettle()
+
+    await alice.send('do my homework')
+    await uploadsSettle()
+    answerHistory([])
+    await alice.waitForAccount()
+
+    assert.equal(alice.historyLength(), 1)
+  })
+
   test('turns made while logged out still join the account at login', async () => {
     const server = fakeAccountServer()
     const storage = new Map()
