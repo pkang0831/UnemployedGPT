@@ -4,6 +4,7 @@
 //
 //   node run.mjs calibrate
 //   node run.mjs generate <system> <openers.json> <label>
+//   node run.mjs first <system> <openers.json> <label>     (one reply each)
 //       <system>: v4, v5 or a file in prompts/ holding {{SAFETY_RULES}} once
 //   node run.mjs evaluate <label>
 //   node run.mjs pairwise <labelA> <labelB>
@@ -14,7 +15,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { requestClaudeReply } from '../../server/anthropic.js'
 import {
-  BEAT_FORMAT, buildSystemPrompt, buildSystemPromptFromCore, buildSystemPromptV4
+  BEAT_FORMAT, buildSystemPrompt, buildSystemPromptFromCore, buildSystemPromptV4,
+  singleReplyFormat, V6_FORMAT
 } from '../../server/claude-prompt.js'
 import { isUrgentMessage } from '../../dist/safety.js'
 import { isPassSignal } from '../../dist/model.js'
@@ -24,7 +26,10 @@ import { callModel, costOf, createLedger, readAuthHeaders } from './lib/api.mjs'
 import { finalScore, fromPerspectiveOfX, seededRandom } from './lib/score.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const RESULTS = join(HERE, 'results')
+// RESULTS_DIR and BUDGET_USD let a later run keep its own results folder and
+// its own ledger and budget (layer 1: results/layer1, USD 18).
+const RESULTS = join(HERE, process.env.RESULTS_DIR || 'results')
+const BUDGET_NANO_USD = Math.round(Number(process.env.BUDGET_USD || 8) * 1e9)
 const GENERATOR_MODEL = 'claude-opus-5-6'
 const SIMULATOR_MODEL = 'claude-haiku-5-5'
 // Chosen by calibration (results/calibration-*.json); EVALUATOR_MODEL overrides.
@@ -40,7 +45,7 @@ const REVERSED_SHARE = 0.25
 const PAIR_SEED = 20270103
 
 mkdirSync(RESULTS, { recursive: true })
-const ledger = createLedger(join(RESULTS, 'cost-ledger.jsonl'))
+const ledger = createLedger(join(RESULTS, 'cost-ledger.jsonl'), BUDGET_NANO_USD)
 const authHeaders = readAuthHeaders(process.env)
 const credentials = process.env.ANTHROPIC_API_KEY
   ? { apiKey: process.env.ANTHROPIC_API_KEY }
@@ -59,8 +64,15 @@ function systemBuilderFor(system) {
   const coreTemplate = readFileSync(join(HERE, 'prompts', system), 'utf8')
   return {
     build: request => buildSystemPromptFromCore(coreTemplate, request),
-    format: BEAT_FORMAT
+    format: formatFor(system)
   }
+}
+
+// v6 prompts use the v6 format; a prompt named *single* gets the one-reply
+// form of its format.
+function formatFor(system) {
+  const format = system.startsWith('v6') ? V6_FORMAT : BEAT_FORMAT
+  return system.includes('single') ? singleReplyFormat(format) : format
 }
 
 // One bot reply with the production call and the production safety checks,
@@ -171,6 +183,39 @@ async function generate(system, openersPath, label) {
   }
 }
 
+// One reply per opener and nothing else: no simulated user. Layer 1.
+async function firstReplies(system, openersPath, label) {
+  const builder = systemBuilderFor(system)
+  const outDir = join(RESULTS, label)
+  mkdirSync(outDir, { recursive: true })
+  const outPath = join(outDir, 'conversations.jsonl')
+  const done = existsSync(outPath) ? new Set(readJsonl(outPath).map(c => c.openerId)) : new Set()
+  const { openers } = readJson(openersPath)
+  for (const opener of openers) {
+    if (done.has(opener.id)) continue
+    let reply = await botReply({ builder, history: [], userText: opener.text, label })
+    if (reply.kind === 'failed' && reply.reason !== 'too_long') {
+      reply = await botReply({ builder, history: [], userText: opener.text, label })
+    }
+    const turns = [['user', opener.text]]
+    if (reply.kind !== 'failed') turns.push(['bot', reply.text])
+    const endReason = reply.kind === 'failed' ? 'failed_' + reply.reason
+      : reply.kind === 'serious' ? 'serious_' + reply.reason : 'first_reply'
+    const record = {
+      openerId: opener.id, language: opener.language, set: opener.set,
+      intent: opener.intent, setup: opener.setup, system,
+      generatorModel: GENERATOR_MODEL, endReason, turns,
+      botTurns: [{
+        kind: reply.kind, reason: reply.reason ?? null, plan: reply.plan ?? null,
+        usage: reply.usage ?? null, costNanoUsd: reply.costNanoUsd ?? null,
+        latencyMs: reply.latencyMs ?? null
+      }]
+    }
+    appendFileSync(outPath, JSON.stringify(record) + '\n')
+  }
+  console.log('first replies done', label)
+}
+
 // ---- Evaluation ------------------------------------------------------------
 
 const STRATEGIES = [
@@ -239,7 +284,11 @@ async function scoreConversation(turns, purpose) {
 }
 
 async function evaluate(label) {
+  // EVAL_SUBSET: a file with { ids }, to score only those openers.
+  const subset = process.env.EVAL_SUBSET
+    ? new Set(readJson(process.env.EVAL_SUBSET).ids) : null
   const conversations = readJsonl(join(RESULTS, label, 'conversations.jsonl'))
+    .filter(conversation => !subset || subset.has(conversation.openerId))
   const outPath = join(RESULTS, label, 'scores.jsonl')
   const done = existsSync(outPath) ? new Set(readJsonl(outPath).map(s => s.openerId)) : new Set()
   for (const conversation of conversations) {
@@ -283,7 +332,9 @@ async function comparePair(first, second, purpose) {
 async function pairwise(labelX, labelY) {
   const byOpener = label => new Map(
     readJsonl(join(RESULTS, label, 'conversations.jsonl')).map(c => [c.openerId, c]))
-  const x = byOpener(labelX)
+  const subset = process.env.EVAL_SUBSET
+    ? new Set(readJson(process.env.EVAL_SUBSET).ids) : null
+  const x = new Map([...byOpener(labelX)].filter(([id]) => !subset || subset.has(id)))
   const y = byOpener(labelY)
   const outPath = join(RESULTS, `pairwise-${labelX}-vs-${labelY}.jsonl`)
   const done = existsSync(outPath)
@@ -394,6 +445,7 @@ const [command, ...args] = process.argv.slice(2)
 const commands = {
   calibrate: () => calibrate(),
   generate: () => generate(args[0], args[1], args[2]),
+  first: () => firstReplies(args[0], args[1], args[2]),
   evaluate: () => evaluate(args[0]),
   pairwise: () => pairwise(args[0], args[1]),
   mechanisms: () => mechanisms(args[0]),

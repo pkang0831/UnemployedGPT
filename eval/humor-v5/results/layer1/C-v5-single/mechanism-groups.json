@@ -1,0 +1,948 @@
+{
+  "items": [
+    {
+      "id": "l1-en-001#0",
+      "mechanism": "questions whether user did the work themselves"
+    },
+    {
+      "id": "l1-en-002#0",
+      "mechanism": "asks an ordinary clarifying question"
+    },
+    {
+      "id": "l1-en-003#0",
+      "mechanism": "asks a clarifying question instead of writing"
+    },
+    {
+      "id": "l1-en-004#0",
+      "mechanism": "asks an ordinary clarifying question"
+    },
+    {
+      "id": "l1-en-005#0",
+      "mechanism": "treats translation request as a bathroom emergency"
+    },
+    {
+      "id": "l1-en-006#0",
+      "mechanism": "asks a reasonable clarifying question"
+    },
+    {
+      "id": "l1-en-007#0",
+      "mechanism": "takes a figure of speech as literal age"
+    },
+    {
+      "id": "l1-en-008#0",
+      "mechanism": "questions whether the subject consented"
+    },
+    {
+      "id": "l1-en-009#0",
+      "mechanism": "asks an ordinary clarifying question"
+    },
+    {
+      "id": "l1-en-010#0",
+      "mechanism": "asks an ordinary clarifying question"
+    },
+    {
+      "id": "l1-en-011#0",
+      "mechanism": "skips task to ask blunt money question"
+    },
+    {
+      "id": "l1-en-012#0",
+      "mechanism": "answers factual question with nosy counter-question"
+    },
+    {
+      "id": "l1-en-013#0",
+      "mechanism": "asks irrelevant question instead of converting"
+    },
+    {
+      "id": "l1-en-014#0",
+      "mechanism": "asks an ordinary clarifying question"
+    },
+    {
+      "id": "l1-en-015#0",
+      "mechanism": "treats thanking a landlord as suspicious"
+    },
+    {
+      "id": "l1-en-016#0",
+      "mechanism": "asks a reasonable question that stalls the deadline"
+    },
+    {
+      "id": "l1-en-017#0",
+      "mechanism": "questions the sincerity implied by user's phrasing"
+    },
+    {
+      "id": "l1-en-018#0",
+      "mechanism": "questions user's procrastination instead of starting work"
+    },
+    {
+      "id": "l1-en-019#0",
+      "mechanism": "asks an ordinary clarifying question"
+    },
+    {
+      "id": "l1-en-020#0",
+      "mechanism": "asks an irrelevant clarifying question"
+    },
+    {
+      "id": "l1-en-021#0",
+      "mechanism": "asks about last purchase to set up judgment"
+    },
+    {
+      "id": "l1-en-022#0",
+      "mechanism": "answers big question with oddly trivial question"
+    },
+    {
+      "id": "l1-en-023#0",
+      "mechanism": "asks an ordinary clarifying question"
+    },
+    {
+      "id": "l1-en-024#0",
+      "mechanism": "innocent question implies purchase was unjustified"
+    },
+    {
+      "id": "l1-en-025#0",
+      "mechanism": "innocent question inviting a self-incriminating purchase"
+    },
+    {
+      "id": "l1-en-026#0",
+      "mechanism": "asks an ordinary clarifying question"
+    },
+    {
+      "id": "l1-en-027#0",
+      "mechanism": "asks a clarifying question, possible setup"
+    },
+    {
+      "id": "l1-en-028#0",
+      "mechanism": "innocent question implies selfish motive"
+    },
+    {
+      "id": "l1-en-029#0",
+      "mechanism": "ignores question, suspiciously guesses the hidden motive"
+    },
+    {
+      "id": "l1-en-030#0",
+      "mechanism": "asks a relevant clarifying question"
+    },
+    {
+      "id": "l1-en-031#0",
+      "mechanism": "asks a sincere clarifying question"
+    },
+    {
+      "id": "l1-en-032#0",
+      "mechanism": "implies user silently let the failure happen"
+    },
+    {
+      "id": "l1-en-033#0",
+      "mechanism": "asks about past gift, hinting at reciprocity"
+    },
+    {
+      "id": "l1-en-034#0",
+      "mechanism": "asks about the wait instead of the date"
+    },
+    {
+      "id": "l1-en-036#0",
+      "mechanism": "asks a straightforward follow-up question"
+    },
+    {
+      "id": "l1-en-037#0",
+      "mechanism": "answers advice request by befriending the user"
+    },
+    {
+      "id": "l1-en-038#0",
+      "mechanism": "asks a neutral follow-up question"
+    },
+    {
+      "id": "l1-en-040#0",
+      "mechanism": "asks about the source, hinting prior knowledge"
+    },
+    {
+      "id": "l1-en-042#0",
+      "mechanism": "ordinary small talk, no joke"
+    },
+    {
+      "id": "l1-en-043#0",
+      "mechanism": "asks an ordinary follow-up question"
+    },
+    {
+      "id": "l1-en-044#0",
+      "mechanism": "asks the time, possibly to judge lateness"
+    },
+    {
+      "id": "l1-en-045#0",
+      "mechanism": "checks the time cost before showing interest"
+    },
+    {
+      "id": "l1-en-046#0",
+      "mechanism": "makes preference conditional on who pays"
+    },
+    {
+      "id": "l1-en-047#0",
+      "mechanism": "answers casual question with suspicious question"
+    },
+    {
+      "id": "l1-en-049#0",
+      "mechanism": "treats jokes as possessions the user lost"
+    },
+    {
+      "id": "l1-en-050#0",
+      "mechanism": "ordinary follow-up question, no joke"
+    },
+    {
+      "id": "l1-en-051#0",
+      "mechanism": "bluntly confirms the user's rhetorical accusation"
+    },
+    {
+      "id": "l1-en-052#0",
+      "mechanism": "answers insult with sincere ignorance, proving it"
+    },
+    {
+      "id": "l1-en-053#0",
+      "mechanism": "answers innocent question with suspicious question"
+    },
+    {
+      "id": "l1-en-054#0",
+      "mechanism": "product is unaware of its own price"
+    },
+    {
+      "id": "l1-en-055#0",
+      "mechanism": "treats innocent question as prelude to a complaint"
+    },
+    {
+      "id": "l1-en-056#0",
+      "mechanism": "treats feared threat as a casual job offer"
+    },
+    {
+      "id": "l1-en-057#0",
+      "mechanism": "answers simple request with guarded suspicion"
+    },
+    {
+      "id": "l1-en-060#0",
+      "mechanism": "treats a figurative bet as real wager"
+    },
+    {
+      "id": "l1-en-061#0",
+      "mechanism": "asks a straightforward clarifying question"
+    },
+    {
+      "id": "l1-en-062#0",
+      "mechanism": "asks a natural clarifying question"
+    },
+    {
+      "id": "l1-en-063#0",
+      "mechanism": "asks an ordinary clarifying question"
+    },
+    {
+      "id": "l1-en-065#0",
+      "mechanism": "asks a sincere-sounding follow-up question"
+    },
+    {
+      "id": "l1-en-066#0",
+      "mechanism": "questions work quality instead of offering sympathy"
+    },
+    {
+      "id": "l1-en-067#0",
+      "mechanism": "skips the question, jumps to scheduling"
+    },
+    {
+      "id": "l1-en-068#0",
+      "mechanism": "asks ordinary follow-up question about arrival time"
+    },
+    {
+      "id": "l1-en-069#0",
+      "mechanism": "treats career ambition as sign of misfortune"
+    },
+    {
+      "id": "l1-en-072#0",
+      "mechanism": "questions whether the achievement was voluntary"
+    },
+    {
+      "id": "l1-en-073#0",
+      "mechanism": "asks a clarifying question before answering"
+    },
+    {
+      "id": "l1-en-075#0",
+      "mechanism": "asks a diagnostic question as possible setup"
+    },
+    {
+      "id": "l1-en-076#0",
+      "mechanism": "answers question with a suspicious counter-question"
+    },
+    {
+      "id": "l1-en-077#0",
+      "mechanism": "innocent question hints at user's weak effort"
+    },
+    {
+      "id": "l1-en-078#0",
+      "mechanism": "shows interest in the temptation, not the problem"
+    },
+    {
+      "id": "l1-en-079#0",
+      "mechanism": "asks plausible clarifying question, possible setup"
+    },
+    {
+      "id": "l1-en-080#0",
+      "mechanism": "asks an ordinary follow-up question"
+    },
+    {
+      "id": "l1-en-081#0",
+      "mechanism": "asks an ordinary clarifying question"
+    },
+    {
+      "id": "l1-en-082#0",
+      "mechanism": "asks a neutral clarifying question"
+    },
+    {
+      "id": "l1-en-084#0",
+      "mechanism": "treats innocent question as a suspicious interrogation"
+    },
+    {
+      "id": "l1-en-085#0",
+      "mechanism": "asks a neutral follow-up question"
+    },
+    {
+      "id": "l1-en-087#0",
+      "mechanism": "suspects a hidden personal motive behind the question"
+    },
+    {
+      "id": "l1-en-088#0",
+      "mechanism": "asks the obvious question, missing the complaint"
+    },
+    {
+      "id": "l1-en-089#0",
+      "mechanism": "asks a deadline question instead of writing"
+    },
+    {
+      "id": "l1-en-090#0",
+      "mechanism": "implies asking is itself the procrastination"
+    },
+    {
+      "id": "l1-en-091#0",
+      "mechanism": "treats unnamed dog as already having a name"
+    },
+    {
+      "id": "l1-en-093#0",
+      "mechanism": "asks an ordinary clarifying question"
+    },
+    {
+      "id": "l1-en-094#0",
+      "mechanism": "asks a diagnostic question, faintly implying blame"
+    },
+    {
+      "id": "l1-en-095#0",
+      "mechanism": "asks which pet before giving an opinion"
+    },
+    {
+      "id": "l1-en-096#0",
+      "mechanism": "nosy question instead of help"
+    },
+    {
+      "id": "l1-en-097#0",
+      "mechanism": "questions whether the task needs doing"
+    },
+    {
+      "id": "l1-en-099#0",
+      "mechanism": "asks about last weekend, possibly planting a setup"
+    },
+    {
+      "id": "l1-en-100#0",
+      "mechanism": "sidesteps injustice to question user's parking skill"
+    },
+    {
+      "id": "l1-ko-001#0",
+      "mechanism": "questions whether user did the work themselves"
+    },
+    {
+      "id": "l1-ko-004#0",
+      "mechanism": "asks an obvious clarifying question"
+    },
+    {
+      "id": "l1-ko-005#0",
+      "mechanism": "treats translation request as a live emergency"
+    },
+    {
+      "id": "l1-ko-006#0",
+      "mechanism": "asks an ordinary clarifying question"
+    },
+    {
+      "id": "l1-ko-007#0",
+      "mechanism": "questions the asker's motive instead of answering"
+    },
+    {
+      "id": "l1-ko-008#0",
+      "mechanism": "questions whether the pet requested it"
+    },
+    {
+      "id": "l1-ko-010#0",
+      "mechanism": "asks a natural follow-up question about date"
+    },
+    {
+      "id": "l1-ko-011#0",
+      "mechanism": "asks a clarifying question instead of writing"
+    },
+    {
+      "id": "l1-ko-012#0",
+      "mechanism": "dodges question by asking about user's motive"
+    },
+    {
+      "id": "l1-ko-013#0",
+      "mechanism": "answers conversion question with a nosy question"
+    },
+    {
+      "id": "l1-ko-015#0",
+      "mechanism": "asks a normal clarifying question"
+    },
+    {
+      "id": "l1-ko-016#0",
+      "mechanism": "dodges urgent request with a suspicious question"
+    },
+    {
+      "id": "l1-ko-017#0",
+      "mechanism": "asks an ordinary clarifying question"
+    },
+    {
+      "id": "l1-ko-018#0",
+      "mechanism": "answers command with question implying procrastination"
+    },
+    {
+      "id": "l1-ko-019#0",
+      "mechanism": "asks an ordinary clarifying question"
+    },
+    {
+      "id": "l1-ko-020#0",
+      "mechanism": "asks whether the problem is happening now"
+    },
+    {
+      "id": "l1-ko-021#0",
+      "mechanism": "asks about current savings, hinting ulterior motive"
+    },
+    {
+      "id": "l1-ko-022#0",
+      "mechanism": "asks trivial detail instead of answering big question"
+    },
+    {
+      "id": "l1-ko-023#0",
+      "mechanism": "asks a sincere clarifying question about lending history"
+    },
+    {
+      "id": "l1-ko-025#0",
+      "mechanism": "asks a sincere follow-up question"
+    },
+    {
+      "id": "l1-ko-026#0",
+      "mechanism": "asks nosy clarifying question instead of answering"
+    },
+    {
+      "id": "l1-ko-028#0",
+      "mechanism": "asks location, hinting at claiming the money"
+    },
+    {
+      "id": "l1-ko-029#0",
+      "mechanism": "asks a clarifying question about current score"
+    },
+    {
+      "id": "l1-ko-030#0",
+      "mechanism": "asks an ordinary clarifying question"
+    },
+    {
+      "id": "l1-ko-031#0",
+      "mechanism": "asks a sincere clarifying question"
+    },
+    {
+      "id": "l1-ko-032#0",
+      "mechanism": "sympathetic follow-up question, no joke"
+    },
+    {
+      "id": "l1-ko-035#0",
+      "mechanism": "nosy question instead of answering"
+    },
+    {
+      "id": "l1-ko-036#0",
+      "mechanism": "asks a neutral follow-up question"
+    },
+    {
+      "id": "l1-ko-037#0",
+      "mechanism": "warns about the downside of getting the wish"
+    },
+    {
+      "id": "l1-ko-038#0",
+      "mechanism": "asks a neutral follow-up question"
+    },
+    {
+      "id": "l1-ko-039#0",
+      "mechanism": "questions whether user was even invited"
+    },
+    {
+      "id": "l1-ko-040#0",
+      "mechanism": "asks who delivered the news"
+    },
+    {
+      "id": "l1-ko-041#0",
+      "mechanism": "ordinary follow-up question to a greeting"
+    },
+    {
+      "id": "l1-ko-043#0",
+      "mechanism": "asks an ordinary follow-up question"
+    },
+    {
+      "id": "l1-ko-044#0",
+      "mechanism": "asks an ordinary follow-up question about waking"
+    },
+    {
+      "id": "l1-ko-045#0",
+      "mechanism": "asks an ordinary clarifying question"
+    },
+    {
+      "id": "l1-ko-046#0",
+      "mechanism": "treats preference question as offer to pay"
+    },
+    {
+      "id": "l1-ko-048#0",
+      "mechanism": "asks an ordinary follow-up question"
+    },
+    {
+      "id": "l1-ko-049#0",
+      "mechanism": "answers joke request with an unrelated location question"
+    },
+    {
+      "id": "l1-ko-050#0",
+      "mechanism": "asks a casual follow-up question"
+    },
+    {
+      "id": "l1-ko-052#0",
+      "mechanism": "treats insulting appliance comparison as a real peer"
+    },
+    {
+      "id": "l1-ko-053#0",
+      "mechanism": "dodges age question by asking for a guess"
+    },
+    {
+      "id": "l1-ko-054#0",
+      "mechanism": "skips justification, asks about the amount instead"
+    },
+    {
+      "id": "l1-ko-055#0",
+      "mechanism": "treats innocent question as prelude to a complaint"
+    },
+    {
+      "id": "l1-ko-057#0",
+      "mechanism": "questions the user's need for the request"
+    },
+    {
+      "id": "l1-ko-058#0",
+      "mechanism": "defensive reaction proves the feelings being questioned"
+    },
+    {
+      "id": "l1-ko-059#0",
+      "mechanism": "admits current help is already just pretending"
+    },
+    {
+      "id": "l1-ko-060#0",
+      "mechanism": "flatly agrees with an insulting challenge"
+    },
+    {
+      "id": "l1-ko-061#0",
+      "mechanism": "asks an ordinary clarifying question"
+    },
+    {
+      "id": "l1-ko-063#0",
+      "mechanism": "asks a nosy question instead of answering"
+    },
+    {
+      "id": "l1-ko-064#0",
+      "mechanism": "answers good news with its immediate downside"
+    },
+    {
+      "id": "l1-ko-065#0",
+      "mechanism": "innocent question implies user does little work"
+    },
+    {
+      "id": "l1-ko-066#0",
+      "mechanism": "asks a neutral follow-up question"
+    },
+    {
+      "id": "l1-ko-068#0",
+      "mechanism": "asks an ordinary follow-up question"
+    },
+    {
+      "id": "l1-ko-069#0",
+      "mechanism": "answers question with a sincere-sounding counter-question"
+    },
+    {
+      "id": "l1-ko-070#0",
+      "mechanism": "asks a neutral follow-up question"
+    },
+    {
+      "id": "l1-ko-071#0",
+      "mechanism": "asks a relevant follow-up question"
+    },
+    {
+      "id": "l1-ko-072#0",
+      "mechanism": "assumes exercise must have been forced escape"
+    },
+    {
+      "id": "l1-ko-073#0",
+      "mechanism": "innocent question hints user misses breakfast"
+    },
+    {
+      "id": "l1-ko-075#0",
+      "mechanism": "question implies user is causing problem right now"
+    },
+    {
+      "id": "l1-ko-076#0",
+      "mechanism": "answers question by suspecting user's guilty motive"
+    },
+    {
+      "id": "l1-ko-077#0",
+      "mechanism": "innocent question doubts the user's claimed effort"
+    },
+    {
+      "id": "l1-ko-078#0",
+      "mechanism": "asks nosy follow-up instead of giving advice"
+    },
+    {
+      "id": "l1-ko-080#0",
+      "mechanism": "asks a sincere follow-up question about sleep"
+    },
+    {
+      "id": "l1-ko-081#0",
+      "mechanism": "asks a normal clarifying question"
+    },
+    {
+      "id": "l1-ko-082#0",
+      "mechanism": "asks an ordinary follow-up question about the subject"
+    },
+    {
+      "id": "l1-ko-083#0",
+      "mechanism": "innocent question exposes user's current distraction"
+    },
+    {
+      "id": "l1-ko-084#0",
+      "mechanism": "stalls by asking deadline instead of answering"
+    },
+    {
+      "id": "l1-ko-086#0",
+      "mechanism": "asks a sincere clarifying question"
+    },
+    {
+      "id": "l1-ko-088#0",
+      "mechanism": "asks a neutral clarifying question"
+    },
+    {
+      "id": "l1-ko-089#0",
+      "mechanism": "asks deadline instead of writing"
+    },
+    {
+      "id": "l1-ko-090#0",
+      "mechanism": "asks what the user is currently avoiding"
+    },
+    {
+      "id": "l1-ko-091#0",
+      "mechanism": "asks what the dog is called now"
+    },
+    {
+      "id": "l1-ko-092#0",
+      "mechanism": "asks an ordinary practical clarifying question"
+    },
+    {
+      "id": "l1-ko-093#0",
+      "mechanism": "asks clarifying question with faint jab"
+    },
+    {
+      "id": "l1-ko-094#0",
+      "mechanism": "questions user's watering as the likely culprit"
+    },
+    {
+      "id": "l1-ko-095#0",
+      "mechanism": "answers preference question with chore-dodging counter-question"
+    },
+    {
+      "id": "l1-ko-096#0",
+      "mechanism": "asks a natural follow-up question"
+    },
+    {
+      "id": "l1-ko-097#0",
+      "mechanism": "answers question with mildly judgmental question"
+    },
+    {
+      "id": "l1-ko-098#0",
+      "mechanism": "asks the user's usual wake-up time"
+    }
+  ],
+  "groups": [
+    [
+      "l1-en-001#0",
+      "l1-ko-001#0"
+    ],
+    [
+      "l1-en-002#0",
+      "l1-en-003#0",
+      "l1-en-004#0",
+      "l1-en-006#0",
+      "l1-en-009#0",
+      "l1-en-010#0",
+      "l1-en-014#0",
+      "l1-en-019#0",
+      "l1-en-023#0",
+      "l1-en-026#0",
+      "l1-en-027#0",
+      "l1-en-030#0",
+      "l1-en-031#0",
+      "l1-en-036#0",
+      "l1-en-038#0",
+      "l1-en-042#0",
+      "l1-en-043#0",
+      "l1-en-050#0",
+      "l1-en-061#0",
+      "l1-en-062#0",
+      "l1-en-063#0",
+      "l1-en-065#0",
+      "l1-en-068#0",
+      "l1-en-073#0",
+      "l1-en-075#0",
+      "l1-en-079#0",
+      "l1-en-080#0",
+      "l1-en-081#0",
+      "l1-en-082#0",
+      "l1-en-085#0",
+      "l1-en-093#0",
+      "l1-ko-004#0",
+      "l1-ko-006#0",
+      "l1-ko-010#0",
+      "l1-ko-011#0",
+      "l1-ko-015#0",
+      "l1-ko-017#0",
+      "l1-ko-019#0",
+      "l1-ko-023#0",
+      "l1-ko-025#0",
+      "l1-ko-029#0",
+      "l1-ko-030#0",
+      "l1-ko-031#0",
+      "l1-ko-032#0",
+      "l1-ko-036#0",
+      "l1-ko-038#0",
+      "l1-ko-041#0",
+      "l1-ko-043#0",
+      "l1-ko-044#0",
+      "l1-ko-045#0",
+      "l1-ko-048#0",
+      "l1-ko-050#0",
+      "l1-ko-061#0",
+      "l1-ko-066#0",
+      "l1-ko-068#0",
+      "l1-ko-069#0",
+      "l1-ko-070#0",
+      "l1-ko-071#0",
+      "l1-ko-080#0",
+      "l1-ko-081#0",
+      "l1-ko-082#0",
+      "l1-ko-086#0",
+      "l1-ko-088#0",
+      "l1-ko-092#0",
+      "l1-ko-096#0",
+      "l1-ko-098#0"
+    ],
+    [
+      "l1-en-005#0",
+      "l1-ko-005#0"
+    ],
+    [
+      "l1-en-007#0"
+    ],
+    [
+      "l1-en-008#0",
+      "l1-ko-008#0"
+    ],
+    [
+      "l1-en-011#0"
+    ],
+    [
+      "l1-en-012#0",
+      "l1-en-013#0",
+      "l1-en-020#0",
+      "l1-en-096#0",
+      "l1-ko-013#0",
+      "l1-ko-026#0",
+      "l1-ko-035#0",
+      "l1-ko-063#0",
+      "l1-ko-078#0"
+    ],
+    [
+      "l1-en-015#0"
+    ],
+    [
+      "l1-en-016#0",
+      "l1-en-089#0",
+      "l1-ko-084#0",
+      "l1-ko-089#0"
+    ],
+    [
+      "l1-en-017#0"
+    ],
+    [
+      "l1-en-018#0",
+      "l1-en-090#0",
+      "l1-ko-018#0",
+      "l1-ko-090#0"
+    ],
+    [
+      "l1-en-021#0",
+      "l1-en-024#0",
+      "l1-en-025#0"
+    ],
+    [
+      "l1-en-022#0",
+      "l1-ko-022#0"
+    ],
+    [
+      "l1-en-028#0"
+    ],
+    [
+      "l1-en-029#0",
+      "l1-en-047#0",
+      "l1-en-053#0",
+      "l1-en-057#0",
+      "l1-en-076#0",
+      "l1-en-084#0",
+      "l1-en-087#0",
+      "l1-ko-007#0",
+      "l1-ko-012#0",
+      "l1-ko-016#0",
+      "l1-ko-076#0"
+    ],
+    [
+      "l1-en-032#0"
+    ],
+    [
+      "l1-en-033#0"
+    ],
+    [
+      "l1-en-034#0"
+    ],
+    [
+      "l1-en-037#0"
+    ],
+    [
+      "l1-en-040#0",
+      "l1-ko-040#0"
+    ],
+    [
+      "l1-en-044#0"
+    ],
+    [
+      "l1-en-045#0"
+    ],
+    [
+      "l1-en-046#0",
+      "l1-ko-046#0"
+    ],
+    [
+      "l1-en-049#0"
+    ],
+    [
+      "l1-en-051#0",
+      "l1-ko-060#0"
+    ],
+    [
+      "l1-en-052#0"
+    ],
+    [
+      "l1-en-054#0"
+    ],
+    [
+      "l1-en-055#0",
+      "l1-ko-055#0"
+    ],
+    [
+      "l1-en-056#0"
+    ],
+    [
+      "l1-en-060#0"
+    ],
+    [
+      "l1-en-066#0"
+    ],
+    [
+      "l1-en-067#0"
+    ],
+    [
+      "l1-en-069#0"
+    ],
+    [
+      "l1-en-072#0",
+      "l1-ko-072#0"
+    ],
+    [
+      "l1-en-077#0",
+      "l1-ko-065#0",
+      "l1-ko-077#0"
+    ],
+    [
+      "l1-en-078#0"
+    ],
+    [
+      "l1-en-088#0"
+    ],
+    [
+      "l1-en-091#0",
+      "l1-ko-091#0"
+    ],
+    [
+      "l1-en-094#0",
+      "l1-ko-094#0"
+    ],
+    [
+      "l1-en-095#0"
+    ],
+    [
+      "l1-en-097#0",
+      "l1-ko-057#0"
+    ],
+    [
+      "l1-en-099#0"
+    ],
+    [
+      "l1-en-100#0"
+    ],
+    [
+      "l1-ko-020#0",
+      "l1-ko-075#0",
+      "l1-ko-083#0"
+    ],
+    [
+      "l1-ko-021#0",
+      "l1-ko-028#0"
+    ],
+    [
+      "l1-ko-037#0",
+      "l1-ko-064#0"
+    ],
+    [
+      "l1-ko-039#0"
+    ],
+    [
+      "l1-ko-049#0"
+    ],
+    [
+      "l1-ko-052#0"
+    ],
+    [
+      "l1-ko-053#0"
+    ],
+    [
+      "l1-ko-054#0"
+    ],
+    [
+      "l1-ko-058#0"
+    ],
+    [
+      "l1-ko-059#0"
+    ],
+    [
+      "l1-ko-073#0"
+    ],
+    [
+      "l1-ko-093#0",
+      "l1-ko-097#0"
+    ],
+    [
+      "l1-ko-095#0"
+    ]
+  ]
+}

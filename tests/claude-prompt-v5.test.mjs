@@ -100,3 +100,29 @@ test('a blank picked candidate is an empty reply', async () => {
   const { result } = await ask(beatJson({ candidates: ['  '] }))
   assert.equal(result.outcome, 'empty')
 })
+
+test('a v6 plan names the move and whether the message was a setup', async () => {
+  const text = JSON.stringify({
+    situation: 'brag', already_setup: true, move: 'land_it',
+    candidates: ['Congrats, now pay for lunch.'], pick: 0
+  })
+  const { result } = await ask(text)
+  assert.equal(result.reply, 'Congrats, now pay for lunch.')
+  assert.deepEqual(result.plan,
+    { move: 'land_it', alreadySetup: true, pick: 0, candidateCount: 1 })
+  const missingSetup = JSON.stringify({ situation: 's', move: 'land_it', candidates: ['x'], pick: 0 })
+  assert.equal((await ask(missingSetup)).result.outcome, 'bad_response')
+})
+
+test('the one-reply format has a reply and no candidates or pick', async () => {
+  const { singleReplyFormat, V6_FORMAT } = await import('../server/claude-prompt.js')
+  const single = singleReplyFormat(V6_FORMAT)
+  assert.deepEqual(Object.keys(single.schema.properties).sort(),
+    ['already_setup', 'move', 'reply', 'situation'])
+  assert.ok(!single.schema.required.includes('candidates'))
+  const text = JSON.stringify({ situation: 's', already_setup: false, move: 'deadpan', reply: 'No.' })
+  const { result } = await ask(text)
+  assert.equal(result.reply, 'No.')
+  assert.deepEqual(result.plan,
+    { move: 'deadpan', alreadySetup: false, pick: 0, candidateCount: 1 })
+})

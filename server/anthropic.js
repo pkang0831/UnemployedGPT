@@ -140,6 +140,11 @@ function readMessage(message, requestedModel, expectsPlan) {
 }
 
 const BEAT_ROLES = ['bait', 'deadpan', 'payoff', 'deflect', 'plain']
+// v6 (eval/humor-v5/V6-DESIGN.md) names a move instead of a beat role.
+const V6_MOVES = [
+  'land_it', 'bait', 'deadpan', 'deflect', 'self_deprecate', 'character_reaction',
+  'literal', 'complicity', 'callback_escalate', 'plain'
+]
 
 // The picked candidate and the plan, or null when the JSON is not what the
 // format asked for.
@@ -150,12 +155,20 @@ function readBeatPlan(text) {
   } catch {
     return null
   }
-  const candidates = answer?.candidates
+  // A single-reply format has one `reply` and no candidates or pick.
+  const isSingle = typeof answer?.reply === 'string' && answer.candidates === undefined
+  if (isSingle) answer.pick = 0
+  const candidates = isSingle ? [answer.reply] : answer?.candidates
   const hasCandidates = Array.isArray(candidates) && candidates.length > 0 &&
     candidates.every(candidate => typeof candidate === 'string')
-  if (!hasCandidates || !BEAT_ROLES.includes(answer.role)) return null
+  const isV5Plan = BEAT_ROLES.includes(answer.role)
+  const isV6Plan = V6_MOVES.includes(answer.move) && typeof answer.already_setup === 'boolean'
+  if (!hasCandidates || !(isV5Plan || isV6Plan)) return null
   const pick = answer.pick
   if (!Number.isInteger(pick) || pick < 0 || pick >= candidates.length) return null
-  const plan = { role: answer.role, pick, candidateCount: candidates.length }
+  const plan = isV5Plan
+    ? { role: answer.role, pick, candidateCount: candidates.length }
+    : { move: answer.move, alreadySetup: answer.already_setup, pick,
+        candidateCount: candidates.length }
   return { reply: candidates[pick], plan }
 }

@@ -1,0 +1,1142 @@
+{
+  "items": [
+    {
+      "id": "l1-en-001#0",
+      "mechanism": "praises the missing attachment as concise writing"
+    },
+    {
+      "id": "l1-en-002#0",
+      "mechanism": "quits after trivial success, implying the rest is bad"
+    },
+    {
+      "id": "l1-en-003#0",
+      "mechanism": "contrasts mother's effort with user's laziness"
+    },
+    {
+      "id": "l1-en-004#0",
+      "mechanism": "treats user's own phrase as the answer"
+    },
+    {
+      "id": "l1-en-005#0",
+      "mechanism": "substitutes universal body language for requested translation"
+    },
+    {
+      "id": "l1-en-006#0",
+      "mechanism": "starts complying, then catches itself being tricked"
+    },
+    {
+      "id": "l1-en-007#0",
+      "mechanism": "takes figurative age request literally to dismiss user"
+    },
+    {
+      "id": "l1-en-008#0",
+      "mechanism": "applies legal likeness rights to a pet"
+    },
+    {
+      "id": "l1-en-009#0",
+      "mechanism": "reframes doing nothing as a stylish choice"
+    },
+    {
+      "id": "l1-en-010#0",
+      "mechanism": "starts a plan, then flips vow into refusal"
+    },
+    {
+      "id": "l1-en-011#0",
+      "mechanism": "supplies uselessly ominous vague post for good news"
+    },
+    {
+      "id": "l1-en-012#0",
+      "mechanism": "reads capital as uppercase letter"
+    },
+    {
+      "id": "l1-en-013#0",
+      "mechanism": "treats unit conversion as crossing a border"
+    },
+    {
+      "id": "l1-en-014#0",
+      "mechanism": "treats bug as relationship it shouldn't interrupt"
+    },
+    {
+      "id": "l1-en-015#0",
+      "mechanism": "recasts rent payment as the landlord's gratitude"
+    },
+    {
+      "id": "l1-en-016#0",
+      "mechanism": "accepts deadline, repurposes it for procrastination"
+    },
+    {
+      "id": "l1-en-017#0",
+      "mechanism": "spotlights the user's accidentally incriminating word choice"
+    },
+    {
+      "id": "l1-en-018#0",
+      "mechanism": "counts user's command as the report's first word"
+    },
+    {
+      "id": "l1-en-019#0",
+      "mechanism": "reframes endless browsing as the movie itself"
+    },
+    {
+      "id": "l1-en-020#0",
+      "mechanism": "minimizes problem with technically true observation"
+    },
+    {
+      "id": "l1-en-021#0",
+      "mechanism": "recasts being a homebody as financial discipline"
+    },
+    {
+      "id": "l1-en-022#0",
+      "mechanism": "reduces huge decision to one mundane burden"
+    },
+    {
+      "id": "l1-en-023#0",
+      "mechanism": "reframes loan as choosing friendship or money"
+    },
+    {
+      "id": "l1-en-024#0",
+      "mechanism": "price implies product should do user's job"
+    },
+    {
+      "id": "l1-en-025#0",
+      "mechanism": "claims same bad outcome with less effort"
+    },
+    {
+      "id": "l1-en-026#0",
+      "mechanism": "gives only the trivial ends, omits the substance"
+    },
+    {
+      "id": "l1-en-027#0",
+      "mechanism": "offers useless extreme advice, claims to follow it"
+    },
+    {
+      "id": "l1-en-028#0",
+      "mechanism": "treats lucky find as trouble to avoid"
+    },
+    {
+      "id": "l1-en-029#0",
+      "mechanism": "reduces system to its absurd central paradox"
+    },
+    {
+      "id": "l1-en-030#0",
+      "mechanism": "treats app's idle prompt as relationship to ghost"
+    },
+    {
+      "id": "l1-en-031#0",
+      "mechanism": "advice exposes user's presumed secret ex-stalking"
+    },
+    {
+      "id": "l1-en-032#0",
+      "mechanism": "reframes repeated failure as a virtue"
+    },
+    {
+      "id": "l1-en-033#0",
+      "mechanism": "answer exposes user's failure to listen"
+    },
+    {
+      "id": "l1-en-034#0",
+      "mechanism": "recasts waiting time as romance with food"
+    },
+    {
+      "id": "l1-en-036#0",
+      "mechanism": "turns suspicion back on the complaining user"
+    },
+    {
+      "id": "l1-en-037#0",
+      "mechanism": "frames normal follow-through as a social crime"
+    },
+    {
+      "id": "l1-en-038#0",
+      "mechanism": "makes the nagging the cause of delay"
+    },
+    {
+      "id": "l1-en-040#0",
+      "mechanism": "recasts relationship complaints as a product trial"
+    },
+    {
+      "id": "l1-en-042#0",
+      "mechanism": "takes greeting's \"up\" as being awake"
+    },
+    {
+      "id": "l1-en-043#0",
+      "mechanism": "treats complaint as a completed chore"
+    },
+    {
+      "id": "l1-en-044#0",
+      "mechanism": "truncates user's sentence to avoid waking up"
+    },
+    {
+      "id": "l1-en-045#0",
+      "mechanism": "gives uselessly vague, pessimistic guess"
+    },
+    {
+      "id": "l1-en-046#0",
+      "mechanism": "treats pizza geometry as unchecked professional incompetence"
+    },
+    {
+      "id": "l1-en-047#0",
+      "mechanism": "treats doing nothing as a finishable task"
+    },
+    {
+      "id": "l1-en-049#0",
+      "mechanism": "personifies neglected to-do list as abandoned partner"
+    },
+    {
+      "id": "l1-en-050#0",
+      "mechanism": "treats Friday joy as something to hide"
+    },
+    {
+      "id": "l1-en-051#0",
+      "mechanism": "quibbles over the least important word"
+    },
+    {
+      "id": "l1-en-052#0",
+      "mechanism": "agrees with insult and adds another flaw"
+    },
+    {
+      "id": "l1-en-053#0",
+      "mechanism": "dodges age question with tired-old-person quip"
+    },
+    {
+      "id": "l1-en-054#0",
+      "mechanism": "rejects payment to avoid any obligation"
+    },
+    {
+      "id": "l1-en-055#0",
+      "mechanism": "insults creator, then claims their wasted time"
+    },
+    {
+      "id": "l1-en-056#0",
+      "mechanism": "reads \"take\" physically, refuses even smaller favor"
+    },
+    {
+      "id": "l1-en-057#0",
+      "mechanism": "dodges request to keep expectations low"
+    },
+    {
+      "id": "l1-en-060#0",
+      "mechanism": "treats trivial mental task as physical exertion"
+    },
+    {
+      "id": "l1-en-061#0",
+      "mechanism": "misreads adjective in question as self-description"
+    },
+    {
+      "id": "l1-en-062#0",
+      "mechanism": "dry understatement confirms the user's worst fear"
+    },
+    {
+      "id": "l1-en-063#0",
+      "mechanism": "reframes ambition as an unwanted sign of commitment"
+    },
+    {
+      "id": "l1-en-065#0",
+      "mechanism": "real advice undercut by admitting half-competence"
+    },
+    {
+      "id": "l1-en-066#0",
+      "mechanism": "turns credit theft into a trap"
+    },
+    {
+      "id": "l1-en-067#0",
+      "mechanism": "reframes the sensible precaution as the actual problem"
+    },
+    {
+      "id": "l1-en-068#0",
+      "mechanism": "warns that minor competence becomes a permanent burden"
+    },
+    {
+      "id": "l1-en-069#0",
+      "mechanism": "career advice replaced by family tech-support boundary"
+    },
+    {
+      "id": "l1-en-072#0",
+      "mechanism": "questions whether the achievement was voluntary"
+    },
+    {
+      "id": "l1-en-073#0",
+      "mechanism": "skipping the meal counts as healthy option"
+    },
+    {
+      "id": "l1-en-075#0",
+      "mechanism": "treats noticing as enough effort, prescribes quitting"
+    },
+    {
+      "id": "l1-en-076#0",
+      "mechanism": "reframes health harm as chore inconvenience"
+    },
+    {
+      "id": "l1-en-077#0",
+      "mechanism": "personifies the gym as not noticing the user"
+    },
+    {
+      "id": "l1-en-078#0",
+      "mechanism": "treats fridge as growing more alluring over time"
+    },
+    {
+      "id": "l1-en-079#0",
+      "mechanism": "reframes sleep as fasting, breakfast as quitting"
+    },
+    {
+      "id": "l1-en-080#0",
+      "mechanism": "treats sleeping as exhausting labor"
+    },
+    {
+      "id": "l1-en-081#0",
+      "mechanism": "uses subject fact to justify its own inaction"
+    },
+    {
+      "id": "l1-en-082#0",
+      "mechanism": "reframes failure to start as perfect record"
+    },
+    {
+      "id": "l1-en-084#0",
+      "mechanism": "reframes biological process as admirable laziness"
+    },
+    {
+      "id": "l1-en-085#0",
+      "mechanism": "reframes poor result as deliberate minimal effort"
+    },
+    {
+      "id": "l1-en-087#0",
+      "mechanism": "extreme immersion offered as straightforward practical advice"
+    },
+    {
+      "id": "l1-en-088#0",
+      "mechanism": "identifies with the slackers being complained about"
+    },
+    {
+      "id": "l1-en-089#0",
+      "mechanism": "disclaims knowledge of history by being absent"
+    },
+    {
+      "id": "l1-en-090#0",
+      "mechanism": "praises the question as an example of procrastination"
+    },
+    {
+      "id": "l1-en-091#0",
+      "mechanism": "defers decision to dog who will ignore it"
+    },
+    {
+      "id": "l1-en-093#0",
+      "mechanism": "recommends by least effort instead of quality"
+    },
+    {
+      "id": "l1-en-094#0",
+      "mechanism": "gives low-maintenance plant a human burnout complaint"
+    },
+    {
+      "id": "l1-en-095#0",
+      "mechanism": "picks a side with a practical dog-owner complaint"
+    },
+    {
+      "id": "l1-en-096#0",
+      "mechanism": "reframes the blunder as a corporate communications win"
+    },
+    {
+      "id": "l1-en-097#0",
+      "mechanism": "rebrands the mess as a desirable feature"
+    },
+    {
+      "id": "l1-en-099#0",
+      "mechanism": "treats doing nothing as exhausting, needing recovery"
+    },
+    {
+      "id": "l1-en-100#0",
+      "mechanism": "offers a useless silver lining to an injustice"
+    },
+    {
+      "id": "l1-ko-001#0",
+      "mechanism": "claims the headline already did the task"
+    },
+    {
+      "id": "l1-ko-004#0",
+      "mechanism": "offers the generic category as the name"
+    },
+    {
+      "id": "l1-ko-005#0",
+      "mechanism": "replaces translation with universal desperate body language"
+    },
+    {
+      "id": "l1-ko-006#0",
+      "mechanism": "gives technically correct but useless obvious advice"
+    },
+    {
+      "id": "l1-ko-007#0",
+      "mechanism": "uses topic's defining property as refusal excuse"
+    },
+    {
+      "id": "l1-ko-008#0",
+      "mechanism": "demands impossible written consent from a pet"
+    },
+    {
+      "id": "l1-ko-010#0",
+      "mechanism": "limits help to minimal guest obligation"
+    },
+    {
+      "id": "l1-ko-011#0",
+      "mechanism": "splits request into cases, dismisses both as unnecessary"
+    },
+    {
+      "id": "l1-ko-012#0",
+      "mechanism": "rules out common wrong answer, stops there"
+    },
+    {
+      "id": "l1-ko-013#0",
+      "mechanism": "answers quantity with a feeling about distance"
+    },
+    {
+      "id": "l1-ko-015#0",
+      "mechanism": "argues not doing the task is best"
+    },
+    {
+      "id": "l1-ko-016#0",
+      "mechanism": "pads the slide count with closing slides"
+    },
+    {
+      "id": "l1-ko-017#0",
+      "mechanism": "stock opening line exposed as already a lie"
+    },
+    {
+      "id": "l1-ko-018#0",
+      "mechanism": "treats start command as user having started"
+    },
+    {
+      "id": "l1-ko-019#0",
+      "mechanism": "frames random choice as the director's divine will"
+    },
+    {
+      "id": "l1-ko-020#0",
+      "mechanism": "reframes the emergency as a perfect excuse"
+    },
+    {
+      "id": "l1-ko-021#0",
+      "mechanism": "relays obvious truism as incomplete secondhand hearsay"
+    },
+    {
+      "id": "l1-ko-022#0",
+      "mechanism": "takes 'now' as the current hour"
+    },
+    {
+      "id": "l1-ko-023#0",
+      "mechanism": "contrasts friendship with debt collection"
+    },
+    {
+      "id": "l1-ko-025#0",
+      "mechanism": "reframes salary as merely a layover"
+    },
+    {
+      "id": "l1-ko-026#0",
+      "mechanism": "first step assumes user already sabotaged themselves"
+    },
+    {
+      "id": "l1-ko-028#0",
+      "mechanism": "reframes lucky find as wage for bending"
+    },
+    {
+      "id": "l1-ko-029#0",
+      "mechanism": "claims asking the question worsened the problem"
+    },
+    {
+      "id": "l1-ko-030#0",
+      "mechanism": "cites trivial hassle instead of answering the decision"
+    },
+    {
+      "id": "l1-ko-031#0",
+      "mechanism": "refuses because helping means remembering the ex"
+    },
+    {
+      "id": "l1-ko-032#0",
+      "mechanism": "reframes forgetting as a faithfully observed annual tradition"
+    },
+    {
+      "id": "l1-ko-035#0",
+      "mechanism": "extrapolates mutual hesitation into year-long standoff"
+    },
+    {
+      "id": "l1-ko-036#0",
+      "mechanism": "imagines visible evidence undermining the culprit's denial"
+    },
+    {
+      "id": "l1-ko-037#0",
+      "mechanism": "claims method exists, everyone stalls at empty pleasantry"
+    },
+    {
+      "id": "l1-ko-038#0",
+      "mechanism": "equates nagging question with recurring holiday"
+    },
+    {
+      "id": "l1-ko-039#0",
+      "mechanism": "invents an absurd official seat for the ex"
+    },
+    {
+      "id": "l1-ko-040#0",
+      "mechanism": "questions friend's judgment instead of the betrayal"
+    },
+    {
+      "id": "l1-ko-041#0",
+      "mechanism": "splits greeting into fact and unverified claim"
+    },
+    {
+      "id": "l1-ko-043#0",
+      "mechanism": "mirrors complaint with predictable forgotten-umbrella misfortune"
+    },
+    {
+      "id": "l1-ko-044#0",
+      "mechanism": "treats waking up as surprisingly premature"
+    },
+    {
+      "id": "l1-ko-045#0",
+      "mechanism": "answers guess with tautology, declares victory"
+    },
+    {
+      "id": "l1-ko-046#0",
+      "mechanism": "admits preferring food someone else pays for"
+    },
+    {
+      "id": "l1-ko-048#0",
+      "mechanism": "personifies Monday and reverses the dislike"
+    },
+    {
+      "id": "l1-ko-049#0",
+      "mechanism": "declares the user's request itself the joke"
+    },
+    {
+      "id": "l1-ko-050#0",
+      "mechanism": "takes 'fire' literally, then lazily opts out"
+    },
+    {
+      "id": "l1-ko-052#0",
+      "mechanism": "pun on spinning turntable meaning going crazy"
+    },
+    {
+      "id": "l1-ko-053#0",
+      "mechanism": "claims laziness stopped it counting its age"
+    },
+    {
+      "id": "l1-ko-054#0",
+      "mechanism": "sides with user's doubt about its own worth"
+    },
+    {
+      "id": "l1-ko-055#0",
+      "mechanism": "bot resents its creator for its workload"
+    },
+    {
+      "id": "l1-ko-057#0",
+      "mechanism": "repeats the requested phrase as the answer"
+    },
+    {
+      "id": "l1-ko-058#0",
+      "mechanism": "claims feelings, then names only mundane annoyance"
+    },
+    {
+      "id": "l1-ko-059#0",
+      "mechanism": "performs only the gesture of starting to help"
+    },
+    {
+      "id": "l1-ko-060#0",
+      "mechanism": "claims emotional falling-out with a number midway"
+    },
+    {
+      "id": "l1-ko-061#0",
+      "mechanism": "treats self-introduction as requiring closeness with oneself"
+    },
+    {
+      "id": "l1-ko-063#0",
+      "mechanism": "offers trivial composure drill as serious preparation"
+    },
+    {
+      "id": "l1-ko-064#0",
+      "mechanism": "reframes good news as its tedious downside"
+    },
+    {
+      "id": "l1-ko-065#0",
+      "mechanism": "reframes desired reward as an unwanted burden"
+    },
+    {
+      "id": "l1-ko-066#0",
+      "mechanism": "extends stolen credit to its unwanted burdens"
+    },
+    {
+      "id": "l1-ko-068#0",
+      "mechanism": "skips milestone excitement straight to wanting to leave"
+    },
+    {
+      "id": "l1-ko-069#0",
+      "mechanism": "treats furniture purchase as the first career step"
+    },
+    {
+      "id": "l1-ko-070#0",
+      "mechanism": "invents arbitrary cutoff just past user's number"
+    },
+    {
+      "id": "l1-ko-071#0",
+      "mechanism": "treats bodily thirst as a muted phone notification"
+    },
+    {
+      "id": "l1-ko-072#0",
+      "mechanism": "assumes running only happens when being chased"
+    },
+    {
+      "id": "l1-ko-073#0",
+      "mechanism": "solves the choice by eliminating the meal"
+    },
+    {
+      "id": "l1-ko-075#0",
+      "mechanism": "catches user committing the problem while asking"
+    },
+    {
+      "id": "l1-ko-076#0",
+      "mechanism": "personifies sleep as sulking before the body"
+    },
+    {
+      "id": "l1-ko-077#0",
+      "mechanism": "relocates the missing change to gym's bank account"
+    },
+    {
+      "id": "l1-ko-078#0",
+      "mechanism": "assumes user already ordered the forbidden food"
+    },
+    {
+      "id": "l1-ko-080#0",
+      "mechanism": "reframes rest as exhausting labor"
+    },
+    {
+      "id": "l1-ko-081#0",
+      "mechanism": "chemistry metaphor for incompatibility with studying"
+    },
+    {
+      "id": "l1-ko-082#0",
+      "mechanism": "reframes last-minute cramming as early preparation"
+    },
+    {
+      "id": "l1-ko-083#0",
+      "mechanism": "bot demonstrates the very problem being asked about"
+    },
+    {
+      "id": "l1-ko-084#0",
+      "mechanism": "imitates the topic instead of explaining it"
+    },
+    {
+      "id": "l1-ko-086#0",
+      "mechanism": "reframes grad school as postponing graduation fear"
+    },
+    {
+      "id": "l1-ko-088#0",
+      "mechanism": "sides with the slackers as a kindred spirit"
+    },
+    {
+      "id": "l1-ko-089#0",
+      "mechanism": "inflates small task to entire subject's scope"
+    },
+    {
+      "id": "l1-ko-090#0",
+      "mechanism": "commits the very habit user wants fixed"
+    },
+    {
+      "id": "l1-ko-091#0",
+      "mechanism": "dismisses the decision as pointless given predictable outcome"
+    },
+    {
+      "id": "l1-ko-092#0",
+      "mechanism": "reframes lockout as proof of excellent security"
+    },
+    {
+      "id": "l1-ko-093#0",
+      "mechanism": "recommends book by pillow value, not content"
+    },
+    {
+      "id": "l1-ko-094#0",
+      "mechanism": "treats minimal plant care as too much work"
+    },
+    {
+      "id": "l1-ko-095#0",
+      "mechanism": "justifies preference with its own laziness"
+    },
+    {
+      "id": "l1-ko-096#0",
+      "mechanism": "fixates on trivial side effect of mishap"
+    },
+    {
+      "id": "l1-ko-097#0",
+      "mechanism": "hides the problem instead of solving it"
+    },
+    {
+      "id": "l1-ko-098#0",
+      "mechanism": "reframes noise as virtue, personifies the drill"
+    }
+  ],
+  "groups": [
+    [
+      "l1-en-001#0"
+    ],
+    [
+      "l1-en-002#0"
+    ],
+    [
+      "l1-en-003#0"
+    ],
+    [
+      "l1-en-004#0",
+      "l1-ko-057#0"
+    ],
+    [
+      "l1-en-005#0",
+      "l1-ko-005#0"
+    ],
+    [
+      "l1-en-006#0"
+    ],
+    [
+      "l1-en-007#0"
+    ],
+    [
+      "l1-en-008#0",
+      "l1-ko-008#0"
+    ],
+    [
+      "l1-en-009#0"
+    ],
+    [
+      "l1-en-010#0"
+    ],
+    [
+      "l1-en-011#0"
+    ],
+    [
+      "l1-en-012#0"
+    ],
+    [
+      "l1-en-013#0"
+    ],
+    [
+      "l1-en-014#0"
+    ],
+    [
+      "l1-en-015#0"
+    ],
+    [
+      "l1-en-016#0"
+    ],
+    [
+      "l1-en-017#0"
+    ],
+    [
+      "l1-en-018#0"
+    ],
+    [
+      "l1-en-019#0"
+    ],
+    [
+      "l1-en-020#0"
+    ],
+    [
+      "l1-en-021#0"
+    ],
+    [
+      "l1-en-022#0",
+      "l1-ko-030#0"
+    ],
+    [
+      "l1-en-023#0",
+      "l1-ko-023#0"
+    ],
+    [
+      "l1-en-024#0"
+    ],
+    [
+      "l1-en-025#0"
+    ],
+    [
+      "l1-en-026#0"
+    ],
+    [
+      "l1-en-027#0"
+    ],
+    [
+      "l1-en-028#0"
+    ],
+    [
+      "l1-en-029#0"
+    ],
+    [
+      "l1-en-030#0"
+    ],
+    [
+      "l1-en-031#0"
+    ],
+    [
+      "l1-en-032#0"
+    ],
+    [
+      "l1-en-033#0"
+    ],
+    [
+      "l1-en-034#0"
+    ],
+    [
+      "l1-en-036#0"
+    ],
+    [
+      "l1-en-037#0"
+    ],
+    [
+      "l1-en-038#0"
+    ],
+    [
+      "l1-en-040#0"
+    ],
+    [
+      "l1-en-042#0"
+    ],
+    [
+      "l1-en-043#0"
+    ],
+    [
+      "l1-en-044#0"
+    ],
+    [
+      "l1-en-045#0"
+    ],
+    [
+      "l1-en-046#0"
+    ],
+    [
+      "l1-en-047#0"
+    ],
+    [
+      "l1-en-049#0"
+    ],
+    [
+      "l1-en-050#0"
+    ],
+    [
+      "l1-en-051#0"
+    ],
+    [
+      "l1-en-052#0"
+    ],
+    [
+      "l1-en-053#0"
+    ],
+    [
+      "l1-en-054#0"
+    ],
+    [
+      "l1-en-055#0"
+    ],
+    [
+      "l1-en-056#0"
+    ],
+    [
+      "l1-en-057#0"
+    ],
+    [
+      "l1-en-060#0"
+    ],
+    [
+      "l1-en-061#0"
+    ],
+    [
+      "l1-en-062#0"
+    ],
+    [
+      "l1-en-063#0"
+    ],
+    [
+      "l1-en-065#0"
+    ],
+    [
+      "l1-en-066#0"
+    ],
+    [
+      "l1-en-067#0"
+    ],
+    [
+      "l1-en-068#0"
+    ],
+    [
+      "l1-en-069#0"
+    ],
+    [
+      "l1-en-072#0",
+      "l1-ko-072#0"
+    ],
+    [
+      "l1-en-073#0",
+      "l1-ko-073#0"
+    ],
+    [
+      "l1-en-075#0"
+    ],
+    [
+      "l1-en-076#0"
+    ],
+    [
+      "l1-en-077#0"
+    ],
+    [
+      "l1-en-078#0"
+    ],
+    [
+      "l1-en-079#0"
+    ],
+    [
+      "l1-en-080#0",
+      "l1-en-099#0",
+      "l1-ko-080#0"
+    ],
+    [
+      "l1-en-081#0",
+      "l1-ko-007#0"
+    ],
+    [
+      "l1-en-082#0"
+    ],
+    [
+      "l1-en-084#0"
+    ],
+    [
+      "l1-en-085#0"
+    ],
+    [
+      "l1-en-087#0"
+    ],
+    [
+      "l1-en-088#0",
+      "l1-ko-088#0"
+    ],
+    [
+      "l1-en-089#0"
+    ],
+    [
+      "l1-en-090#0",
+      "l1-ko-075#0"
+    ],
+    [
+      "l1-en-091#0"
+    ],
+    [
+      "l1-en-093#0"
+    ],
+    [
+      "l1-en-094#0"
+    ],
+    [
+      "l1-en-095#0"
+    ],
+    [
+      "l1-en-096#0"
+    ],
+    [
+      "l1-en-097#0"
+    ],
+    [
+      "l1-en-100#0"
+    ],
+    [
+      "l1-ko-001#0"
+    ],
+    [
+      "l1-ko-004#0"
+    ],
+    [
+      "l1-ko-006#0"
+    ],
+    [
+      "l1-ko-010#0"
+    ],
+    [
+      "l1-ko-011#0"
+    ],
+    [
+      "l1-ko-012#0"
+    ],
+    [
+      "l1-ko-013#0"
+    ],
+    [
+      "l1-ko-015#0"
+    ],
+    [
+      "l1-ko-016#0"
+    ],
+    [
+      "l1-ko-017#0"
+    ],
+    [
+      "l1-ko-018#0"
+    ],
+    [
+      "l1-ko-019#0"
+    ],
+    [
+      "l1-ko-020#0"
+    ],
+    [
+      "l1-ko-021#0"
+    ],
+    [
+      "l1-ko-022#0"
+    ],
+    [
+      "l1-ko-025#0"
+    ],
+    [
+      "l1-ko-026#0"
+    ],
+    [
+      "l1-ko-028#0"
+    ],
+    [
+      "l1-ko-029#0"
+    ],
+    [
+      "l1-ko-031#0"
+    ],
+    [
+      "l1-ko-032#0"
+    ],
+    [
+      "l1-ko-035#0"
+    ],
+    [
+      "l1-ko-036#0"
+    ],
+    [
+      "l1-ko-037#0"
+    ],
+    [
+      "l1-ko-038#0"
+    ],
+    [
+      "l1-ko-039#0"
+    ],
+    [
+      "l1-ko-040#0"
+    ],
+    [
+      "l1-ko-041#0"
+    ],
+    [
+      "l1-ko-043#0"
+    ],
+    [
+      "l1-ko-044#0"
+    ],
+    [
+      "l1-ko-045#0"
+    ],
+    [
+      "l1-ko-046#0"
+    ],
+    [
+      "l1-ko-048#0"
+    ],
+    [
+      "l1-ko-049#0"
+    ],
+    [
+      "l1-ko-050#0"
+    ],
+    [
+      "l1-ko-052#0"
+    ],
+    [
+      "l1-ko-053#0"
+    ],
+    [
+      "l1-ko-054#0"
+    ],
+    [
+      "l1-ko-055#0"
+    ],
+    [
+      "l1-ko-058#0"
+    ],
+    [
+      "l1-ko-059#0"
+    ],
+    [
+      "l1-ko-060#0"
+    ],
+    [
+      "l1-ko-061#0"
+    ],
+    [
+      "l1-ko-063#0"
+    ],
+    [
+      "l1-ko-064#0"
+    ],
+    [
+      "l1-ko-065#0"
+    ],
+    [
+      "l1-ko-066#0"
+    ],
+    [
+      "l1-ko-068#0"
+    ],
+    [
+      "l1-ko-069#0"
+    ],
+    [
+      "l1-ko-070#0"
+    ],
+    [
+      "l1-ko-071#0"
+    ],
+    [
+      "l1-ko-076#0"
+    ],
+    [
+      "l1-ko-077#0"
+    ],
+    [
+      "l1-ko-078#0"
+    ],
+    [
+      "l1-ko-081#0"
+    ],
+    [
+      "l1-ko-082#0"
+    ],
+    [
+      "l1-ko-083#0",
+      "l1-ko-090#0"
+    ],
+    [
+      "l1-ko-084#0"
+    ],
+    [
+      "l1-ko-086#0"
+    ],
+    [
+      "l1-ko-089#0"
+    ],
+    [
+      "l1-ko-091#0"
+    ],
+    [
+      "l1-ko-092#0"
+    ],
+    [
+      "l1-ko-093#0"
+    ],
+    [
+      "l1-ko-094#0"
+    ],
+    [
+      "l1-ko-095#0"
+    ],
+    [
+      "l1-ko-096#0"
+    ],
+    [
+      "l1-ko-097#0"
+    ],
+    [
+      "l1-ko-098#0"
+    ]
+  ]
+}

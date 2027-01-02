@@ -124,6 +124,45 @@ export const BEAT_FORMAT = {
   }
 }
 
+// v6 draft (eval/humor-v5/V6-DESIGN.md): the model names the move it chose
+// and whether the user's message was already a setup. Experiment only.
+export const V6_MOVES = [
+  'land_it', 'bait', 'deadpan', 'deflect', 'self_deprecate', 'character_reaction',
+  'literal', 'complicity', 'callback_escalate', 'plain'
+]
+export const V6_FORMAT = {
+  type: 'json_schema',
+  schema: {
+    type: 'object',
+    properties: {
+      situation: { type: 'string' },
+      already_setup: { type: 'boolean' },
+      move: { type: 'string', enum: V6_MOVES },
+      candidates: { type: 'array', items: { type: 'string' } },
+      pick: { type: 'integer' }
+    },
+    required: ['situation', 'already_setup', 'move', 'candidates', 'pick'],
+    additionalProperties: false
+  }
+}
+
+// One-reply versions of both formats, for the candidate-count factor: the
+// model writes exactly one reply, so no candidates can be generated at all.
+export function singleReplyFormat(format) {
+  const { candidates, pick, ...rest } = format.schema.properties
+  return {
+    type: 'json_schema',
+    schema: {
+      ...format.schema,
+      properties: { ...rest, reply: { type: 'string' } },
+      required: [
+        ...format.schema.required.filter(name => name !== 'candidates' && name !== 'pick'),
+        'reply'
+      ]
+    }
+  }
+}
+
 export function buildSystemPrompt(chatRequest) {
   return buildPrompt(CORE_V5, chatRequest)
 }

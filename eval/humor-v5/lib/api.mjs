@@ -28,7 +28,7 @@ export function costOf(model, usage) {
   return counts.reduce((total, count, index) => total + count * rate[index], 0)
 }
 
-export function createLedger(path) {
+export function createLedger(path, budgetNanoUsd = BUDGET_NANO_USD) {
   function entries() {
     if (!existsSync(path)) return []
     return readFileSync(path, 'utf8').trim().split('\n').filter(Boolean)
@@ -40,7 +40,7 @@ export function createLedger(path) {
   // Refuses a call whose worst case would pass the budget.
   function assertRoom(worstCaseNanoUsd, purpose) {
     const spent = spentNanoUsd()
-    if (spent + worstCaseNanoUsd > BUDGET_NANO_USD) {
+    if (spent + worstCaseNanoUsd > budgetNanoUsd) {
       throw new Error(`Budget stop before ${purpose}: spent ${spent / 1e9} USD`)
     }
   }
