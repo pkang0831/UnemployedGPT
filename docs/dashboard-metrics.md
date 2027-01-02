@@ -51,7 +51,7 @@ The SQL is checked against hand-worked numbers in `tests/sql/dashboard.test.sql`
 | Conversation depth | for each chat with `conversation_started` in the range, its highest question number (a retry keeps its number). P50 and P90. |
 | Reached 3 / 5 / 10 / 20 turns | conversations started in the range with depth ≥ N ÷ those conversations |
 | First-message conversion | new visitors who sent a message before `to` ÷ new visitors |
-| D1 / D7 / D30 retention | new visitors of the range with any event on exactly day 1 / 7 / 30 after their first day ÷ those whose day 1 / 7 / 30 is over |
+| D1 / D7 / D30 retention | new visitors of the range (matching the filters within the range) with any event on exactly day 1 / 7 / 30 after their first day ÷ those whose day 1 / 7 / 30 is over |
 
 ## Humor (per shown reply, `reply_received` in the range)
 
@@ -75,8 +75,8 @@ Stripe test-mode sessions (`cs_test_…`) and the owner's accounts are left out.
 | Gross receipts | sum of purchases in the range |
 | Free limit → checkout | browsers with `free_limit_reached` in the range that later opened checkout in the range ÷ those browsers |
 | Checkout completion | purchases in the range ÷ `checkout_started` events in the range. The two come from different sources, so this can pass 100 % on small numbers. |
-| Paying conversion | payers in the range ÷ active visitors in the range |
-| ARPU / ARPPU | gross receipts ÷ active visitors / ÷ payers |
+| Paying conversion | payers in the range ÷ active visitors in the range, unfiltered |
+| ARPU / ARPPU | gross receipts ÷ unfiltered active visitors / ÷ payers |
 | Repeat purchase | buyers with ≥ 2 purchases up to `to` ÷ buyers up to `to` |
 | Revenue by cohort | purchases up to `to` by the month the account was created |
 | Outstanding credit | the sum of positive balances now. This is a liability. |
@@ -103,7 +103,7 @@ Stripe test-mode sessions (`cs_test_…`) and the owner's accounts are left out.
 | Projected month | this month's cost ÷ day of month × days in the month |
 | Remaining month budget | `MONTHLY_BUDGET_USD` − this month's cost |
 | Range cost, free / paid | provider cost of all requests in the range, by who paid |
-| Cost per active visitor | range cost ÷ active visitors |
+| Cost per active visitor | range cost ÷ unfiltered active visitors |
 | Cost per 1,000 replies | range cost ÷ shown replies × 1,000. Failed and unshown requests are in the cost, not in the count. |
 | Revenue | credits charged in the range (recognized usage revenue) |
 | Gross margin | revenue − cost of paid requests |

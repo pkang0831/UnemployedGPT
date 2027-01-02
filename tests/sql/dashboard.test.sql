@@ -50,6 +50,8 @@ select pg_temp.event('a15', 'landing_viewed', '2026-06-02 09:00+00', 0, 'a', 'sa
   '{"referrerHost": null, "utmSource": null, "utmMedium": null, "utmCampaign": null}');
 select pg_temp.event('a16', 'landing_viewed', '2026-06-08 09:00+00', 0, 'a', 'sa3', null, null,
   '{"referrerHost": null, "utmSource": null, "utmMedium": null, "utmCampaign": null}');
+-- a switches to Korean on day 7, after the range.
+update public.analytics_events set ui_language = 'ko' where event_id = 'a16';
 
 -- Browser b: new on 06-03 from Hacker News, one question, shares, hits the
 -- free limit and opens checkout. Used by account one, which then pays.
@@ -203,6 +205,7 @@ begin
   f := pg_temp.expect(f, 'buyersEver', d #> '{monetization,buyersEver}', '2');
   f := pg_temp.expect(f, 'repeatBuyersEver', d #> '{monetization,repeatBuyersEver}', '1');
   f := pg_temp.expect(f, 'outstandingCredits', d #> '{monetization,outstandingCreditsNanoUsd}', '10000000000');
+  f := pg_temp.expect(f, 'activeVisitorsAll', d #> '{monetization,activeVisitorsAll}', '3');
   f := pg_temp.expect(f, 'revenueByCohort', d #> '{monetization,revenueByCohort}',
     '[{"cohort": "2026-05", "payers": 1, "receiptsNanoUsd": 10000000000},
       {"cohort": "2026-06", "payers": 1, "receiptsNanoUsd": 5000000000}]');
@@ -240,8 +243,13 @@ begin
   d := public.owner_dashboard('2026-06-01', '2026-06-08', owners, null, 'reddit', null, null, null);
   f := pg_temp.expect(f, 'reddit uniqueVisitors', d #> '{acquisition,uniqueVisitors}', '1');
   f := pg_temp.expect(f, 'reddit replies', d #> '{humor,replies}', '3');
+  -- Money ratios keep every active browser: one reddit browser, three in all.
+  f := pg_temp.expect(f, 'reddit activeVisitors', d #> '{engagement,activeVisitors}', '1');
+  f := pg_temp.expect(f, 'reddit activeVisitorsAll', d #> '{monetization,activeVisitorsAll}', '3');
   d := public.owner_dashboard('2026-06-01', '2026-06-08', owners, 'ko', null, null, null, null);
   f := pg_temp.expect(f, 'ko uniqueVisitors', d #> '{acquisition,uniqueVisitors}', '0');
+  -- a's Korean visit after the range does not make a a Korean newcomer.
+  f := pg_temp.expect(f, 'ko retention', d #> '{retention,day7,eligible}', '0');
   d := public.owner_dashboard('2026-06-01', '2026-06-08', owners, null, null, 'corporate', null, null);
   f := pg_temp.expect(f, 'corporate replies', d #> '{humor,replies}', '1');
   d := public.owner_dashboard('2026-06-01', '2026-06-08', owners, null, null, null, 'claude-opus-5-6', null);
