@@ -7,6 +7,7 @@ import { createSupabaseClient, readSupabaseConfig } from './server/supabase.js'
 import { createQuota, readFreeRepliesTotal } from './server/quota.js'
 import { createBilling } from './server/billing.js'
 import { createHistory } from './server/history.js'
+import { createAnalytics, readOwnerUserIds } from './server/analytics.js'
 import { createStripeClient, readStripeConfig } from './server/stripe.js'
 import {
   readCredentials, requestClaudeReply, resolveClaudeModel
@@ -17,7 +18,8 @@ import {
 const javascriptModules = [
   'main.js', 'app.js', 'content.js', 'behavior.js', 'safety.js', 'humor.js',
   'model.js', 'storage.js', 'events.js', 'text.js', 'icons.js', 'art.js',
-  'share-card.js', 'context.js', 'chat-client.js', 'account-client.js'
+  'share-card.js', 'context.js', 'chat-client.js', 'account-client.js',
+  'analytics-schema.js', 'analytics.js', 'analytics-client.js'
 ]
 const types = new Map([
   ['/index.html', 'text/html'],
@@ -75,6 +77,21 @@ const history = supabase && createHistory({
   auth,
   log: line => console.log(line)
 })
+// Usage stats from the page, only where login is set up (the hosted app).
+let ownerUserIds = []
+try {
+  ownerUserIds = readOwnerUserIds(process.env)
+} catch (error) {
+  console.error(error.message)
+  process.exit(1)
+}
+const analytics = supabase && createAnalytics({
+  supabase,
+  auth,
+  ownerUserIds,
+  now: () => Date.now(),
+  log: line => console.log(line)
+})
 const chatApi = createChatApi({
   beta,
   quota,
@@ -100,6 +117,7 @@ createServer(async (request, response) => {
   if (auth.handles(path)) return auth.handle(request, response, path)
   if (billing?.handles(path)) return billing.handle(request, response, path)
   if (history?.handles(path)) return history.handle(request, response, path)
+  if (analytics?.handles(path)) return analytics.handle(request, response, path)
   const key = pageFiles.get(path) ?? path
   if (!types.has(key)) return response.writeHead(404).end()
   try {

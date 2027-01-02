@@ -499,7 +499,7 @@ describe('event privacy', () => {
       'server/web-proxy.js': {
         addresses: [
           '/api/auth/email', '/api/auth/logout', '/api/chat', '/api/credits/checkout',
-          '/api/history', '/api/history/clear', '/api/me', '/api/status',
+          '/api/events', '/api/history', '/api/history/clear', '/api/me', '/api/status',
           '/api/stripe/webhook',
           'https://', 'https://unemployedgpt-production.up.railway.app'
         ],
@@ -508,6 +508,10 @@ describe('event privacy', () => {
       'dist/chat-client.js': {
         addresses: ['/api/chat', '/api/status'],
         fetchTargets: ['CHAT_URL', 'STATUS_URL']
+      },
+      'dist/analytics-client.js': {
+        addresses: ['/api/events'],
+        fetchTargets: ['EVENTS_URL']
       },
       'dist/account-client.js': {
         addresses: [

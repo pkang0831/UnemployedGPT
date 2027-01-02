@@ -6,6 +6,7 @@ import {
   clearSavedHistory, fetchAccount, fetchHistory, logOut, saveHistory, sendLoginLink,
   startCheckout
 } from './account-client.js'
+import { sendEvents } from './analytics-client.js'
 
 startApp({
   document,
@@ -29,5 +30,11 @@ startApp({
   account: {
     fetchAccount, sendLoginLink, logOut, startCheckout,
     fetchHistory, saveHistory, clearSavedHistory
+  },
+  // Usage stats, sent only to a server with login (the hosted app) and never
+  // when the browser sends Global Privacy Control.
+  analytics: {
+    sendEvents,
+    browserAsksNotToTrack: window.navigator.globalPrivacyControl === true
   }
 })

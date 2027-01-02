@@ -5,6 +5,7 @@ const LOGIN_RESULT_PATHS = ['/?login=ok', '/?login=failed']
 // Session tokens and PKCE verifiers are 32 random bytes in hex.
 const COOKIE_VALUE_PATTERN = '[a-f0-9]{64}'
 const MAX_QUERY_VALUE_LENGTH = 200
+const MAX_USER_AGENT_LENGTH = 512
 // Vercel sets x-real-ip to the client's address and drops any value the
 // client sent, so it can be passed on for the free reply limits.
 const CLIENT_ADDRESS_PATTERN = /^[0-9A-Fa-f:.]{2,45}$/
@@ -19,6 +20,8 @@ const CLIENT_ADDRESS_PATTERN = /^[0-9A-Fa-f:.]{2,45}$/
 // clientAddress: the client's address is passed on.
 // stripeSigned: sent by Stripe's servers, not the page, so there is no Origin
 // to check; the Stripe-Signature header is passed on and checked upstream.
+// usageStats: the user agent (to flag crawlers; it is not kept) and Global
+// Privacy Control (Sec-GPC) are passed on.
 const routes = {
   invite: { method: 'GET', path: '/', cookies: ['__Host-beta'], navigation: true },
   join: {
@@ -70,6 +73,12 @@ const routes = {
   historyClear: {
     method: 'POST', path: '/api/history/clear', type: 'application/json', limit: 64,
     cookies: ['__Host-session']
+  },
+  events: {
+    method: 'POST', path: '/api/events', type: 'application/json', limit: 16384,
+    cookies: ['__Host-session', '__Host-visitor'],
+    setCookies: ['__Host-visitor'],
+    usageStats: true
   }
 }
 
@@ -95,6 +104,13 @@ export function endpoint(
     const clientAddress = req.headers['x-real-ip']
     if (route.clientAddress && CLIENT_ADDRESS_PATTERN.test(clientAddress ?? '')) {
       headers['x-client-ip'] = clientAddress
+    }
+    if (route.usageStats) {
+      const userAgent = req.headers['user-agent']
+      if (userAgent && userAgent.length <= MAX_USER_AGENT_LENGTH) {
+        headers['user-agent'] = userAgent
+      }
+      if (req.headers['sec-gpc'] === '1') headers['sec-gpc'] = '1'
     }
     let body
     try {
