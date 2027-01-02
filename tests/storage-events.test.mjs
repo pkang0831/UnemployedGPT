@@ -499,8 +499,9 @@ describe('event privacy', () => {
       'server/web-proxy.js': {
         addresses: [
           '/api/auth/email', '/api/auth/logout', '/api/chat', '/api/credits/checkout',
-          '/api/events', '/api/history', '/api/history/clear', '/api/me', '/api/status',
-          '/api/stripe/webhook',
+          '/api/events', '/api/history', '/api/history/clear', '/api/me',
+          '/api/owner/claude', '/api/owner/dashboard', '/api/owner/expenses',
+          '/api/status', '/api/stripe/webhook',
           'https://', 'https://unemployedgpt-production.up.railway.app'
         ],
         fetchTargets: ['target']
@@ -512,6 +513,10 @@ describe('event privacy', () => {
       'dist/analytics-client.js': {
         addresses: ['/api/events'],
         fetchTargets: ['EVENTS_URL']
+      },
+      'dist/owner.js': {
+        addresses: ['/api/owner/claude', '/api/owner/dashboard', '/api/owner/expenses'],
+        fetchTargets: ['url']
       },
       'dist/account-client.js': {
         addresses: [

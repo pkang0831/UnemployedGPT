@@ -65,12 +65,21 @@ export function readBudgets(env) {
   }
 }
 
-// Read as text so no float is involved: "20.50" is 20 × 10⁹ + 500,000,000.
 function readUsdAmount(env, name) {
   const text = env[name]
   if (text === undefined || text === '') return null
-  const match = USD_AMOUNT_PATTERN.exec(text)
-  if (!match) throw new Error(`${name} must be an amount in US dollars, like 20.`)
+  const nanoUsd = usdToNanoUsd(text)
+  if (nanoUsd === null) {
+    throw new Error(`${name} must be an amount in US dollars, like 20.`)
+  }
+  return nanoUsd
+}
+
+// A plain decimal amount of US dollars in nano-US-dollars, or null. Read as
+// text so no float is involved: "20.50" is 20 × 10⁹ + 500,000,000.
+export function usdToNanoUsd(text) {
+  const match = USD_AMOUNT_PATTERN.exec(typeof text === 'string' ? text : '')
+  if (!match) return null
   const [, dollars, fraction = ''] = match
   const fractionNanoUsd = Number(fraction.padEnd(9, '0'))
   return Number(dollars) * NANO_USD_PER_USD + fractionNanoUsd

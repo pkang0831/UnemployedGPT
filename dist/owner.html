@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dashboard · UnemployedGPT</title>
+<style>
+:root{color-scheme:light dark;--line:#8884;--muted:#777;--warn:#c4512b;--ok:#2f7d4f}
+body{font:14px/1.5 system-ui,sans-serif;margin:0 auto;max-width:1080px;padding:20px 16px 60px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px}
+p{margin:4px 0}small,.muted{color:var(--muted)}
+form{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:12px 0}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--muted)}
+input,select,button{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+button{cursor:pointer;background:Canvas;color:CanvasText}button.danger{border-color:var(--warn);color:var(--warn);font-weight:600}
+table{border-collapse:collapse;width:100%;margin:4px 0 8px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:12px;color:var(--muted)}
+td.value{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.badge{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px;color:var(--muted)}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+.on{color:var(--ok)}.off{color:var(--warn)}
+#status{min-height:20px}
+</style>
+<body>
+<h1>UnemployedGPT 대시보드</h1>
+<p class="muted">주인 전용. 날짜는 UTC, 기간은 시작일 포함·종료일 제외. 봇과 주인 계정·브라우저는 빠져 있어.
+정의: docs/dashboard-metrics.md</p>
+<form id="filters">
+  <label>시작<input type="date" name="from" required></label>
+  <label>종료(제외)<input type="date" name="to" required></label>
+  <label>언어<select name="language"><option value="">전체</option><option value="en">en</option><option value="ko">ko</option></select></label>
+  <label>유입 경로<input name="source" placeholder="reddit, direct…" size="12"></label>
+  <label>캐릭터<select name="persona"><option value="">전체</option></select></label>
+  <label>모델<input name="model" placeholder="claude-opus-5-6" size="14"></label>
+  <label>프롬프트<input name="prompt" placeholder="unemployed-chat-v4" size="14"></label>
+  <button>불러오기</button>
+</form>
+<p id="status"></p>
+<div id="dashboard"></div>
+<script type="module" src="owner.js"></script>
+</body>
+</html>

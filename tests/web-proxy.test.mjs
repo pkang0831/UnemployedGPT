@@ -218,6 +218,19 @@ test('only the usage-stats route passes on the user agent and Sec-GPC', async ()
   assert.equal(sent.headers['sec-gpc'], undefined)
 })
 
+test('the owner dashboard passes on only its filters and the session cookie',
+  async () => {
+    const { sent } = await runGet('ownerDashboard', {
+      url: '/api/owner/dashboard?from=2027-01-01&to=2027-01-31&source=reddit&token=x',
+      cookie: 'other=1; __Host-visitor=' + 'd'.repeat(64) + '; __Host-session=' +
+        'c'.repeat(64)
+    }, () => Response.json({ status: 'ok' }))
+    const railway = 'https://unemployedgpt-production.up.railway.app'
+    assert.equal(sent[0].target,
+      railway + '/api/owner/dashboard?from=2027-01-01&to=2027-01-31&source=reddit')
+    assert.equal(sent[0].options.headers.cookie, '__Host-session=' + 'c'.repeat(64))
+  })
+
 test('no proxy secret is sent when none is set; only chat gets the address',
   async () => {
     const { sent } = await runGet('me', {}, () => Response.json({ status: 'ok' }))

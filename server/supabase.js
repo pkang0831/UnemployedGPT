@@ -307,6 +307,47 @@ export function createSupabaseClient({
     return { creditsNanoUsd, alerts }
   }
 
+  // The owner dashboard's counts and sums (owner.js).
+  async function ownerDashboard({ from, to, ownerUserIds, filters }) {
+    const response = await send('/rest/v1/rpc/owner_dashboard', {
+      key: secretKey,
+      method: 'POST',
+      body: {
+        p_from: from,
+        p_to: to,
+        p_owner_ids: ownerUserIds,
+        p_language: filters.language,
+        p_source: filters.source,
+        p_persona: filters.persona,
+        p_model: filters.model,
+        p_prompt: filters.prompt
+      }
+    })
+    if (!response.ok) throw new Error('Dashboard query failed')
+    return response.json()
+  }
+
+  // The kill switch. Resolves with the new state.
+  async function setClaudeEnabled(enabled) {
+    const response = await send('/rest/v1/rpc/set_claude_enabled', {
+      key: secretKey,
+      method: 'POST',
+      body: { p_enabled: enabled }
+    })
+    if (!response.ok) throw new Error('Kill switch failed')
+    return (await response.json()) === true
+  }
+
+  async function addOperatingExpense({ month, category, amountNanoUsd, note }) {
+    const response = await send('/rest/v1/operating_expenses', {
+      key: secretKey,
+      method: 'POST',
+      body: { month, category, amount_nano_usd: amountNanoUsd, note },
+      prefer: 'return=minimal'
+    })
+    if (!response.ok) throw new Error('Adding an expense failed')
+  }
+
   // Usage-stats rows (analytics.js). A row whose event_id is already stored
   // is skipped, so a batch that arrives twice is counted once.
   async function insertAnalyticsEvents(rows) {
@@ -344,6 +385,9 @@ export function createSupabaseClient({
   }
 
   return {
+    ownerDashboard,
+    setClaudeEnabled,
+    addOperatingExpense,
     reserveReply,
     settleReply,
     authorizeUrl,
