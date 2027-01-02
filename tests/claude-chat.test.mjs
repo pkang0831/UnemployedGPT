@@ -220,7 +220,30 @@ describe('Claude chat: what is sent', () => {
     assert.equal(claude.requests[0].moodId, 'wtf')
     assert.equal(claude.requests[0].personaId, 'seniorDev')
     assert.deepEqual(Object.keys(claude.requests[0]).sort(),
-      ['languageHint', 'messages', 'moodId', 'personaId'])
+      ['chatId', 'languageHint', 'messages', 'moodId', 'personaId', 'turnId'])
+    // The harness makes ids id-1, id-2 and so on.
+    assert.match(claude.requests[0].chatId, /^id-\d+$/)
+    assert.equal(claude.requests[0].turnId, app.lastTurn().turnId)
+  })
+
+  test('when the site is out of Claude, the reply is local and says why', async () => {
+    for (const [code, toast] of [
+      ['claude_paused', 'Claude is off for now, so replies are written jokes.'],
+      ['budget_exhausted', 'Claude is off for now, so replies are written jokes.'],
+      ['free_budget', "Today's free Claude replies for everyone are used up, so " +
+        'replies are written jokes until midnight UTC. Your credits were not used.']
+    ]) {
+      const { app, claude } = await bootClaudeChat({
+        answers: [{ status: 'error', code }]
+      })
+      await app.send('do my homework')
+      await app.send('write my essay')
+
+      assert.equal(app.lastTurn().generator, 'scripted', code)
+      assert.equal(app.toast(), toast, code)
+      assert.equal(app.isClaudeMode(), false, code)
+      assert.equal(claude.requests.length, 1, code)
+    }
   })
 
   test('text from other chats never appears in a request', async () => {

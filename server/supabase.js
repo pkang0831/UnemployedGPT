@@ -244,6 +244,69 @@ export function createSupabaseClient({
     if (!response.ok) throw new Error('Deleting chat turns failed')
   }
 
+  // Before a Claude request (cost.js): 'free' or 'credits', or the reason it
+  // may not go: 'paused', 'budget', 'free_budget' or 'free_limit'.
+  async function reserveReply(reservation) {
+    const response = await send('/rest/v1/rpc/reserve_reply', {
+      key: secretKey,
+      method: 'POST',
+      body: {
+        p_request_id: reservation.requestId,
+        p_user_id: reservation.userId,
+        p_subjects: reservation.subjects,
+        p_limits: reservation.limits,
+        p_reserved_cost_nano_usd: reservation.reservedCostNanoUsd,
+        p_held_credit_nano_usd: reservation.heldCreditNanoUsd,
+        ...budgetArguments(reservation.budgets),
+        p_enforce_budgets: reservation.budgets.enforce
+      }
+    })
+    if (!response.ok) throw new Error('Reserving a reply failed')
+    const funding = await response.json()
+    if (typeof funding !== 'string') throw new Error('Unexpected reservation answer')
+    return funding
+  }
+
+  // After a Claude request: records it, charges a shown reply paid with
+  // credits, and resolves with { creditsNanoUsd, alerts }.
+  async function settleReply(record) {
+    const response = await send('/rest/v1/rpc/settle_reply', {
+      key: secretKey,
+      method: 'POST',
+      body: {
+        p_request_id: record.requestId,
+        p_user_id: record.userId,
+        p_visitor_key: record.visitorKey,
+        p_chat_id: record.chatId,
+        p_turn_id: record.turnId,
+        p_funding: record.funding,
+        p_outcome: record.outcome,
+        p_http_status: record.httpStatus,
+        p_requested_model: record.requestedModel,
+        p_answered_model: record.answeredModel,
+        p_prompt_version: record.promptVersion,
+        p_pricing_version: record.pricingVersion,
+        p_input_tokens: record.usage?.input ?? null,
+        p_output_tokens: record.usage?.output ?? null,
+        p_cache_write_5m_tokens: record.usage?.cacheWrite5m ?? null,
+        p_cache_write_1h_tokens: record.usage?.cacheWrite1h ?? null,
+        p_cache_read_tokens: record.usage?.cacheRead ?? null,
+        p_provider_cost_nano_usd: record.costNanoUsd,
+        p_price_nano_usd: record.priceNanoUsd,
+        p_reply_shown: record.replyShown,
+        p_discrepancy: record.discrepancy,
+        p_latency_ms: record.latencyMs,
+        ...budgetArguments(record.budgets)
+      }
+    })
+    if (!response.ok) throw new Error('Settling a reply failed')
+    const answer = await response.json()
+    const creditsNanoUsd =
+      Number.isSafeInteger(answer?.creditsNanoUsd) ? answer.creditsNanoUsd : null
+    const alerts = Array.isArray(answer?.alerts) ? answer.alerts : []
+    return { creditsNanoUsd, alerts }
+  }
+
   // Usage-stats rows (analytics.js). A row whose event_id is already stored
   // is skipped, so a batch that arrives twice is counted once.
   async function insertAnalyticsEvents(rows) {
@@ -281,6 +344,8 @@ export function createSupabaseClient({
   }
 
   return {
+    reserveReply,
+    settleReply,
     authorizeUrl,
     sendEmailLink,
     exchangeCode,
@@ -298,5 +363,13 @@ export function createSupabaseClient({
     insertAnalyticsEvents,
     linkVisitorToUser,
     deleteOldAnalyticsEvents
+  }
+}
+
+function budgetArguments(budgets) {
+  return {
+    p_free_day_budget_nano_usd: budgets.freeDayNanoUsd,
+    p_total_day_budget_nano_usd: budgets.totalDayNanoUsd,
+    p_total_month_budget_nano_usd: budgets.totalMonthNanoUsd
   }
 }

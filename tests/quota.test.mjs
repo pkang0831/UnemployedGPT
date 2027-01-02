@@ -6,10 +6,15 @@ import { createAuth } from '../server/auth.js'
 import {
   createChatApi, MAX_REQUESTS_IN_FLIGHT, REQUESTS_PER_PERSON_PER_MINUTE
 } from '../server/chat-api.js'
-import { measure } from '../server/meter.js'
+import { readUsage } from '../server/meter.js'
 import {
-  createQuota, FREE_REPLIES_PER_ADDRESS, FREE_REPLIES_PER_PERSON, readFreeRepliesTotal
+  createQuota, FREE_REPLIES_PER_ADDRESS, FREE_REPLIES_PER_PERSON, readBudgets,
+  readFreeRepliesTotal
 } from '../server/quota.js'
+import { createHash } from 'node:crypto'
+import { buildSystemPrompt, PROMPT_VERSION } from '../server/claude-prompt.js'
+import { planReservation } from '../server/cost.js'
+import { PRICING_VERSION } from '../server/meter.js'
 import { fakeSupabase, USER_EMAIL, USER_ID } from './supabase-fake.mjs'
 
 // Free replies and credits on the chat API (server/quota.js in
@@ -20,26 +25,31 @@ const ADDRESS_KEY = 'k'.repeat(40)
 const CLIENT_ADDRESS = '203.0.113.7'
 const MODEL = 'claude-opus-5-6'
 // 600 × 4,000 + 30 × 20,000 = 3,000,000 nano-US-dollars; × 1.5 = 4,500,000.
-const METER = measure(MODEL, { input_tokens: 600, output_tokens: 30 })
+const USAGE = readUsage({ input_tokens: 600, output_tokens: 30 })
+const REPLY_COST = 3_000_000
+const REPLY_PRICE = 4_500_000
 const FIVE_DOLLARS = 5_000_000_000
+const NO_BUDGETS = readBudgets({})
 
-function chatBody(text = 'do my homework') {
+function chatBody(text = 'do my homework', ids = {}) {
   return JSON.stringify({
     personaId: 'lazy',
     moodId: 'unemployed',
     languageHint: 'en',
-    messages: [{ role: 'user', content: text }]
+    messages: [{ role: 'user', content: text }],
+    ...ids
   })
 }
 
-function textReply(meter = METER) {
-  return { outcome: 'text', reply: 'Nope.', model: MODEL, meter }
+function textReply(usage = USAGE) {
+  return { outcome: 'text', reply: 'Nope.', model: MODEL, usage }
 }
 
 function bootQuota({
   freeRepliesTotal = 500,
   addressKey = ADDRESS_KEY,
   failingPaths,
+  budgets = NO_BUDGETS,
   reply = () => textReply()
 } = {}) {
   const supabaseFake = fakeSupabase({ failingPaths })
@@ -52,7 +62,7 @@ function bootQuota({
     now: () => clock.now
   })
   const quota = createQuota({
-    supabase: supabaseFake.client, auth, freeRepliesTotal, addressKey
+    supabase: supabaseFake.client, auth, freeRepliesTotal, addressKey, budgets
   })
   const chatApi = createChatApi({
     port: PORT,
@@ -68,9 +78,9 @@ function bootQuota({
 
   // Each send is a minute after the last unless secondsLater says otherwise,
   // so the per-minute limit stays out of the way.
-  async function send({ cookie, clientAddress, text, secondsLater = 61 } = {}) {
+  async function send({ cookie, clientAddress, text, ids, secondsLater = 61 } = {}) {
     clock.now += secondsLater * 1000
-    const request = Readable.from([Buffer.from(chatBody(text))])
+    const request = Readable.from([Buffer.from(chatBody(text, ids))])
     request.method = 'POST'
     request.url = '/api/chat'
     request.headers = {
@@ -161,14 +171,23 @@ describe('free replies and credits', () => {
     assert.ok(!subjects.some(subject => subject.startsWith('ip:')))
   })
 
-  test('the total cap stops everyone', async () => {
-    const { send, sendTimes } = bootQuota({ freeRepliesTotal: 3 })
+  test('the total cap stops everyone, and never spends credits instead', async () => {
+    const { send, sendTimes, supabaseFake, claudeCalls } =
+      bootQuota({ freeRepliesTotal: 3 })
+    const cookie = '__Host-session=' + supabaseFake.seedSession()
+    supabaseFake.balances.set(USER_ID, FIVE_DOLLARS)
 
     const replies = await sendTimes(3)
-    const overCap = await send()
+    const anonymous = await send()
+    const withCredits = await send({ cookie })
 
     assert.ok(replies.every(result => result.body.status === 'replied'))
-    assert.deepEqual(overCap.body, freeLimit)
+    const freeBudget = { status: 'error', code: 'free_budget' }
+    assert.deepEqual(anonymous.body, freeBudget)
+    assert.deepEqual(withCredits.body, freeBudget)
+    assert.equal(withCredits.status, 402)
+    assert.equal(supabaseFake.balances.get(USER_ID), FIVE_DOLLARS)
+    assert.equal(claudeCalls.length, 3)
   })
 
   test('a logged-in user is counted per account, then pays cost × 1.5 in credits',
@@ -187,15 +206,10 @@ describe('free replies and credits', () => {
       assert.equal(supabaseFake.freeCounts.get('user:' + USER_ID),
         FREE_REPLIES_PER_PERSON)
       assert.equal(paid.body.status, 'replied')
-      assert.equal(paid.body.creditsNanoUsd, FIVE_DOLLARS - 4_500_000)
-      assert.deepEqual(supabaseFake.ledger, [{
-        p_user_id: USER_ID,
-        p_amount_nano_usd: 4_500_000,
-        p_model: MODEL,
-        p_input_tokens: 600,
-        p_output_tokens: 30
-      }])
-      assert.match(logLines.at(-1), /paid by credits · charged$/)
+      assert.equal(paid.body.creditsNanoUsd, FIVE_DOLLARS - REPLY_PRICE)
+      assert.equal(supabaseFake.ledger.length, 1)
+      assert.equal(supabaseFake.ledger[0].amount_nano_usd, -REPLY_PRICE)
+      assert.match(logLines.at(-1), /paid by credits$/)
       assert.match(logLines[0], /paid by free$/)
     })
 
@@ -210,34 +224,38 @@ describe('free replies and credits', () => {
     assert.equal(claudeCalls.length, 0)
   })
 
-  test('paid replies are not charged without a trusted meter, on failure or when ' +
-    'serious', async () => {
-    const replies = [
-      { name: 'unmetered', reply: () => textReply(null), status: 'replied',
-        logEnd: 'paid by credits · unmetered' },
-      { name: 'overloaded', reply: () => ({ outcome: 'http_error', httpStatus: 529 }),
-        status: 'error', logEnd: 'paid by credits' },
-      { name: 'PASS', reply: () => ({ outcome: 'text', reply: 'PASS', model: MODEL,
-        meter: METER }), status: 'serious', logEnd: 'paid by credits' }
-    ]
-    for (const { name, reply, status, logEnd } of replies) {
-      const { send, supabaseFake, logLines } = bootQuota({ reply })
-      const cookie = '__Host-session=' + supabaseFake.seedSession()
-      supabaseFake.balances.set(USER_ID, FIVE_DOLLARS)
-      supabaseFake.freeCounts.set('user:' + USER_ID, FREE_REPLIES_PER_PERSON)
+  test('paid replies are not charged without a price, on failure or when serious',
+    async () => {
+      const replies = [
+        { name: 'no usage', reply: () => textReply(null), status: 'replied',
+          outcome: 'replied', discrepancy: 'no_usage' },
+        { name: 'overloaded', reply: () => ({ outcome: 'http_error', httpStatus: 529 }),
+          status: 'error', outcome: 'http_error', discrepancy: 'no_usage' },
+        { name: 'PASS', reply: () => ({ outcome: 'text', reply: 'PASS', model: MODEL,
+          usage: USAGE }), status: 'serious', outcome: 'serious', discrepancy: null }
+      ]
+      for (const { name, reply, status, outcome, discrepancy } of replies) {
+        const { send, supabaseFake } = bootQuota({ reply })
+        const cookie = '__Host-session=' + supabaseFake.seedSession()
+        supabaseFake.balances.set(USER_ID, FIVE_DOLLARS)
+        supabaseFake.freeCounts.set('user:' + USER_ID, FREE_REPLIES_PER_PERSON)
 
-      const result = await send({ cookie })
+        const result = await send({ cookie })
 
-      assert.equal(result.body.status, status, name)
-      assert.equal(result.body.creditsNanoUsd, undefined, name)
-      assert.deepEqual(supabaseFake.ledger, [], name)
-      assert.ok(logLines.at(-1).endsWith(logEnd), name)
-    }
-  })
+        assert.equal(result.body.status, status, name)
+        assert.deepEqual(supabaseFake.ledger, [], name)
+        assert.equal(supabaseFake.balances.get(USER_ID), FIVE_DOLLARS, name)
+        const [record] = [...supabaseFake.usageRecords.values()]
+        assert.equal(record.outcome, outcome, name)
+        assert.equal(record.discrepancy, discrepancy, name)
+        assert.equal(record.customer_charge_nano_usd, 0, name)
+        assert.equal(supabaseFake.reservations.size, 0, name)
+      }
+    })
 
-  test('a failed charge keeps the reply and is logged', async () => {
+  test('a failed settlement keeps the reply and is logged', async () => {
     const { send, supabaseFake, logLines } =
-      bootQuota({ failingPaths: ['/rest/v1/rpc/spend_credits'] })
+      bootQuota({ failingPaths: ['/rest/v1/rpc/settle_reply'] })
     const cookie = '__Host-session=' + supabaseFake.seedSession()
     supabaseFake.balances.set(USER_ID, FIVE_DOLLARS)
     supabaseFake.freeCounts.set('user:' + USER_ID, FREE_REPLIES_PER_PERSON)
@@ -246,13 +264,13 @@ describe('free replies and credits', () => {
 
     assert.equal(result.body.status, 'replied')
     assert.equal(result.body.creditsNanoUsd, undefined)
-    assert.match(logLines.at(-1), /paid by credits · charge_failed$/)
+    assert.match(logLines.at(-1), /paid by credits · not recorded$/)
     assert.equal(supabaseFake.counts.errorBodyReads, 0)
   })
 
   test('when Supabase cannot be asked, Claude is not called', async () => {
-    for (const failingPath of ['/rest/v1/rpc/take_free_call',
-      '/rest/v1/rpc/find_session_user', '/rest/v1/credit_balances']) {
+    for (const failingPath of ['/rest/v1/rpc/reserve_reply',
+      '/rest/v1/rpc/find_session_user']) {
       const { send, supabaseFake, claudeCalls } =
         bootQuota({ failingPaths: [failingPath] })
       const cookie = '__Host-session=' + supabaseFake.seedSession()
@@ -273,6 +291,7 @@ describe('free replies and credits', () => {
 
     assert.equal(result.body.status, 'serious')
     assert.equal(supabaseFake.freeCounts.size, 0)
+    assert.equal(supabaseFake.usageRecords.size, 0)
     assert.equal(claudeCalls.length, 0)
   })
 
@@ -351,4 +370,182 @@ describe('free replies and credits', () => {
       assert.throws(() => readFreeRepliesTotal({ FREE_DAILY_TOTAL: value }), value)
     }
   })
+})
+
+describe('cost records and guardrails', () => {
+  const onlyRecord = supabaseFake => {
+    const records = [...supabaseFake.usageRecords.values()]
+    assert.equal(records.length, 1)
+    return records[0]
+  }
+
+  test('a free reply is recorded with its tokens, cost, price and versions',
+    async () => {
+    const { send, supabaseFake } = bootQuota()
+    const ids = { chatId: 'chat-7', turnId: 'turn-9' }
+    const result = await send({ ids })
+    const visitorId = result.setCookie.split(';')[0].split('=')[1]
+
+    const record = onlyRecord(supabaseFake)
+    assert.equal(record.funding, 'free')
+    assert.equal(record.user_id, null)
+    assert.equal(record.visitor_key,
+      createHash('sha256').update(visitorId).digest('hex'))
+    assert.deepEqual([record.chat_id, record.turn_id], ['chat-7', 'turn-9'])
+    assert.deepEqual([record.input_tokens, record.output_tokens], [600, 30])
+    assert.equal(record.provider_cost_nano_usd, REPLY_COST)
+    assert.equal(record.price_nano_usd, REPLY_PRICE)
+    assert.equal(record.customer_charge_nano_usd, 0)
+    assert.deepEqual([record.requested_model, record.answered_model], [MODEL, MODEL])
+    assert.equal(record.prompt_version, PROMPT_VERSION)
+    assert.equal(record.pricing_version, PRICING_VERSION)
+    assert.equal(record.outcome, 'replied')
+    assert.equal(supabaseFake.reservations.size, 0)
+    })
+
+  test('the reservation is the worst case of the prompt and 1,024 output tokens',
+    async () => {
+      const { send, supabaseFake } = bootQuota()
+      await send()
+      const chatRequest = JSON.parse(chatBody())
+      const expected = planReservation(MODEL, buildSystemPrompt(chatRequest),
+        chatRequest.messages)
+      const record = onlyRecord(supabaseFake)
+      assert.equal(record.reserved_cost_nano_usd, expected.reservedCostNanoUsd)
+      assert.ok(record.reserved_cost_nano_usd > REPLY_COST)
+    })
+
+  test('the last reply of a balance is allowed and the balance stops at zero',
+    async () => {
+      const { send, supabaseFake } = bootQuota()
+      const cookie = '__Host-session=' + supabaseFake.seedSession()
+      supabaseFake.freeCounts.set('user:' + USER_ID, FREE_REPLIES_PER_PERSON)
+      supabaseFake.balances.set(USER_ID, 1_000_000)
+
+      const lastReply = await send({ cookie })
+      const afterwards = await send({ cookie })
+
+      assert.equal(lastReply.body.status, 'replied')
+      assert.equal(lastReply.body.creditsNanoUsd, 0)
+      assert.equal(supabaseFake.balances.get(USER_ID), 0)
+      const [record] = [...supabaseFake.usageRecords.values()]
+      assert.equal(record.customer_charge_nano_usd, 1_000_000)
+      assert.equal(record.absorbed_nano_usd, REPLY_PRICE - 1_000_000)
+      assert.equal(record.discrepancy, 'charge_capped')
+      assert.deepEqual(afterwards.body, freeLimit)
+    })
+
+  test('a billed reply that was not shown is recorded, not charged', async () => {
+    const truncated = () => ({ outcome: 'truncated', model: MODEL, usage: USAGE })
+    const { send, supabaseFake } = bootQuota({ reply: truncated })
+    const cookie = '__Host-session=' + supabaseFake.seedSession()
+    supabaseFake.freeCounts.set('user:' + USER_ID, FREE_REPLIES_PER_PERSON)
+    supabaseFake.balances.set(USER_ID, FIVE_DOLLARS)
+
+    const result = await send({ cookie })
+
+    assert.deepEqual(result.body, { status: 'error', code: 'truncated' })
+    const record = onlyRecord(supabaseFake)
+    assert.equal(record.outcome, 'truncated')
+    assert.equal(record.provider_cost_nano_usd, REPLY_COST)
+    assert.equal(record.customer_charge_nano_usd, 0)
+    assert.equal(supabaseFake.balances.get(USER_ID), FIVE_DOLLARS)
+  })
+
+  test('a stopped request without usage is recorded as possibly billed', async () => {
+    const { send, supabaseFake } = bootQuota({ reply: () => ({ outcome: 'aborted' }) })
+    await send()
+    const record = onlyRecord(supabaseFake)
+    assert.equal(record.outcome, 'cancelled')
+    assert.equal(record.provider_cost_nano_usd, null)
+    assert.equal(record.discrepancy, 'usage_unknown_after_abort')
+  })
+
+  test('the kill switch sends every chat to local replies without asking Claude',
+    async () => {
+      const { send, supabaseFake, claudeCalls } = bootQuota()
+      supabaseFake.costControls.claudeEnabled = false
+
+      const result = await send()
+
+      assert.equal(result.status, 503)
+      assert.deepEqual(result.body, { status: 'error', code: 'claude_paused' })
+      assert.equal(claudeCalls.length, 0)
+      assert.equal(supabaseFake.freeCounts.size, 0)
+    })
+
+  test('an enforced daily budget stops Claude before the request', async () => {
+    const budgets = readBudgets({ DAILY_BUDGET_USD: '0.01', BUDGET_MODE: 'enforce' })
+    const { send, claudeCalls } = bootQuota({ budgets })
+
+    const result = await send()
+
+    assert.equal(result.status, 503)
+    assert.deepEqual(result.body, { status: 'error', code: 'budget_exhausted' })
+    assert.equal(claudeCalls.length, 0)
+  })
+
+  test('alert only: replies go on and each budget step is logged once', async () => {
+    const budgets = readBudgets({ DAILY_BUDGET_USD: '0.01' })
+    const { sendTimes, logLines } = bootQuota({ budgets })
+
+    const results = await sendTimes(4)
+
+    assert.ok(results.every(result => result.body.status === 'replied'))
+    const alerts = logLines.filter(line => line.startsWith('Budget alert'))
+    assert.deepEqual(alerts, [
+      'Budget alert: total_day 50% (6000000 of 10000000 nano-USD)',
+      'Budget alert: total_day 75% (9000000 of 10000000 nano-USD)',
+      'Budget alert: total_day 90% (9000000 of 10000000 nano-USD)',
+      'Budget alert: total_day 100% (12000000 of 10000000 nano-USD)'
+    ])
+  })
+
+  test('a used-up free budget never spends credits of someone with free replies left',
+    async () => {
+      const budgets =
+        readBudgets({ FREE_DAILY_BUDGET_USD: '0.01', BUDGET_MODE: 'enforce' })
+      const { send, supabaseFake, claudeCalls } = bootQuota({ budgets })
+      const cookie = '__Host-session=' + supabaseFake.seedSession()
+      supabaseFake.balances.set(USER_ID, FIVE_DOLLARS)
+
+      const withFreeLeft = await send({ cookie })
+      supabaseFake.freeCounts.set('user:' + USER_ID, FREE_REPLIES_PER_PERSON)
+      const freeUsedUp = await send({ cookie })
+
+      assert.deepEqual(withFreeLeft.body, { status: 'error', code: 'free_budget' })
+      assert.equal(freeUsedUp.body.status, 'replied')
+      assert.equal(freeUsedUp.body.creditsNanoUsd, FIVE_DOLLARS - REPLY_PRICE)
+      assert.equal(claudeCalls.length, 1)
+    })
+
+  test('chat and turn ids are optional, and must be ids when sent', async () => {
+    const { send } = bootQuota()
+    const withoutIds = await send()
+    const withBadIds = await send({ ids: { chatId: 'a chat', turnId: 'turn-1' } })
+    const withOneId = await send({ ids: { chatId: 'chat-1' } })
+    assert.equal(withoutIds.body.status, 'replied')
+    assert.deepEqual(withBadIds.body, { status: 'error', code: 'invalid_request' })
+    assert.deepEqual(withOneId.body, { status: 'error', code: 'invalid_request' })
+  })
+
+  test('budget settings are read as exact amounts; anything else stops the server',
+    () => {
+      assert.deepEqual(readBudgets({}), {
+        freeDayNanoUsd: null, totalDayNanoUsd: null, totalMonthNanoUsd: null,
+        enforce: false
+      })
+      const set = readBudgets({
+        FREE_DAILY_BUDGET_USD: '5', DAILY_BUDGET_USD: '20.50',
+        MONTHLY_BUDGET_USD: '0.000000001', BUDGET_MODE: 'enforce'
+      })
+      assert.deepEqual(set, {
+        freeDayNanoUsd: 5_000_000_000, totalDayNanoUsd: 20_500_000_000,
+        totalMonthNanoUsd: 1, enforce: true
+      })
+      for (const amount of ['1e3', '-1', '5.1234567891', 'five', '20,00']) {
+        assert.throws(() => readBudgets({ DAILY_BUDGET_USD: amount }), amount)
+      }
+      assert.throws(() => readBudgets({ BUDGET_MODE: 'block' }))
+    })
 })

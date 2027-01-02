@@ -9,6 +9,8 @@ import { isPassSignal } from '../dist/model.js'
 import { MOODS, PERSONAS } from '../dist/content.js'
 import { buildSystemPrompt, PROMPT_VERSION } from './claude-prompt.js'
 import { ALLOWED_CLAUDE_MODELS, DEFAULT_CLAUDE_MODEL } from './anthropic.js'
+import { planReservation, usageRecord } from './cost.js'
+import { priceUsage } from './meter.js'
 
 export const CHAT_PATH = '/api/chat'
 export const STATUS_PATH = '/api/status'
@@ -32,8 +34,13 @@ const EVERYONE = 'everyone'
 const MAX_TRACKED_PEOPLE = 5_000
 
 const MINUTE_MS = 60_000
-// Sorted, as hasExactFields compares sorted keys.
+// Sorted, as hasExactFields compares sorted keys. chatId and turnId let the
+// cost of a request be tied to its chat; a page from before 2027-01-02 leaves
+// them out.
 const REQUEST_FIELDS = ['languageHint', 'messages', 'moodId', 'personaId']
+const REQUEST_FIELDS_WITH_IDS =
+  ['chatId', 'languageHint', 'messages', 'moodId', 'personaId', 'turnId']
+const ID_PATTERN = /^[A-Za-z0-9_.:-]{1,64}$/
 const MESSAGE_FIELDS = ['content', 'role']
 const LANGUAGES = ['en', 'ko']
 
@@ -119,28 +126,61 @@ export function createChatApi({
 
     peopleInFlight.add(personKey)
     try {
+      const system = buildSystemPrompt(chatRequest)
       let payment = null
+      let reservation = null
       if (quota) {
+        reservation = planReservation(model, system, chatRequest.messages)
         try {
-          payment = await quota.reserve(person)
+          payment = await quota.reserve(person, reservation)
         } catch {
           return [503, errorBody('quota_unavailable')]
         }
-        details.payment = payment.source ?? payment.refusal
-        if (payment.refusal) return [402, errorBody(payment.refusal)]
+        details.payment = payment.source ?? payment.refusal.code
+        if (payment.refusal) {
+          return [payment.refusal.statusCode, errorBody(payment.refusal.code)]
+        }
       } else if (beta && !beta.reserve()) {
         return [429, errorBody('daily_limit')]
       }
-      const [statusCode, body] = await askClaude(chatRequest, response, details)
-      if (payment?.source === 'credits' && body.status === 'replied') {
-        const charged =
-          await quota.charge(payment, details.answeredModel, details.meter)
-        details.charge = charged.outcome
-        if (charged.outcome === 'charged') body.creditsNanoUsd = charged.creditsNanoUsd
+      const { page, result, latencyMs } =
+        await askClaude(chatRequest, system, response, details)
+      const [statusCode, body] = page
+      if (quota) {
+        const record = usageRecord({
+          requestId: reservation.requestId,
+          requestedModel: model,
+          chatRequest,
+          result,
+          outcome: recordedOutcome(result, body),
+          replyShown: body.status === 'replied',
+          latencyMs
+        })
+        details.record = record
+        await settle(person, payment, record, body, details)
+      } else {
+        // No Supabase (the local server): the cost is only logged.
+        const priced = priceUsage(result.model ?? model, result.usage ?? null)
+        details.record = { usage: result.usage, ...priced }
       }
       return [statusCode, body]
     } finally {
       peopleInFlight.delete(personKey)
+    }
+  }
+
+  // Records the request's cost and charges credits. The reply is kept even
+  // when this fails; the log line says so.
+  async function settle(person, payment, record, body, details) {
+    try {
+      const settled = await quota.settle(person, payment, record)
+      const isPaidReply = payment.source === 'credits' && body.status === 'replied'
+      if (isPaidReply && settled.creditsNanoUsd !== null) {
+        body.creditsNanoUsd = settled.creditsNanoUsd
+      }
+      for (const alert of settled.alerts) log(budgetAlertLine(alert))
+    } catch {
+      details.settleFailed = true
     }
   }
 
@@ -171,7 +211,9 @@ export function createChatApi({
     return true
   }
 
-  async function askClaude(chatRequest, response, details) {
+  // Resolves with { page, result, latencyMs }: what the page gets, what
+  // Anthropic answered (with usage) and how long it took.
+  async function askClaude(chatRequest, system, response, details) {
     const abortController = new AbortController()
     let timedOut = false
     const timeoutId = setTimeout(() => {
@@ -189,15 +231,14 @@ export function createChatApi({
       const result = await requestReply({
         credentials,
         model,
-        system: buildSystemPrompt(chatRequest),
+        system,
         messages: chatRequest.messages,
         signal: abortController.signal
       })
       details.answeredModel = result.model ?? null
       details.upstreamMs = now() - startedAt
       const page = toPageResult(result, timedOut)
-      if (result.meter && page[1].status === 'replied') details.meter = result.meter
-      return page
+      return { page, result, latencyMs: details.upstreamMs }
     } finally {
       clearTimeout(timeoutId)
       response.off('close', stopWhenPageLeaves)
@@ -208,9 +249,10 @@ export function createChatApi({
 }
 
 // One line per chat request, for example
-// "Claude chat 200 replied · claude-opus-5-6 · 3 messages · 1234 ms".
+// "Claude chat 200 replied · claude-opus-5-6 · 3 messages · 1234 ms ·
+// tokens=600/30 cost_nanoUSD=3000000 price_nanoUSD=4500000 · paid by free".
 // Only the outcome, the model ids, the message count, the time, numeric usage
-// and who paid (free or credits, and whether the charge went through).
+// and who paid; never a user, a visitor, an address or any text.
 function chatLogLine(statusCode, body, details) {
   const outcome = body.status === 'error'
     ? body.code
@@ -225,13 +267,40 @@ function chatLogLine(statusCode, body, details) {
   }
   if (details.messageCount) parts.push(`${details.messageCount} messages`)
   if (details.upstreamMs !== undefined) parts.push(`${details.upstreamMs} ms`)
-  if (details.meter) {
-    const { input, output, cost, quote } = details.meter
-    parts.push(`tokens=${input}/${output} cost_nanoUSD=${cost} shadow_nanoUSD=${quote}`)
-  }
+  if (details.record?.usage) parts.push(usageLogText(details.record))
   if (details.payment) parts.push('paid by ' + details.payment)
-  if (details.charge) parts.push(details.charge)
+  if (details.settleFailed) parts.push('not recorded')
   return parts.join(' · ')
+}
+
+function usageLogText({ usage, costNanoUsd, priceNanoUsd, discrepancy }) {
+  const { input, output, cacheWrite5m, cacheWrite1h, cacheRead } = usage
+  const texts = [`tokens=${input}/${output}`]
+  if (cacheWrite5m + cacheWrite1h + cacheRead > 0) {
+    texts.push(`cache=${cacheWrite5m}/${cacheWrite1h}/${cacheRead}`)
+  }
+  if (costNanoUsd === null) {
+    texts.push(`unpriced=${discrepancy}`)
+  } else {
+    texts.push(`cost_nanoUSD=${costNanoUsd} price_nanoUSD=${priceNanoUsd}`)
+  }
+  return texts.join(' ')
+}
+
+// "Budget alert: total_day 75% (15000000000 of 20000000000 nano-USD)"
+function budgetAlertLine({ budget, percent, spentNanoUsd, limitNanoUsd }) {
+  return `Budget alert: ${budget} ${percent}% ` +
+    `(${spentNanoUsd} of ${limitNanoUsd} nano-USD)`
+}
+
+// What happened to a request, for usage_records.
+function recordedOutcome(result, body) {
+  if (result.outcome !== 'text') {
+    return result.outcome === 'aborted' ? body.code : result.outcome
+  }
+  if (body.status === 'replied') return 'replied'
+  if (body.status === 'serious') return 'serious'
+  return body.code
 }
 
 // What the page gets: a cleaned-up reply, a serious-mode signal or an error
@@ -308,14 +377,20 @@ function parseChatRequest(bodyText) {
   } catch {
     return null
   }
-  if (!hasExactFields(body, REQUEST_FIELDS)) return null
+  const hasIds = hasExactFields(body, REQUEST_FIELDS_WITH_IDS)
+  if (!hasIds && !hasExactFields(body, REQUEST_FIELDS)) return null
+  if (hasIds && !(ID_PATTERN.test(body.chatId) && ID_PATTERN.test(body.turnId))) {
+    return null
+  }
   const { personaId, moodId, languageHint, messages } = body
   if (!PERSONAS.some(persona => persona.id === personaId)) return null
   if (!MOODS.some(mood => mood.id === moodId)) return null
   if (!LANGUAGES.includes(languageHint)) return null
   if (!areValidMessages(messages)) return null
   const cleanMessages = messages.map(({ role, content }) => ({ role, content }))
-  return { personaId, moodId, languageHint, messages: cleanMessages }
+  const request = { personaId, moodId, languageHint, messages: cleanMessages }
+  if (hasIds) Object.assign(request, { chatId: body.chatId, turnId: body.turnId })
+  return request
 }
 
 // 1 to 13 messages that start and end with the user and alternate roles.

@@ -57,7 +57,7 @@ The server adds these columns:
 | `session_started` | the first event of a session | none |
 | `conversation_started` | the first saved turn of a chat | `chatMode` (`claude` or `local`) |
 | `message_sent` | a saved turn, together with its reply | `turnNumber`, `promptLength` (characters), `language`, `personaId`, `isRetry` |
-| `reply_received` | a saved turn's reply is shown | `turnNumber`, `responseSource` (`scripted`, `model`, `claude`), `generatorVersion`, `modelId`, `promptVersion`, `jokeId`, `personaId`, `moodId`, `moodSource`, `responseLatencyMs`, `fallbackReason` (`free_limit` or null), `retryOfTurnId`, `candidateCount`, `selectionProbability` (1 for scripted, null otherwise), `rankingVersion`, `contentVersion` |
+| `reply_received` | a saved turn's reply is shown | `turnNumber`, `responseSource` (`scripted`, `model`, `claude`), `generatorVersion`, `modelId`, `promptVersion`, `jokeId`, `personaId`, `moodId`, `moodSource`, `responseLatencyMs`, `fallbackReason` (`free_limit`, `free_budget`, `budget`, `paused` or null), `retryOfTurnId`, `candidateCount`, `selectionProbability` (1 for scripted, null otherwise), `rankingVersion`, `contentVersion` |
 | `reply_failed` | a Claude request failed; the turn is undone | `turnNumber`, `errorCode`, `responseLatencyMs` |
 | `reply_regenerated` | a "Try again" reply was shown | `retryOfTurnId`, `responseSource` |
 | `persona_changed`, `language_changed` | the user changed them | from and to |
