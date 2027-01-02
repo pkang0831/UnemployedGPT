@@ -50,6 +50,7 @@ function dashboardFixture() {
       checkoutsStarted: 1, visitorsAtFreeLimit: 1,
       visitorsAtFreeLimitWhoStartedCheckout: 1, buyersEver: 2, repeatBuyersEver: 1,
       outstandingCreditsNanoUsd: 10_000_000_000,
+      activeVisitorsAll: 3,
       revenueByCohort:
         [{ cohort: '2026-05', payers: 1, receiptsNanoUsd: 10_000_000_000 }]
     },

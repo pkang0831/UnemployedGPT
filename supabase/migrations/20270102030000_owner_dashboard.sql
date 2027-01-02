@@ -245,8 +245,10 @@ begin
       (visitors.first_seen_at at time zone 'utc')::date as first_day
     from public.dashboard_visitors(p_owner_ids) visitors
     where visitors.first_seen_at >= range_start and visitors.first_seen_at < range_end
+      -- Matching the filters within the range, as the acquisition numbers do.
       and visitors.visitor_key in (
         select visitor_key from public.dashboard_events(p_owner_ids, p_language, p_source)
+        where occurred_at >= range_start and occurred_at < range_end
       )
   ),
   visit_days as (
@@ -389,6 +391,14 @@ begin
     ),
     'buyersEver', (select count(*) from buyers),
     'repeatBuyersEver', (select count(*) from buyers where purchase_count >= 2),
+    -- Payments and costs are not filtered, so the ratios that divide them use
+    -- every active browser, whatever the language and source filters.
+    'activeVisitorsAll', (
+      select count(distinct visitor_key)
+      from public.dashboard_clean_events(p_owner_ids)
+      where event_type = 'message_sent'
+        and occurred_at >= range_start and occurred_at < range_end
+    ),
     'outstandingCreditsNanoUsd', (
       select coalesce(sum(greatest(balance_nano_usd, 0)), 0)
       from public.credit_balances
@@ -453,9 +463,10 @@ begin
       'recognizedRevenueNanoUsd', (select coalesce(sum(customer_charge_nano_usd), 0)
         from month_usage),
       'payers', (select count(*) from month_purchases),
+      -- Unfiltered, like the month's money it is compared with.
       'activeVisitors', (
         select count(distinct visitor_key)
-        from public.dashboard_events(p_owner_ids, p_language, p_source)
+        from public.dashboard_clean_events(p_owner_ids)
         where event_type = 'message_sent'
           and occurred_at >= month_start::timestamp at time zone 'utc'
       ),

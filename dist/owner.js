@@ -57,8 +57,11 @@ export function deriveMetrics(dashboard, budgets) {
     freeLimitToCheckout: rate(monetization.visitorsAtFreeLimitWhoStartedCheckout,
       monetization.visitorsAtFreeLimit),
     checkoutCompletion: rate(monetization.purchases, monetization.checkoutsStarted),
-    payingConversion: rate(monetization.payers, engagement.activeVisitors),
-    arpuNanoUsd: divide(monetization.grossReceiptsNanoUsd, engagement.activeVisitors),
+    // Payments and costs are not filtered, so these divide by every active
+    // browser, not only those matching the filters.
+    payingConversion: rate(monetization.payers, monetization.activeVisitorsAll),
+    arpuNanoUsd:
+      divide(monetization.grossReceiptsNanoUsd, monetization.activeVisitorsAll),
     arppuNanoUsd: divide(monetization.grossReceiptsNanoUsd, monetization.payers),
     repeatPurchase: rate(monetization.repeatBuyersEver, monetization.buyersEver),
     projectedMonthNanoUsd:
@@ -67,7 +70,7 @@ export function deriveMetrics(dashboard, budgets) {
       ? null
       : budgets.totalMonthNanoUsd - month.providerCostNanoUsd,
     costPerActiveVisitorNanoUsd:
-      divide(costs.providerCostNanoUsd, engagement.activeVisitors),
+      divide(costs.providerCostNanoUsd, monetization.activeVisitorsAll),
     costPer1000RepliesNanoUsd: costs.shownReplies > 0
       ? costs.providerCostNanoUsd / costs.shownReplies * 1000
       : null,
@@ -265,7 +268,8 @@ export function renderDashboard(document, root, { dashboard, budgets }, actions)
       `${formatUsd(costs.freeCostNanoUsd)} / ${formatUsd(costs.paidCostNanoUsd)}`,
       '', '누가 냈는지 기준'],
     ['활성 방문자당 비용', formatUsd(metrics.costPerActiveVisitorNanoUsd),
-      `${engagement.activeVisitors}명`, '기간 비용 ÷ 메시지를 보낸 브라우저'],
+      `${monetization.activeVisitorsAll}명`,
+      '기간 비용 ÷ 메시지를 보낸 브라우저 (필터 무관)'],
     ['답변 1,000개당 비용', formatUsd(metrics.costPer1000RepliesNanoUsd),
       `${costs.shownReplies}개`, '기간 비용 ÷ 보인 답변 × 1,000'],
     ['매출(차감된 크레딧)', formatUsd(costs.recognizedRevenueNanoUsd), '',
@@ -343,8 +347,10 @@ export function renderDashboard(document, root, { dashboard, budgets }, actions)
       `${monetization.purchases}건`, '기간 실결제. 테스트 결제와 주인 계정 제외'],
     rateRow('무료 한도 → 결제 시작', metrics.freeLimitToCheckout, '한도에 닿은 브라우저 중 결제 창을 연 비율'),
     rateRow('결제 완료율', metrics.checkoutCompletion, '결제 건수 ÷ 결제 창 열기'),
-    rateRow('유료 전환율', metrics.payingConversion, '결제자 ÷ 메시지를 보낸 브라우저'),
-    ['ARPU', formatUsd(metrics.arpuNanoUsd), '', '결제 금액 ÷ 메시지를 보낸 브라우저'],
+    rateRow('유료 전환율', metrics.payingConversion,
+      '결제자 ÷ 메시지를 보낸 브라우저 (필터 무관)'),
+    ['ARPU', formatUsd(metrics.arpuNanoUsd), '',
+      '결제 금액 ÷ 메시지를 보낸 브라우저 (필터 무관)'],
     ['ARPPU', formatUsd(metrics.arppuNanoUsd), `${monetization.payers}명`,
       '결제 금액 ÷ 결제자'],
     rateRow('재구매율', metrics.repeatPurchase, '종료일까지 2번 이상 산 사람 ÷ 산 사람'),
