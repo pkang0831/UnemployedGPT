@@ -57,7 +57,9 @@ export function bootApp({
   startTime = 1_000_000,
   writeFailsFor = [],
   claude = null,
-  account = null
+  account = null,
+  // Apps that share storage in one test need ids that do not collide.
+  idPrefix = 'id-'
 } = {}) {
   const clock = { now: startTime }
   let createdIdCount = 0
@@ -107,7 +109,7 @@ export function bootApp({
       removeItem: key => storage.delete(key)
     },
     now: () => clock.now,
-    createId: () => 'id-' + ++createdIdCount,
+    createId: () => idPrefix + ++createdIdCount,
     setTimeout(callback, delay) {
       // The display delay runs right away so a send resolves within the test.
       if (delay === TIMING.displayDelayMs) {
