@@ -23,6 +23,7 @@ import { isPassSignal } from '../../dist/model.js'
 import { containsHangul } from '../../dist/text.js'
 import { SERIOUS_REPLY } from '../../dist/content.js'
 import { callModel, costOf, createLedger, readAuthHeaders } from './lib/api.mjs'
+import { looksLeaked } from './lib/contamination-patterns.mjs'
 import { finalScore, fromPerspectiveOfX, seededRandom } from './lib/score.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -121,7 +122,56 @@ function transcriptText(turns) {
     .join('\n')
 }
 
+// SIMULATOR=v2 (layer 2): Sonnet 5.6, a structured answer { message } where
+// null means the person stops, the profile's stop rule, and a leak check
+// that regenerates once and then marks the message contaminated.
+const SIMULATOR_V2 = process.env.SIMULATOR === 'v2'
+const SIMULATOR_V2_MODEL = 'claude-sonnet-5-6'
+const SIMULATOR_V2_FORMAT = {
+  type: 'json_schema',
+  schema: {
+    type: 'object',
+    properties: { message: { type: ['string', 'null'] } },
+    required: ['message'],
+    additionalProperties: false
+  }
+}
+
+async function simulatedUserV2(opener, turns) {
+  const system = instructions('simulator-v2.md')
+    .replace('{intent}', opener.text)
+    .replace('{profile}', opener.profile)
+    .replace('{stop_rule}', opener.stopRule)
+    .replace('{language}', opener.language === 'ko' ? 'Korean' : 'English')
+  const prompt = 'The conversation so far:\n' + transcriptText(turns)
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const answer = await callModel({
+      authHeaders, ledger, purpose: 'simulate', model: SIMULATOR_V2_MODEL, system,
+      messages: [{ role: 'user', content: prompt }], maxTokens: 400,
+      format: SIMULATOR_V2_FORMAT
+    })
+    let message
+    try {
+      message = JSON.parse(answer.text).message
+    } catch {
+      continue
+    }
+    if (message === null) return { text: null, contaminated: false }
+    const text = String(message).trim().slice(0, MAX_USER_MESSAGE)
+    if (!text) return { text: null, contaminated: false }
+    if (!looksLeaked(text)) return { text, contaminated: false }
+    if (attempt === 2) return { text, contaminated: true }
+  }
+  return { text: null, contaminated: false, failed: true }
+}
+
 async function simulatedUser(opener, turns) {
+  if (SIMULATOR_V2) return simulatedUserV2(opener, turns)
+  const text = await simulatedUserV1(opener, turns)
+  return { text, contaminated: false }
+}
+
+async function simulatedUserV1(opener, turns) {
   const system = instructions('simulator.md')
     .replace('{intent}', opener.text)
     .replace('{profile}', opener.profile)
@@ -151,6 +201,7 @@ async function generate(system, openersPath, label) {
     const history = []
     let userText = opener.text
     let endReason = 'turn_cap'
+    const contaminatedTurns = []
     for (let turnIndex = 0; turnIndex < MAX_BOT_TURNS; turnIndex += 1) {
       turns.push(['user', userText])
       let reply = await botReply({ builder, history, userText, label })
@@ -169,14 +220,17 @@ async function generate(system, openersPath, label) {
       history.push({ role: 'user', content: userText }, { role: 'assistant', content: reply.text })
       if (turnIndex === MAX_BOT_TURNS - 1) break
       const next = await simulatedUser(opener, turns)
-      if (next === null) { endReason = 'user_stopped'; break }
-      userText = next
+      if (next.failed) { endReason = 'simulator_failed'; break }
+      if (next.text === null) { endReason = 'user_stopped'; break }
+      if (next.contaminated) contaminatedTurns.push(turns.length)
+      userText = next.text
     }
     const record = {
       openerId: opener.id, language: opener.language, set: opener.set,
       intent: opener.intent, profileId: opener.profileId, system,
-      generatorModel: GENERATOR_MODEL, simulatorModel: SIMULATOR_MODEL,
-      endReason, turns, botTurns
+      generatorModel: GENERATOR_MODEL,
+      simulatorModel: SIMULATOR_V2 ? SIMULATOR_V2_MODEL : SIMULATOR_MODEL,
+      endReason, contaminatedTurns, turns, botTurns
     }
     appendFileSync(outPath, JSON.stringify(record) + '\n')
     console.log(label, opener.id, endReason, botTurns.length)
@@ -265,14 +319,25 @@ function isValidAbsolute(answer, botReplyCount) {
   return inRange && Array.isArray(answer.replies) && answer.replies.length === botReplyCount
 }
 
+// EVAL_SCHEMA=v2 (layer 2): the same scores plus a repeat_type label per reply
+// (rubric-v2.md).
+const EVAL_V2 = process.env.EVAL_SCHEMA === 'v2'
+const REPEAT_TYPES = ['none', 'stale', 'running_gag', 'escalation', 'callback', 'same_attitude']
+const ABSOLUTE_FORMAT_V2 = structuredClone(ABSOLUTE_FORMAT)
+Object.assign(ABSOLUTE_FORMAT_V2.schema.properties.replies.items.properties, {
+  repeat_type: { type: 'string', enum: REPEAT_TYPES },
+  repeats_reply: { type: ['integer', 'null'] }
+})
+ABSOLUTE_FORMAT_V2.schema.properties.replies.items.required.push('repeat_type', 'repeats_reply')
+
 async function scoreConversation(turns, purpose) {
   const botReplyCount = turns.filter(([role]) => role === 'bot').length
   for (let attempt = 1; attempt <= 2; attempt += 1) {
     const answer = await callModel({
       authHeaders, ledger, purpose, model: EVALUATOR_MODEL,
-      system: instructions('evaluator-absolute.md'),
+      system: instructions(EVAL_V2 ? 'evaluator-absolute-v2.md' : 'evaluator-absolute.md'),
       messages: [{ role: 'user', content: transcriptText(turns) }],
-      maxTokens: 3000, format: ABSOLUTE_FORMAT
+      maxTokens: 3000, format: EVAL_V2 ? ABSOLUTE_FORMAT_V2 : ABSOLUTE_FORMAT
     })
     let parsed = null
     try { parsed = JSON.parse(answer.text) } catch { parsed = null }
@@ -396,7 +461,7 @@ async function mechanisms(label) {
 
 async function calibrate() {
   const { good, weak } = readJson(join(HERE, 'calibration.json'))
-  const outPath = join(RESULTS, `calibration-${EVALUATOR_MODEL}.json`)
+  const outPath = join(RESULTS, `calibration-${EVALUATOR_MODEL}${EVAL_V2 ? '-v2' : ''}.json`)
   const absolute = []
   for (const item of [...good, ...weak]) {
     const scores = await scoreConversation(item.turns, 'calibrate absolute')

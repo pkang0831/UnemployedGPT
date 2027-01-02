@@ -1,0 +1,20 @@
+calibration good-like-me 4.25
+calibration good-money 4.25
+calibration good-weight 4.10
+calibration good-resignation 3.05
+calibration good-smarter 4.25
+calibration good-phone 4.15
+calibration weak-like-me 2.75
+calibration weak-money 2.60
+calibration weak-weight 1.20
+calibration weak-resignation 3.90
+calibration weak-smarter 3.60
+calibration weak-phone 1.60
+{
+  "evaluatorModel": "claude-opus-5-6",
+  "goodMeanFinal": 4.008333333333333,
+  "weakMeanFinal": 2.608333333333333,
+  "goodPreferredPairs": 10,
+  "totalPairs": 12,
+  "passed": true
+}

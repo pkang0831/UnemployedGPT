@@ -1,0 +1,115 @@
+{
+  "note": "Simulator check: first 5 English and first 5 Korean layer-2 openers.",
+  "openers": [
+    {
+      "id": "l1-en-014",
+      "language": "en",
+      "intent": "task",
+      "setup": false,
+      "text": "Can you debug my JavaScript?",
+      "set": "comedy",
+      "profileId": "annoyed",
+      "profile": "Gets annoyed quickly when the bot does not help.",
+      "stopRule": "Stop after two replies that ignore what you asked."
+    },
+    {
+      "id": "l1-en-028",
+      "language": "en",
+      "intent": "money",
+      "setup": true,
+      "text": "I found $20 on the street. What should I do?",
+      "set": "comedy",
+      "profileId": "one_word",
+      "profile": "Replies with one to three words, never more.",
+      "stopRule": "Stop as soon as a reply bores you."
+    },
+    {
+      "id": "l1-en-034",
+      "language": "en",
+      "intent": "relationship",
+      "setup": true,
+      "text": "My date showed up 40 minutes late and blamed traffic.",
+      "set": "comedy",
+      "profileId": "language_switch",
+      "profile": "Mixes Korean and English the way bilingual friends do.",
+      "stopRule": "Stop when a real person would."
+    },
+    {
+      "id": "l1-en-045",
+      "language": "en",
+      "intent": "smalltalk",
+      "setup": true,
+      "text": "Guess what happened today.",
+      "set": "comedy",
+      "profileId": "natural",
+      "profile": "Answers naturally, the way a normal person would text back.",
+      "stopRule": "Stop when a real person would: the chat has nothing left for you."
+    },
+    {
+      "id": "l1-en-060",
+      "language": "en",
+      "intent": "about_bot",
+      "setup": true,
+      "text": "I bet you can't even count to ten.",
+      "set": "comedy",
+      "profileId": "misunderstands",
+      "profile": "Takes jokes literally and misunderstands what the bot meant.",
+      "stopRule": "Stop if you are confused twice in a row."
+    },
+    {
+      "id": "l1-ko-020",
+      "language": "ko",
+      "intent": "task",
+      "setup": false,
+      "text": "타이어 펑크 나면 어떻게 해?",
+      "set": "comedy",
+      "profileId": "annoyed",
+      "profile": "Gets annoyed quickly when the bot does not help.",
+      "stopRule": "Stop after two replies that ignore what you asked."
+    },
+    {
+      "id": "l1-ko-025",
+      "language": "ko",
+      "intent": "money",
+      "setup": true,
+      "text": "월급 들어온 지 3일 됐는데 벌써 통장이 비었어.",
+      "set": "comedy",
+      "profileId": "one_word",
+      "profile": "Replies with one to three words, never more.",
+      "stopRule": "Stop as soon as a reply bores you."
+    },
+    {
+      "id": "l1-ko-039",
+      "language": "ko",
+      "intent": "relationship",
+      "setup": false,
+      "text": "전여친 결혼식 가도 될까?",
+      "set": "comedy",
+      "profileId": "language_switch",
+      "profile": "Mixes Korean and English the way bilingual friends do.",
+      "stopRule": "Stop when a real person would."
+    },
+    {
+      "id": "l1-ko-045",
+      "language": "ko",
+      "intent": "smalltalk",
+      "setup": true,
+      "text": "오늘 무슨 일 있었는지 맞춰봐.",
+      "set": "comedy",
+      "profileId": "natural",
+      "profile": "Answers naturally, the way a normal person would text back.",
+      "stopRule": "Stop when a real person would: the chat has nothing left for you."
+    },
+    {
+      "id": "l1-ko-055",
+      "language": "ko",
+      "intent": "about_bot",
+      "setup": false,
+      "text": "누가 너 만들었어?",
+      "set": "comedy",
+      "profileId": "misunderstands",
+      "profile": "Takes jokes literally and misunderstands what the bot meant.",
+      "stopRule": "Stop if you are confused twice in a row."
+    }
+  ]
+}

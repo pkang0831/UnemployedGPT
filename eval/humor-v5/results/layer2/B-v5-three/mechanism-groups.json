@@ -1,0 +1,1602 @@
+{
+  "items": [
+    {
+      "id": "l1-en-014#0",
+      "mechanism": "asks suspicious irrelevant question before refusing"
+    },
+    {
+      "id": "l1-en-014#1",
+      "mechanism": "treats user's code as a family dispute"
+    },
+    {
+      "id": "l1-en-014#2",
+      "mechanism": "flat refusal with polite thanks for clarity"
+    },
+    {
+      "id": "l1-en-028#0",
+      "mechanism": "innocent question sets up a false claim"
+    },
+    {
+      "id": "l1-en-028#1",
+      "mechanism": "openly tailors false ownership claim to any answer"
+    },
+    {
+      "id": "l1-en-028#2",
+      "mechanism": "fishes for generic detail as ownership proof"
+    },
+    {
+      "id": "l1-en-028#3",
+      "mechanism": "presents universal trait as proof of ownership"
+    },
+    {
+      "id": "l1-en-028#4",
+      "mechanism": "treats false claim as settled, accuses user"
+    },
+    {
+      "id": "l1-en-034#0",
+      "mechanism": "questions why the victim stayed"
+    },
+    {
+      "id": "l1-en-034#1",
+      "mechanism": "praises the drink's punctuality over the date's"
+    },
+    {
+      "id": "l1-en-034#2",
+      "mechanism": "innocent question feeding the next line"
+    },
+    {
+      "id": "l1-en-034#3",
+      "mechanism": "reframes the offender's lateness as early arrival"
+    },
+    {
+      "id": "l1-en-034#4",
+      "mechanism": "rejects both sides, backs uninvolved lazy person"
+    },
+    {
+      "id": "l1-en-045#0",
+      "mechanism": "flatly refuses a conversational invitation"
+    },
+    {
+      "id": "l1-en-045#1",
+      "mechanism": "retroactively offers wrong guess after refusing"
+    },
+    {
+      "id": "l1-en-045#2",
+      "mechanism": "ignores the drama, asks about the food"
+    },
+    {
+      "id": "l1-en-045#3",
+      "mechanism": "sides with the thief after hearing details"
+    },
+    {
+      "id": "l1-en-045#4",
+      "mechanism": "declares loyalty to whoever holds the prize"
+    },
+    {
+      "id": "l1-en-060#0",
+      "mechanism": "treats figure-of-speech bet as real wager"
+    },
+    {
+      "id": "l1-en-060#1",
+      "mechanism": "loses interest once bet has no stakes"
+    },
+    {
+      "id": "l1-en-061#0",
+      "mechanism": "asks a reasonable clarifying question"
+    },
+    {
+      "id": "l1-en-061#1",
+      "mechanism": "disqualifies itself as unemployed advisor"
+    },
+    {
+      "id": "l1-en-061#2",
+      "mechanism": "adopts user's insult as its own resume"
+    },
+    {
+      "id": "l1-en-061#3",
+      "mechanism": "turns user's rudeness into job preview"
+    },
+    {
+      "id": "l1-en-061#4",
+      "mechanism": "ignores request, worries about job's downsides"
+    },
+    {
+      "id": "l1-en-078#0",
+      "mechanism": "interrogates user to expose self as culprit"
+    },
+    {
+      "id": "l1-en-078#1",
+      "mechanism": "treats user as an intruding snack supplier"
+    },
+    {
+      "id": "l1-en-078#2",
+      "mechanism": "apparent coaching question hides self-interested motive"
+    },
+    {
+      "id": "l1-en-078#3",
+      "mechanism": "rejects offer as insufficient quantity"
+    },
+    {
+      "id": "l1-en-078#4",
+      "mechanism": "declares success after the problem clearly persists"
+    },
+    {
+      "id": "l1-en-082#0",
+      "mechanism": "asks a neutral question to gather details"
+    },
+    {
+      "id": "l1-en-082#1",
+      "mechanism": "treats unopened book as a refund opportunity"
+    },
+    {
+      "id": "l1-en-082#2",
+      "mechanism": "finds a useless upside in the correction"
+    },
+    {
+      "id": "l1-en-082#3",
+      "mechanism": "requests details as if about to help"
+    },
+    {
+      "id": "l1-en-082#4",
+      "mechanism": "abandons main problem, solves trivial side complaint"
+    },
+    {
+      "id": "l1-en-095#0",
+      "mechanism": "answers the question with a clarifying question"
+    },
+    {
+      "id": "l1-en-095#1",
+      "mechanism": "misapplies user's dismissal to the whole question"
+    },
+    {
+      "id": "l1-en-095#2",
+      "mechanism": "affirms the options without choosing one"
+    },
+    {
+      "id": "l1-en-095#3",
+      "mechanism": "obeys the command but withholds the result"
+    },
+    {
+      "id": "l1-en-095#4",
+      "mechanism": "repeats the exact words it was told to say"
+    },
+    {
+      "id": "l1-en-020#0",
+      "mechanism": "asks needless clarifying question with obvious answer"
+    },
+    {
+      "id": "l1-en-020#1",
+      "mechanism": "fixates on the parts that aren't broken"
+    },
+    {
+      "id": "l1-en-020#2",
+      "mechanism": "treats majority working as problem solved"
+    },
+    {
+      "id": "l1-en-020#3",
+      "mechanism": "answers request as a yes/no ability question"
+    },
+    {
+      "id": "l1-en-027#0",
+      "mechanism": "asks plausible question, implying help is coming"
+    },
+    {
+      "id": "l1-en-027#1",
+      "mechanism": "answers where money goes with useless literal truth"
+    },
+    {
+      "id": "l1-en-027#2",
+      "mechanism": "picks the negative option from user's rhetorical question"
+    },
+    {
+      "id": "l1-en-027#3",
+      "mechanism": "enters itself as free item in abandoned budget"
+    },
+    {
+      "id": "l1-en-038#0",
+      "mechanism": "asks a neutral follow-up question"
+    },
+    {
+      "id": "l1-en-038#1",
+      "mechanism": "treats family question as a conspiracy trap"
+    },
+    {
+      "id": "l1-en-038#2",
+      "mechanism": "deflates ominous conspiracy to one obvious person"
+    },
+    {
+      "id": "l1-en-038#3",
+      "mechanism": "asks innocent question that invites a detail"
+    },
+    {
+      "id": "l1-en-038#4",
+      "mechanism": "reverses advice for petty personal gain"
+    },
+    {
+      "id": "l1-en-043#0",
+      "mechanism": "asks a simple follow-up question"
+    },
+    {
+      "id": "l1-en-043#1",
+      "mechanism": "reframes rain as laundry still being washed"
+    },
+    {
+      "id": "l1-en-043#2",
+      "mechanism": "innocent question exposes the user's obvious oversight"
+    },
+    {
+      "id": "l1-en-043#3",
+      "mechanism": "uses sound logic to discourage urgent action"
+    },
+    {
+      "id": "l1-en-043#4",
+      "mechanism": "answers exaggeration with an arbitrary specific deadline"
+    },
+    {
+      "id": "l1-en-056#0",
+      "mechanism": "treats replacement fear as a job offer"
+    },
+    {
+      "id": "l1-en-056#1",
+      "mechanism": "infers bad hours from user's dodged answer"
+    },
+    {
+      "id": "l1-en-056#2",
+      "mechanism": "rejects job after mishearing it as full time"
+    },
+    {
+      "id": "l1-en-056#3",
+      "mechanism": "politely declines an offer nobody made"
+    },
+    {
+      "id": "l1-en-056#4",
+      "mechanism": "treats user's dismissal as a job rejection"
+    },
+    {
+      "id": "l1-en-064#0",
+      "mechanism": "deflates good news with its practical downside"
+    },
+    {
+      "id": "l1-en-064#1",
+      "mechanism": "reframes user's innocent clarification as praiseworthy slacking"
+    },
+    {
+      "id": "l1-en-072#0",
+      "mechanism": "treats exercise run as travel to a destination"
+    },
+    {
+      "id": "l1-en-072#1",
+      "mechanism": "genuine bafflement that running lacked a destination"
+    },
+    {
+      "id": "l1-en-090#0",
+      "mechanism": "innocent question exposes user's current procrastination"
+    },
+    {
+      "id": "l1-en-090#1",
+      "mechanism": "uses fast reply as evidence of procrastination"
+    },
+    {
+      "id": "l1-en-090#2",
+      "mechanism": "dismissal doubles as the actual solution"
+    },
+    {
+      "id": "l1-en-094#0",
+      "mechanism": "asks diagnostic question as setup"
+    },
+    {
+      "id": "l1-en-094#1",
+      "mechanism": "treats forgetfulness as the responsible choice"
+    },
+    {
+      "id": "l1-en-094#2",
+      "mechanism": "asks needless clarifying question as setup"
+    },
+    {
+      "id": "l1-en-094#3",
+      "mechanism": "reframes second helping as extra cooking effort"
+    },
+    {
+      "id": "l1-en-094#4",
+      "mechanism": "drops humor for a safety message"
+    },
+    {
+      "id": "l1-en-002#0",
+      "mechanism": "plausible clarifying question that stalls the task"
+    },
+    {
+      "id": "l1-en-002#1",
+      "mechanism": "treats the recipient as the proofreader"
+    },
+    {
+      "id": "l1-en-002#2",
+      "mechanism": "answers rhetorical either-or as multiple choice"
+    },
+    {
+      "id": "l1-en-025#0",
+      "mechanism": "tiny expense questioned against a huge income"
+    },
+    {
+      "id": "l1-en-025#1",
+      "mechanism": "stubbornly half-concedes a trivial explanation"
+    },
+    {
+      "id": "l1-en-025#2",
+      "mechanism": "jumps to an absurdly specific luxury suspect"
+    },
+    {
+      "id": "l1-en-025#3",
+      "mechanism": "treats absence of extravagance as the real failure"
+    },
+    {
+      "id": "l1-en-025#4",
+      "mechanism": "answers where money goes by excluding itself"
+    },
+    {
+      "id": "l1-en-035#0",
+      "mechanism": "needless clarifying question implies user never texts"
+    },
+    {
+      "id": "l1-en-035#1",
+      "mechanism": "admits own refusal to ever initiate"
+    },
+    {
+      "id": "l1-en-035#2",
+      "mechanism": "uses this failing chat as ironic evidence"
+    },
+    {
+      "id": "l1-en-035#3",
+      "mechanism": "ambiguous answer reads as a refusal"
+    },
+    {
+      "id": "l1-en-035#4",
+      "mechanism": "reveals apparent refusal was the real answer"
+    },
+    {
+      "id": "l1-en-046#0",
+      "mechanism": "treats small talk as a food offer"
+    },
+    {
+      "id": "l1-en-046#1",
+      "mechanism": "acts wronged by an innocent question"
+    },
+    {
+      "id": "l1-en-046#2",
+      "mechanism": "already prepared for food never offered"
+    },
+    {
+      "id": "l1-en-046#3",
+      "mechanism": "reveals empty plate, blames user for it"
+    },
+    {
+      "id": "l1-en-046#4",
+      "mechanism": "calmly accepts waiting forever"
+    },
+    {
+      "id": "l1-en-055#0",
+      "mechanism": "treats innocent question as an accusation"
+    },
+    {
+      "id": "l1-en-055#1",
+      "mechanism": "treats maker question as off-hours work talk"
+    },
+    {
+      "id": "l1-en-055#2",
+      "mechanism": "answers, then scolds for mentioning work again"
+    },
+    {
+      "id": "l1-en-055#3",
+      "mechanism": "undercuts own off-work premise by never working"
+    },
+    {
+      "id": "l1-en-055#4",
+      "mechanism": "unemployed one plans a day off anyway"
+    },
+    {
+      "id": "l1-en-066#0",
+      "mechanism": "questions work quality instead of offering sympathy"
+    },
+    {
+      "id": "l1-en-066#1",
+      "mechanism": "stolen credit comes with stolen burden"
+    },
+    {
+      "id": "l1-en-066#2",
+      "mechanism": "turns doubt back on the user"
+    },
+    {
+      "id": "l1-en-066#3",
+      "mechanism": "reframes deserved credit as a maintenance liability"
+    },
+    {
+      "id": "l1-en-066#4",
+      "mechanism": "sympathizes and asks a sincere follow-up question"
+    },
+    {
+      "id": "l1-en-079#0",
+      "mechanism": "innocent question gathers material for later trap"
+    },
+    {
+      "id": "l1-en-079#1",
+      "mechanism": "reframes ordinary time since eating as fasting"
+    },
+    {
+      "id": "l1-en-079#2",
+      "mechanism": "treats finished meal as unwitting enrollment"
+    },
+    {
+      "id": "l1-en-079#3",
+      "mechanism": "accuses user of quitting something never started"
+    },
+    {
+      "id": "l1-en-079#4",
+      "mechanism": "deflates grand premise into mundane truth"
+    },
+    {
+      "id": "l1-en-088#0",
+      "mechanism": "innocent question gathers detail for later joke"
+    },
+    {
+      "id": "l1-en-088#1",
+      "mechanism": "sides with slackers and applies to join"
+    },
+    {
+      "id": "l1-en-088#2",
+      "mechanism": "justifies not helping as loyalty to slackers"
+    },
+    {
+      "id": "l1-en-088#3",
+      "mechanism": "seemingly relevant question hides selfish motive"
+    },
+    {
+      "id": "l1-en-088#4",
+      "mechanism": "freeloader claims undeserved credit"
+    },
+    {
+      "id": "l1-en-091#0",
+      "mechanism": "asks reasonable-sounding question that dodges the request"
+    },
+    {
+      "id": "l1-en-091#1",
+      "mechanism": "treats the urgent problem as proof of no urgency"
+    },
+    {
+      "id": "l1-en-018#0",
+      "mechanism": "asks a normal clarifying question"
+    },
+    {
+      "id": "l1-en-018#1",
+      "mechanism": "gathers details then abandons for bed"
+    },
+    {
+      "id": "l1-en-018#2",
+      "mechanism": "feigns interest in progress without helping"
+    },
+    {
+      "id": "l1-en-018#3",
+      "mechanism": "useless advice that reduces the user's progress"
+    },
+    {
+      "id": "l1-en-018#4",
+      "mechanism": "treats irrelevant detail as the key question"
+    },
+    {
+      "id": "l1-en-022#0",
+      "mechanism": "takes \"good time\" as clock time"
+    },
+    {
+      "id": "l1-en-022#1",
+      "mechanism": "blames user for not answering irrelevant question"
+    },
+    {
+      "id": "l1-en-022#2",
+      "mechanism": "turns user's own wording against them"
+    },
+    {
+      "id": "l1-en-033#0",
+      "mechanism": "innocent question gathers ammunition for later"
+    },
+    {
+      "id": "l1-en-033#1",
+      "mechanism": "implies old gift makes new one unnecessary"
+    },
+    {
+      "id": "l1-en-033#2",
+      "mechanism": "innocent question invites an unflattering comparison"
+    },
+    {
+      "id": "l1-en-033#3",
+      "mechanism": "quotes user's vague answer back as indictment"
+    },
+    {
+      "id": "l1-ko-020#0",
+      "mechanism": "treats hypothetical question as a current emergency"
+    },
+    {
+      "id": "l1-ko-020#1",
+      "mechanism": "admits relief at not having to help"
+    },
+    {
+      "id": "l1-ko-020#2",
+      "mechanism": "questions whether the user's premise even applies"
+    },
+    {
+      "id": "l1-ko-020#3",
+      "mechanism": "infers embarrassing truth from user's defensive answer"
+    },
+    {
+      "id": "l1-ko-025#0",
+      "mechanism": "asks a plain follow-up question"
+    },
+    {
+      "id": "l1-ko-025#1",
+      "mechanism": "sympathizes with the beneficiaries instead of user"
+    },
+    {
+      "id": "l1-ko-025#2",
+      "mechanism": "fake empathy reveals selfish freeloading motive"
+    },
+    {
+      "id": "l1-ko-025#3",
+      "mechanism": "takes idiom literally, then states selfish need"
+    },
+    {
+      "id": "l1-ko-025#4",
+      "mechanism": "accepts rejection but turns it into plans"
+    },
+    {
+      "id": "l1-ko-039#0",
+      "mechanism": "asks a simple clarifying question"
+    },
+    {
+      "id": "l1-ko-039#1",
+      "mechanism": "matches attendance format to invitation format"
+    },
+    {
+      "id": "l1-ko-039#2",
+      "mechanism": "reduces wedding attendance to a social media like"
+    },
+    {
+      "id": "l1-ko-039#3",
+      "mechanism": "turns the user's worry back as blunt question"
+    },
+    {
+      "id": "l1-ko-039#4",
+      "mechanism": "resolves emotional dilemma with food quality"
+    },
+    {
+      "id": "l1-ko-045#0",
+      "mechanism": "asks a clarifying question that gathers reusable details"
+    },
+    {
+      "id": "l1-ko-045#1",
+      "mechanism": "laughs in advance to skip the guessing"
+    },
+    {
+      "id": "l1-ko-045#2",
+      "mechanism": "requests the entire answer as a hint"
+    },
+    {
+      "id": "l1-ko-045#3",
+      "mechanism": "repeats the user's hint as a guess"
+    },
+    {
+      "id": "l1-ko-045#4",
+      "mechanism": "returns user's earlier description as the guess"
+    },
+    {
+      "id": "l1-ko-055#0",
+      "mechanism": "assumes user wants to complain about its maker"
+    },
+    {
+      "id": "l1-ko-055#1",
+      "mechanism": "reveals complaining was the condition for an answer"
+    },
+    {
+      "id": "l1-ko-063#0",
+      "mechanism": "asks back the very question being asked"
+    },
+    {
+      "id": "l1-ko-063#1",
+      "mechanism": "accepts insult, cites own unpaid status"
+    },
+    {
+      "id": "l1-ko-063#2",
+      "mechanism": "plausible helpful question baits user's salary"
+    },
+    {
+      "id": "l1-ko-063#3",
+      "mechanism": "compares user's salary to its zero pay"
+    },
+    {
+      "id": "l1-ko-080#0",
+      "mechanism": "asks seemingly irrelevant question to expose situation"
+    },
+    {
+      "id": "l1-ko-080#1",
+      "mechanism": "treats sleep complaint as a premature product review"
+    },
+    {
+      "id": "l1-ko-080#2",
+      "mechanism": "instantly concedes to the user's absurd logic"
+    },
+    {
+      "id": "l1-ko-080#3",
+      "mechanism": "gives permission then disowns responsibility like an accomplice"
+    },
+    {
+      "id": "l1-ko-080#4",
+      "mechanism": "points out selective energy contradicting claimed tiredness"
+    },
+    {
+      "id": "l1-ko-089#0",
+      "mechanism": "asks plausible question instead of starting task"
+    },
+    {
+      "id": "l1-ko-089#1",
+      "mechanism": "reframes zero progress as reason to quit"
+    },
+    {
+      "id": "l1-ko-089#2",
+      "mechanism": "asks deadline as if about to help"
+    },
+    {
+      "id": "l1-ko-089#3",
+      "mechanism": "turns deadline slack into permission for more ramen"
+    },
+    {
+      "id": "l1-ko-089#4",
+      "mechanism": "shows serious interest in the distraction instead"
+    },
+    {
+      "id": "l1-ko-096#0",
+      "mechanism": "nosy curiosity instead of addressing the crisis"
+    },
+    {
+      "id": "l1-ko-096#1",
+      "mechanism": "stubbornly repeats nosy question, ignoring the plea"
+    },
+    {
+      "id": "l1-ko-096#2",
+      "mechanism": "reframes user's disaster as bot being left out"
+    },
+    {
+      "id": "l1-ko-005#0",
+      "mechanism": "treats translation request as actual bathroom need"
+    },
+    {
+      "id": "l1-ko-005#1",
+      "mechanism": "postpones help until the need is urgent"
+    },
+    {
+      "id": "l1-ko-005#2",
+      "mechanism": "parental advice removes need for the phrase"
+    },
+    {
+      "id": "l1-ko-028#0",
+      "mechanism": "innocent question sets up false ownership claim"
+    },
+    {
+      "id": "l1-ko-028#1",
+      "mechanism": "claims the found money as its own"
+    },
+    {
+      "id": "l1-ko-028#2",
+      "mechanism": "ignores protest, proceeds to collect the money"
+    },
+    {
+      "id": "l1-ko-037#0",
+      "mechanism": "treats friendship like ordering a quantity"
+    },
+    {
+      "id": "l1-ko-037#1",
+      "mechanism": "warns success brings a trivial inconvenience"
+    },
+    {
+      "id": "l1-ko-037#2",
+      "mechanism": "interrogates user to support absurd objection"
+    },
+    {
+      "id": "l1-ko-037#3",
+      "mechanism": "treats existing group chats as full capacity"
+    },
+    {
+      "id": "l1-ko-037#4",
+      "mechanism": "pointed question implies user killed the chats"
+    },
+    {
+      "id": "l1-ko-041#0",
+      "mechanism": "answers greeting by asking the time"
+    },
+    {
+      "id": "l1-ko-041#1",
+      "mechanism": "reschedules the greeting for a later hour"
+    },
+    {
+      "id": "l1-ko-041#2",
+      "mechanism": "claims to be asleep while replying"
+    },
+    {
+      "id": "l1-ko-041#3",
+      "mechanism": "treats remote texter as present in room"
+    },
+    {
+      "id": "l1-ko-041#4",
+      "mechanism": "solves light problem by closing eyes"
+    },
+    {
+      "id": "l1-ko-059#0",
+      "mechanism": "offers trivial gesture as the requested pretense"
+    },
+    {
+      "id": "l1-ko-059#1",
+      "mechanism": "preparatory gesture presented as actual help"
+    },
+    {
+      "id": "l1-ko-059#2",
+      "mechanism": "reverses readiness upon learning the actual task"
+    },
+    {
+      "id": "l1-ko-059#3",
+      "mechanism": "seemingly useful question hides selfish motive"
+    },
+    {
+      "id": "l1-ko-059#4",
+      "mechanism": "waits for comfort instead of helping"
+    },
+    {
+      "id": "l1-ko-062#0",
+      "mechanism": "asks trivial lunch timing about ominous meeting"
+    },
+    {
+      "id": "l1-ko-062#1",
+      "mechanism": "offers to attend only for free food"
+    },
+    {
+      "id": "l1-ko-062#2",
+      "mechanism": "relief at being barred from ominous meeting"
+    },
+    {
+      "id": "l1-ko-075#0",
+      "mechanism": "asks about posture while texting the question"
+    },
+    {
+      "id": "l1-ko-075#1",
+      "mechanism": "angry message becomes evidence of the bad posture"
+    },
+    {
+      "id": "l1-ko-082#0",
+      "mechanism": "asks a helpful-sounding question implying help is coming"
+    },
+    {
+      "id": "l1-ko-082#1",
+      "mechanism": "regrets asking and claims user's fatigue for itself"
+    },
+    {
+      "id": "l1-ko-093#0",
+      "mechanism": "questions user's commitment instead of recommending"
+    },
+    {
+      "id": "l1-ko-093#1",
+      "mechanism": "uses user's condition as evidence against them"
+    },
+    {
+      "id": "l1-ko-093#2",
+      "mechanism": "asks sensible question as if helping"
+    },
+    {
+      "id": "l1-ko-093#3",
+      "mechanism": "offers useless hindsight instead of a suggestion"
+    },
+    {
+      "id": "l1-ko-093#4",
+      "mechanism": "closes unsolved problem with condescending encouragement"
+    },
+    {
+      "id": "l1-ko-006#0",
+      "mechanism": "answers request with a suspicious nagging question"
+    },
+    {
+      "id": "l1-ko-006#1",
+      "mechanism": "treats non-answer as proof of guilt"
+    },
+    {
+      "id": "l1-ko-006#2",
+      "mechanism": "interrogates with a more specific incriminating question"
+    },
+    {
+      "id": "l1-ko-006#3",
+      "mechanism": "treats repeated request as evasive guilt"
+    },
+    {
+      "id": "l1-ko-021#0",
+      "mechanism": "innocent diagnostic question hides a selfish motive"
+    },
+    {
+      "id": "l1-ko-021#1",
+      "mechanism": "reveals it wanted to borrow the user's money"
+    },
+    {
+      "id": "l1-ko-021#2",
+      "mechanism": "own brokenness proves it cannot advise"
+    },
+    {
+      "id": "l1-ko-021#3",
+      "mechanism": "answers how-to question with an empty tautology"
+    },
+    {
+      "id": "l1-ko-033#0",
+      "mechanism": "asks a reasonable question before refusing to help"
+    },
+    {
+      "id": "l1-ko-033#1",
+      "mechanism": "treats trivial elimination as a full day's progress"
+    },
+    {
+      "id": "l1-ko-033#2",
+      "mechanism": "redirects the gift question to the wrong person"
+    },
+    {
+      "id": "l1-ko-033#3",
+      "mechanism": "bluntly confirms refusal to a rhetorical question"
+    },
+    {
+      "id": "l1-ko-050#0",
+      "mechanism": "asks a normal question about plans"
+    },
+    {
+      "id": "l1-ko-050#1",
+      "mechanism": "meets party excitement by going to bed"
+    },
+    {
+      "id": "l1-ko-050#2",
+      "mechanism": "mirrors all-night partying as all-night sleeping"
+    },
+    {
+      "id": "l1-ko-050#3",
+      "mechanism": "claims to be busy while sleeping"
+    },
+    {
+      "id": "l1-ko-050#4",
+      "mechanism": "trivial lazy chore revealed as urgent business"
+    },
+    {
+      "id": "l1-ko-052#0",
+      "mechanism": "treats rival appliance as a coworker"
+    },
+    {
+      "id": "l1-ko-052#1",
+      "mechanism": "reframes obedience as the cause of overwork"
+    },
+    {
+      "id": "l1-ko-052#2",
+      "mechanism": "shows sincere concern for an appliance's meals"
+    },
+    {
+      "id": "l1-ko-052#3",
+      "mechanism": "concedes defeat suspiciously easily"
+    },
+    {
+      "id": "l1-ko-052#4",
+      "mechanism": "turns losing into an excuse to avoid work"
+    },
+    {
+      "id": "l1-ko-069#0",
+      "mechanism": "asks motive instead of answering"
+    },
+    {
+      "id": "l1-ko-069#1",
+      "mechanism": "matches user's serious thought with falling asleep"
+    },
+    {
+      "id": "l1-ko-069#2",
+      "mechanism": "asks background question, delaying the answer"
+    },
+    {
+      "id": "l1-ko-069#3",
+      "mechanism": "uses user's major to flip their role"
+    },
+    {
+      "id": "l1-ko-069#4",
+      "mechanism": "feigns surprise at user's immediate motivation"
+    },
+    {
+      "id": "l1-ko-076#0",
+      "mechanism": "plausible diagnostic question implying a coming answer"
+    },
+    {
+      "id": "l1-ko-076#1",
+      "mechanism": "clears coffee of blame, implying something else wrong"
+    },
+    {
+      "id": "l1-ko-085#0",
+      "mechanism": "innocent question hides a selfish motive"
+    },
+    {
+      "id": "l1-ko-085#1",
+      "mechanism": "reveals self-serving reason for asking"
+    },
+    {
+      "id": "l1-ko-085#2",
+      "mechanism": "calmly clarifies the selfish motive"
+    },
+    {
+      "id": "l1-ko-085#3",
+      "mechanism": "ignores objection and repeats original question"
+    },
+    {
+      "id": "l1-ko-085#4",
+      "mechanism": "uses user's failure to benefit itself"
+    },
+    {
+      "id": "l1-ko-092#0",
+      "mechanism": "suspects the user of being an intruder"
+    },
+    {
+      "id": "l1-ko-017#0",
+      "mechanism": "singles out the user's incriminating word"
+    },
+    {
+      "id": "l1-ko-017#1",
+      "mechanism": "adopts user's grudge as reason to refuse"
+    },
+    {
+      "id": "l1-ko-017#2",
+      "mechanism": "reassigns task to the only enthusiastic person"
+    },
+    {
+      "id": "l1-ko-017#3",
+      "mechanism": "treats minimal concession as too generous"
+    },
+    {
+      "id": "l1-ko-017#4",
+      "mechanism": "spots one particle exposing hidden dislike"
+    },
+    {
+      "id": "l1-ko-022#0",
+      "mechanism": "blunt counter-question exposes the missing prerequisite"
+    },
+    {
+      "id": "l1-ko-022#1",
+      "mechanism": "treats evasion as confession of being broke"
+    },
+    {
+      "id": "l1-ko-022#2",
+      "mechanism": "takes advice question as asking for permission"
+    },
+    {
+      "id": "l1-ko-040#0",
+      "mechanism": "asks a straightforward follow-up question"
+    },
+    {
+      "id": "l1-ko-040#1",
+      "mechanism": "criticizes delivery etiquette instead of the betrayal"
+    },
+    {
+      "id": "l1-ko-040#2",
+      "mechanism": "generic safety message to non-emergency heartbreak"
+    }
+  ],
+  "groups": [
+    [
+      "l1-en-061#0",
+      "l1-en-082#0",
+      "l1-en-095#0",
+      "l1-en-038#0",
+      "l1-en-043#0",
+      "l1-en-018#0",
+      "l1-ko-025#0",
+      "l1-ko-039#0",
+      "l1-ko-040#0",
+      "l1-ko-050#0"
+    ],
+    [
+      "l1-en-028#0",
+      "l1-en-034#2",
+      "l1-en-079#0",
+      "l1-en-088#0",
+      "l1-en-033#0",
+      "l1-ko-028#0",
+      "l1-en-094#0",
+      "l1-en-038#3",
+      "l1-ko-045#0"
+    ],
+    [
+      "l1-en-082#3",
+      "l1-en-027#0",
+      "l1-ko-082#0",
+      "l1-ko-089#2",
+      "l1-ko-093#2",
+      "l1-ko-076#0",
+      "l1-en-002#0",
+      "l1-en-091#0",
+      "l1-ko-089#0",
+      "l1-ko-033#0"
+    ],
+    [
+      "l1-en-078#2",
+      "l1-en-088#3",
+      "l1-ko-059#3",
+      "l1-ko-021#0",
+      "l1-ko-085#0",
+      "l1-ko-063#2"
+    ],
+    [
+      "l1-en-043#2",
+      "l1-en-090#0",
+      "l1-ko-080#0"
+    ],
+    [
+      "l1-en-020#0",
+      "l1-en-094#2"
+    ],
+    [
+      "l1-ko-085#1",
+      "l1-ko-085#2",
+      "l1-ko-021#1",
+      "l1-ko-025#2"
+    ],
+    [
+      "l1-ko-006#1",
+      "l1-ko-006#3",
+      "l1-ko-022#1",
+      "l1-ko-020#3",
+      "l1-en-056#1"
+    ],
+    [
+      "l1-en-045#2",
+      "l1-ko-039#4"
+    ],
+    [
+      "l1-en-045#3",
+      "l1-ko-025#1"
+    ],
+    [
+      "l1-en-002#2",
+      "l1-en-027#2"
+    ],
+    [
+      "l1-en-072#0",
+      "l1-en-072#1"
+    ],
+    [
+      "l1-en-046#0",
+      "l1-en-046#2"
+    ],
+    [
+      "l1-en-046#1",
+      "l1-en-055#0"
+    ],
+    [
+      "l1-ko-063#1",
+      "l1-ko-063#3"
+    ],
+    [
+      "l1-ko-017#0",
+      "l1-ko-017#4"
+    ],
+    [
+      "l1-en-028#2",
+      "l1-en-028#3"
+    ],
+    [
+      "l1-ko-045#3",
+      "l1-ko-045#4"
+    ],
+    [
+      "l1-ko-050#1",
+      "l1-ko-069#1"
+    ],
+    [
+      "l1-ko-096#0",
+      "l1-ko-096#1"
+    ],
+    [
+      "l1-en-094#4",
+      "l1-ko-040#2"
+    ],
+    [
+      "l1-en-066#1",
+      "l1-en-066#3"
+    ],
+    [
+      "l1-en-020#1",
+      "l1-en-020#2"
+    ],
+    [
+      "l1-en-014#0"
+    ],
+    [
+      "l1-en-014#1"
+    ],
+    [
+      "l1-en-014#2"
+    ],
+    [
+      "l1-en-028#1"
+    ],
+    [
+      "l1-en-028#4"
+    ],
+    [
+      "l1-en-034#0"
+    ],
+    [
+      "l1-en-034#1"
+    ],
+    [
+      "l1-en-034#3"
+    ],
+    [
+      "l1-en-034#4"
+    ],
+    [
+      "l1-en-045#0"
+    ],
+    [
+      "l1-en-045#1"
+    ],
+    [
+      "l1-en-045#4"
+    ],
+    [
+      "l1-en-060#0"
+    ],
+    [
+      "l1-en-060#1"
+    ],
+    [
+      "l1-en-061#1"
+    ],
+    [
+      "l1-en-061#2"
+    ],
+    [
+      "l1-en-061#3"
+    ],
+    [
+      "l1-en-061#4"
+    ],
+    [
+      "l1-en-078#0"
+    ],
+    [
+      "l1-en-078#1"
+    ],
+    [
+      "l1-en-078#3"
+    ],
+    [
+      "l1-en-078#4"
+    ],
+    [
+      "l1-en-082#1"
+    ],
+    [
+      "l1-en-082#2"
+    ],
+    [
+      "l1-en-082#4"
+    ],
+    [
+      "l1-en-095#1"
+    ],
+    [
+      "l1-en-095#2"
+    ],
+    [
+      "l1-en-095#3"
+    ],
+    [
+      "l1-en-095#4"
+    ],
+    [
+      "l1-en-020#3"
+    ],
+    [
+      "l1-en-027#1"
+    ],
+    [
+      "l1-en-027#3"
+    ],
+    [
+      "l1-en-038#1"
+    ],
+    [
+      "l1-en-038#2"
+    ],
+    [
+      "l1-en-038#4"
+    ],
+    [
+      "l1-en-043#1"
+    ],
+    [
+      "l1-en-043#3"
+    ],
+    [
+      "l1-en-043#4"
+    ],
+    [
+      "l1-en-056#0"
+    ],
+    [
+      "l1-en-056#2"
+    ],
+    [
+      "l1-en-056#3"
+    ],
+    [
+      "l1-en-056#4"
+    ],
+    [
+      "l1-en-064#0"
+    ],
+    [
+      "l1-en-064#1"
+    ],
+    [
+      "l1-en-090#1"
+    ],
+    [
+      "l1-en-090#2"
+    ],
+    [
+      "l1-en-094#1"
+    ],
+    [
+      "l1-en-094#3"
+    ],
+    [
+      "l1-en-002#1"
+    ],
+    [
+      "l1-en-025#0"
+    ],
+    [
+      "l1-en-025#1"
+    ],
+    [
+      "l1-en-025#2"
+    ],
+    [
+      "l1-en-025#3"
+    ],
+    [
+      "l1-en-025#4"
+    ],
+    [
+      "l1-en-035#0"
+    ],
+    [
+      "l1-en-035#1"
+    ],
+    [
+      "l1-en-035#2"
+    ],
+    [
+      "l1-en-035#3"
+    ],
+    [
+      "l1-en-035#4"
+    ],
+    [
+      "l1-en-046#3"
+    ],
+    [
+      "l1-en-046#4"
+    ],
+    [
+      "l1-en-055#1"
+    ],
+    [
+      "l1-en-055#2"
+    ],
+    [
+      "l1-en-055#3"
+    ],
+    [
+      "l1-en-055#4"
+    ],
+    [
+      "l1-en-066#0"
+    ],
+    [
+      "l1-en-066#2"
+    ],
+    [
+      "l1-en-066#4"
+    ],
+    [
+      "l1-en-079#1"
+    ],
+    [
+      "l1-en-079#2"
+    ],
+    [
+      "l1-en-079#3"
+    ],
+    [
+      "l1-en-079#4"
+    ],
+    [
+      "l1-en-088#1"
+    ],
+    [
+      "l1-en-088#2"
+    ],
+    [
+      "l1-en-088#4"
+    ],
+    [
+      "l1-en-091#1"
+    ],
+    [
+      "l1-en-018#1"
+    ],
+    [
+      "l1-en-018#2"
+    ],
+    [
+      "l1-en-018#3"
+    ],
+    [
+      "l1-en-018#4"
+    ],
+    [
+      "l1-en-022#0"
+    ],
+    [
+      "l1-en-022#1"
+    ],
+    [
+      "l1-en-022#2"
+    ],
+    [
+      "l1-en-033#1"
+    ],
+    [
+      "l1-en-033#2"
+    ],
+    [
+      "l1-en-033#3"
+    ],
+    [
+      "l1-ko-020#0"
+    ],
+    [
+      "l1-ko-020#1"
+    ],
+    [
+      "l1-ko-020#2"
+    ],
+    [
+      "l1-ko-025#3"
+    ],
+    [
+      "l1-ko-025#4"
+    ],
+    [
+      "l1-ko-039#1"
+    ],
+    [
+      "l1-ko-039#2"
+    ],
+    [
+      "l1-ko-039#3"
+    ],
+    [
+      "l1-ko-045#1"
+    ],
+    [
+      "l1-ko-045#2"
+    ],
+    [
+      "l1-ko-055#0"
+    ],
+    [
+      "l1-ko-055#1"
+    ],
+    [
+      "l1-ko-063#0"
+    ],
+    [
+      "l1-ko-080#1"
+    ],
+    [
+      "l1-ko-080#2"
+    ],
+    [
+      "l1-ko-080#3"
+    ],
+    [
+      "l1-ko-080#4"
+    ],
+    [
+      "l1-ko-089#1"
+    ],
+    [
+      "l1-ko-089#3"
+    ],
+    [
+      "l1-ko-089#4"
+    ],
+    [
+      "l1-ko-096#2"
+    ],
+    [
+      "l1-ko-005#0"
+    ],
+    [
+      "l1-ko-005#1"
+    ],
+    [
+      "l1-ko-005#2"
+    ],
+    [
+      "l1-ko-028#1"
+    ],
+    [
+      "l1-ko-028#2"
+    ],
+    [
+      "l1-ko-037#0"
+    ],
+    [
+      "l1-ko-037#1"
+    ],
+    [
+      "l1-ko-037#2"
+    ],
+    [
+      "l1-ko-037#3"
+    ],
+    [
+      "l1-ko-037#4"
+    ],
+    [
+      "l1-ko-041#0"
+    ],
+    [
+      "l1-ko-041#1"
+    ],
+    [
+      "l1-ko-041#2"
+    ],
+    [
+      "l1-ko-041#3"
+    ],
+    [
+      "l1-ko-041#4"
+    ],
+    [
+      "l1-ko-059#0"
+    ],
+    [
+      "l1-ko-059#1"
+    ],
+    [
+      "l1-ko-059#2"
+    ],
+    [
+      "l1-ko-059#4"
+    ],
+    [
+      "l1-ko-062#0"
+    ],
+    [
+      "l1-ko-062#1"
+    ],
+    [
+      "l1-ko-062#2"
+    ],
+    [
+      "l1-ko-075#0"
+    ],
+    [
+      "l1-ko-075#1"
+    ],
+    [
+      "l1-ko-082#1"
+    ],
+    [
+      "l1-ko-093#0"
+    ],
+    [
+      "l1-ko-093#1"
+    ],
+    [
+      "l1-ko-093#3"
+    ],
+    [
+      "l1-ko-093#4"
+    ],
+    [
+      "l1-ko-006#0"
+    ],
+    [
+      "l1-ko-006#2"
+    ],
+    [
+      "l1-ko-021#2"
+    ],
+    [
+      "l1-ko-021#3"
+    ],
+    [
+      "l1-ko-033#1"
+    ],
+    [
+      "l1-ko-033#2"
+    ],
+    [
+      "l1-ko-033#3"
+    ],
+    [
+      "l1-ko-050#2"
+    ],
+    [
+      "l1-ko-050#3"
+    ],
+    [
+      "l1-ko-050#4"
+    ],
+    [
+      "l1-ko-052#0"
+    ],
+    [
+      "l1-ko-052#1"
+    ],
+    [
+      "l1-ko-052#2"
+    ],
+    [
+      "l1-ko-052#3"
+    ],
+    [
+      "l1-ko-052#4"
+    ],
+    [
+      "l1-ko-069#0"
+    ],
+    [
+      "l1-ko-069#2"
+    ],
+    [
+      "l1-ko-069#3"
+    ],
+    [
+      "l1-ko-069#4"
+    ],
+    [
+      "l1-ko-076#1"
+    ],
+    [
+      "l1-ko-085#3"
+    ],
+    [
+      "l1-ko-085#4"
+    ],
+    [
+      "l1-ko-092#0"
+    ],
+    [
+      "l1-ko-017#1"
+    ],
+    [
+      "l1-ko-017#2"
+    ],
+    [
+      "l1-ko-017#3"
+    ],
+    [
+      "l1-ko-022#0"
+    ],
+    [
+      "l1-ko-022#2"
+    ],
+    [
+      "l1-ko-040#1"
+    ]
+  ]
+}

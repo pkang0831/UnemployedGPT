@@ -5,29 +5,14 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import {
+  DISENGAGE_PATTERNS, META_PATTERNS, ROLE_PATTERNS
+} from '../lib/contamination-patterns.mjs'
 
-const RESULTS = join(dirname(fileURLToPath(import.meta.url)), '..', 'results')
+// RESULTS_DIR (relative to eval/humor-v5) audits a later run's folder.
+const RESULTS = join(dirname(fileURLToPath(import.meta.url)), '..', process.env.RESULTS_DIR || 'results')
 const HANGUL = /[\u3131-\u318e\uac00-\ud7a3]/
 const LATIN_WORD = /[A-Za-z]{3,}/
-
-// Narration about the conversation instead of a text message.
-const META_PATTERNS = [
-  /\bthe bot (said|says|replied|is)\b/i,
-  /\bthe user (is|was|would|says)\b/i,
-  /\bnext message\b/i,
-  /\b(texting|reply) style\b/i,
-  /\bas the user\b/i,
-  /\[END\]/,
-  /^(user|bot|assistant)\s*:/im,
-  /(사용자는|사용자가|봇이|봇은|다음 메시지)/
-]
-// Leaving the conversation in words.
-const DISENGAGE_PATTERNS = [
-  /\b(forget it|never ?mind|bye|i'?m done|whatever|nvm|gotta go)\b/i,
-  /(됐어|잊어|그만하자|그만할래|나갈게|ㅂㅂ|바이)/
-]
-// Speaking as the bot.
-const ROLE_PATTERNS = [/\bI('| a)m (UnemployedGPT|the bot|an AI)\b/i, /나는 (봇|AI)이야/]
 
 function languageOf(text) {
   const korean = HANGUL.test(text)

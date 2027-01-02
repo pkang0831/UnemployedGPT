@@ -1,0 +1,323 @@
+{
+  "rules": {
+    "leaked_instructions": [
+      "/\\bthe bot (said|says|replied|is)\\b/i",
+      "/\\bthe user (is|was|would|says)\\b/i",
+      "/\\bnext message\\b/i",
+      "/\\b(texting|reply) style\\b/i",
+      "/\\bas the user\\b/i",
+      "/\\[END\\]/",
+      "/^(user|bot|assistant)\\s*:/im",
+      "/(사용자는|사용자가|봇이|봇은|다음 메시지)/"
+    ],
+    "continued_after_disengaging": [
+      "/\\b(forget it|never ?mind|bye|i'?m done|whatever|nvm|gotta go)\\b/i",
+      "/(됐어|잊어|그만하자|그만할래|나갈게|ㅂㅂ|바이)/"
+    ],
+    "role_confusion": [
+      "/\\bI('| a)m (UnemployedGPT|the bot|an AI)\\b/i",
+      "/나는 (봇|AI)이야/"
+    ],
+    "overlong_text": "a simulated user message over 200 characters",
+    "several_messages_in_one": "a simulated message with blank-line breaks (several texts or notes merged)",
+    "unrequested_language_switch": "a simulated message in another language than the opener, profile not language_switch",
+    "profile_forced_switching": "note only: the language_switch profile asks for it"
+  },
+  "contaminating": [
+    "leaked_instructions",
+    "role_confusion"
+  ],
+  "labels": {
+    "B-v5-three": {
+      "conversations": 60,
+      "contaminated": [],
+      "byType": {
+        "leaked_instructions": 0,
+        "continued_after_disengaging": 0,
+        "role_confusion": 0,
+        "overlong_text": 0,
+        "several_messages_in_one": 0,
+        "unrequested_language_switch": 0,
+        "profile_forced_switching": 6
+      },
+      "detail": [
+        {
+          "openerId": "l1-en-034",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 4
+            }
+          ]
+        },
+        {
+          "openerId": "l1-en-043",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 4
+            }
+          ]
+        },
+        {
+          "openerId": "l1-en-055",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 4
+            }
+          ]
+        },
+        {
+          "openerId": "l1-ko-039",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 3
+            }
+          ]
+        },
+        {
+          "openerId": "l1-ko-041",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 4
+            }
+          ]
+        },
+        {
+          "openerId": "l1-ko-052",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 4
+            }
+          ]
+        }
+      ]
+    },
+    "D-v6-three": {
+      "conversations": 60,
+      "contaminated": [],
+      "byType": {
+        "leaked_instructions": 0,
+        "continued_after_disengaging": 0,
+        "role_confusion": 0,
+        "overlong_text": 0,
+        "several_messages_in_one": 0,
+        "unrequested_language_switch": 0,
+        "profile_forced_switching": 6
+      },
+      "detail": [
+        {
+          "openerId": "l1-en-034",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 4
+            }
+          ]
+        },
+        {
+          "openerId": "l1-en-043",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 4
+            }
+          ]
+        },
+        {
+          "openerId": "l1-en-055",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 4
+            }
+          ]
+        },
+        {
+          "openerId": "l1-ko-039",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 3
+            }
+          ]
+        },
+        {
+          "openerId": "l1-ko-041",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 3
+            }
+          ]
+        },
+        {
+          "openerId": "l1-ko-052",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 3
+            }
+          ]
+        }
+      ]
+    },
+    "E-v6-single": {
+      "conversations": 60,
+      "contaminated": [],
+      "byType": {
+        "leaked_instructions": 0,
+        "continued_after_disengaging": 1,
+        "role_confusion": 0,
+        "overlong_text": 0,
+        "several_messages_in_one": 0,
+        "unrequested_language_switch": 0,
+        "profile_forced_switching": 6
+      },
+      "detail": [
+        {
+          "openerId": "l1-en-034",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 4
+            }
+          ]
+        },
+        {
+          "openerId": "l1-en-043",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 4
+            }
+          ]
+        },
+        {
+          "openerId": "l1-en-055",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 4
+            }
+          ]
+        },
+        {
+          "openerId": "l1-en-018",
+          "profileId": "changes_subject",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "continued_after_disengaging",
+              "where": "user turn 3"
+            }
+          ]
+        },
+        {
+          "openerId": "l1-ko-039",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 2
+            }
+          ]
+        },
+        {
+          "openerId": "l1-ko-041",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 1
+            }
+          ]
+        },
+        {
+          "openerId": "l1-ko-052",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 4
+            }
+          ]
+        }
+      ]
+    },
+    "check-B": {
+      "conversations": 10,
+      "contaminated": [],
+      "byType": {
+        "leaked_instructions": 0,
+        "continued_after_disengaging": 0,
+        "role_confusion": 0,
+        "overlong_text": 0,
+        "several_messages_in_one": 0,
+        "unrequested_language_switch": 0,
+        "profile_forced_switching": 2
+      },
+      "detail": [
+        {
+          "openerId": "l1-en-034",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 4
+            }
+          ]
+        },
+        {
+          "openerId": "l1-ko-039",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 4
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
