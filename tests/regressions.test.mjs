@@ -349,10 +349,16 @@ describe('found while testing: every module reaches the browser', () => {
   const moduleNames = readdirSync(distFolder).filter(name => name.endsWith('.js'))
   const devServerSource = readFileSync(new URL('../dev.mjs', import.meta.url), 'utf8')
   const indexHtml = readFileSync(new URL('index.html', distFolder), 'utf8')
+  const ownerHtml = readFileSync(new URL('owner.html', distFolder), 'utf8')
 
   for (const moduleName of moduleNames) {
     test(`${moduleName} is served and preloaded`, () => {
       assert.ok(devServerSource.includes(`'${moduleName}'`), 'missing from dev.mjs')
+      // The owner dashboard is a page of its own.
+      if (moduleName === 'owner.js') {
+        assert.ok(ownerHtml.includes('src="owner.js"'), 'missing from owner.html')
+        return
+      }
       assert.ok(indexHtml.includes(`href="${moduleName}"`), 'missing from index.html')
     })
   }

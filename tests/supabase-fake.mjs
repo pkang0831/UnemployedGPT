@@ -32,6 +32,10 @@ export function fakeSupabase({ failingPaths = [] } = {}) {
   const usageRecords = new Map()
   const budgetAlerts = new Set()
   const costControls = { claudeEnabled: true }
+  // The owner dashboard: what it was asked and what it answers.
+  const owner = {
+    dashboardRequests: [], dashboardAnswer: { acquisition: {} }, expenses: []
+  }
 
   function unreadableErrorResponse() {
     const readBody = async () => {
@@ -228,6 +232,18 @@ export function fakeSupabase({ failingPaths = [] } = {}) {
         : []
       return Response.json(rows)
     }
+    if (pathname === '/rest/v1/rpc/owner_dashboard') {
+      owner.dashboardRequests.push(body)
+      return Response.json(owner.dashboardAnswer)
+    }
+    if (pathname === '/rest/v1/rpc/set_claude_enabled') {
+      costControls.claudeEnabled = body.p_enabled
+      return Response.json(costControls.claudeEnabled)
+    }
+    if (pathname === '/rest/v1/operating_expenses' && options.method === 'POST') {
+      owner.expenses.push(body)
+      return new Response(null, { status: 201 })
+    }
     if (pathname === '/rest/v1/rpc/reserve_reply') {
       return Response.json(reserveReply(body))
     }
@@ -290,7 +306,7 @@ export function fakeSupabase({ failingPaths = [] } = {}) {
 
   return {
     client, requests, sessions, freeCounts, balances, ledger, chatTurns, counts,
-    analyticsEvents, identityLinks, reservations, usageRecords, costControls,
+    analyticsEvents, identityLinks, reservations, usageRecords, costControls, owner,
     seedSession
   }
 }

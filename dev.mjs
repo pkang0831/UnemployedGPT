@@ -8,6 +8,7 @@ import { createQuota, readBudgets, readFreeRepliesTotal } from './server/quota.j
 import { createBilling } from './server/billing.js'
 import { createHistory } from './server/history.js'
 import { createAnalytics, readOwnerUserIds } from './server/analytics.js'
+import { createOwner } from './server/owner.js'
 import { createStripeClient, readStripeConfig } from './server/stripe.js'
 import {
   readCredentials, requestClaudeReply, resolveClaudeModel
@@ -19,16 +20,21 @@ const javascriptModules = [
   'main.js', 'app.js', 'content.js', 'behavior.js', 'safety.js', 'humor.js',
   'model.js', 'storage.js', 'events.js', 'text.js', 'icons.js', 'art.js',
   'share-card.js', 'context.js', 'chat-client.js', 'account-client.js',
-  'analytics-schema.js', 'analytics.js', 'analytics-client.js'
+  'analytics-schema.js', 'analytics.js', 'analytics-client.js',
+  // The owner dashboard's page script (owner.html).
+  'owner.js'
 ]
 const types = new Map([
   ['/index.html', 'text/html'],
   ['/privacy.html', 'text/html'],
+  ['/owner.html', 'text/html'],
   ['/style.css', 'text/css'],
   ...javascriptModules.map(name => ['/' + name, 'text/javascript'])
 ])
 // Pages served at an address without .html. vercel.json has the same rewrites.
-const pageFiles = new Map([['/', '/index.html'], ['/privacy', '/privacy.html']])
+const pageFiles = new Map([
+  ['/', '/index.html'], ['/privacy', '/privacy.html'], ['/owner', '/owner.html']
+])
 const port = Number(process.env.PORT || 4173)
 // The Claude chat, for local testing. The key and the model come from the
 // environment only; a model that is not allowed stops the server here.
@@ -102,6 +108,15 @@ const analytics = supabase && createAnalytics({
   now: () => Date.now(),
   log: line => console.log(line)
 })
+// The owner dashboard's API, only where login is set up.
+const owner = supabase && createOwner({
+  supabase,
+  auth,
+  ownerUserIds,
+  budgets,
+  now: () => Date.now(),
+  log: line => console.log(line)
+})
 const chatApi = createChatApi({
   beta,
   quota,
@@ -128,6 +143,7 @@ createServer(async (request, response) => {
   if (billing?.handles(path)) return billing.handle(request, response, path)
   if (history?.handles(path)) return history.handle(request, response, path)
   if (analytics?.handles(path)) return analytics.handle(request, response, path)
+  if (owner?.handles(path)) return owner.handle(request, response, path)
   const key = pageFiles.get(path) ?? path
   if (!types.has(key)) return response.writeHead(404).end()
   try {

@@ -54,6 +54,31 @@ jobs:
             fi
           done < "$RUNNER_TEMP/loaded.txt"
 
+  database:
+    name: Database migrations and SQL tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 2s --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      # Every migration on an empty Postgres, then the SQL tests in tests/sql.
+      - name: Apply the migrations and run the SQL tests
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: ci-only
+        run: sh tests/sql/run.sh
+
   server-start:
     name: Railway image starts
     runs-on: ubuntu-latest

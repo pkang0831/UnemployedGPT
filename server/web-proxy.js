@@ -79,6 +79,18 @@ const routes = {
     cookies: ['__Host-session', '__Host-visitor'],
     setCookies: ['__Host-visitor'],
     usageStats: true
+  },
+  ownerDashboard: {
+    method: 'GET', path: '/api/owner/dashboard', cookies: ['__Host-session'],
+    query: ['from', 'to', 'language', 'source', 'persona', 'model', 'prompt']
+  },
+  ownerClaude: {
+    method: 'POST', path: '/api/owner/claude', type: 'application/json', limit: 64,
+    cookies: ['__Host-session']
+  },
+  ownerExpenses: {
+    method: 'POST', path: '/api/owner/expenses', type: 'application/json', limit: 512,
+    cookies: ['__Host-session']
   }
 }
 

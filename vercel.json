@@ -6,6 +6,7 @@
   "rewrites": [
     { "source": "/join", "destination": "/api/join" },
     { "source": "/privacy", "destination": "/privacy.html" },
+    { "source": "/owner", "destination": "/owner.html" },
     { "source": "/auth/google", "destination": "/api/auth/google" },
     { "source": "/auth/callback", "destination": "/api/auth/callback" }
   ],
