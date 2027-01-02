@@ -49,7 +49,8 @@ begin
   set turns = null, deleted_at = now()
   where expires_at < now() and deleted_at is null;
   get diagnostics expired_count = row_count;
-  delete from public.shared_conversations where created_at < now() - interval '400 days';
+  delete from public.shared_conversations
+  where created_at < now() - interval '400 days';
   return expired_count;
 end;
 $$;
