@@ -11,7 +11,8 @@ and as a link, and measure the viral coefficient K = i × c. Owner decisions
 ## Image
 
 - The share dialog draws the card (`share-card.js`). It offers **Save PNG** and,
-  where the browser has a share sheet, **Share image**.
+  where the browser has a share sheet, **Share image**. The card carries a small
+  `unemployedgpt.com` watermark in its bottom-right corner (added 2027-01-02).
 - The share sheet also gets the address `/?utm_source=share_image`. Visits from
   shared images count as source `share_image`, apart from links.
 - Nothing is stored on the server.
@@ -20,9 +21,11 @@ and as a link, and measure the viral coefficient K = i × c. Owner decisions
 
 1. **Share a link** appears in the share dialog on the hosted app, for a saved
    turn. So it never appears for a temporary chat or a serious-mode exchange.
-2. The user picks **This reply** or **The whole chat (up to 10)**. The note
-   says the link is public to anyone who has it, not listed by search engines,
-   gone after 90 days, and deletable sooner from the link.
+2. The user picks **This reply** or **The whole chat (up to 10)**, then sees a
+   preview of exactly the turns the page will show, with a note: public to
+   anyone who has the link, not listed by search engines, gone after 90 days,
+   deletable sooner. Nothing is sent until **Create public link**; **Back**
+   returns to the choice.
 3. `POST /api/shares/create` (`server/shares.js`) checks every turn:
    - the fields are prompt, reply, generator, persona and mood
    - lengths follow the saved-turn limits
@@ -32,22 +35,26 @@ and as a link, and measure the viral coefficient K = i × c. Owner decisions
    delete key, the creator's hashed visitor cookie and account, and the expiry.
    It returns the link and the delete key. A request may be up to 128 KB: ten
    turns of 1,000 + 2,000 Korean characters are about 90 KB.
-4. The page keeps the delete key in `unemployedgpt.shares.v1` (`share-keys.js`).
-   It then opens the share sheet with the link, or copies the link. Copying is
-   not counted as sharing.
+4. The page keeps the delete key in `unemployedgpt.shares.v1` (`share-keys.js`)
+   and shows the link with **Share link** (only where there is a share sheet;
+   it opens from that click, as browsers require), **Copy link** and **Delete
+   link**. Copying is not counted as sharing.
 5. `/s/<id>` is rewritten to `/api/shares/page?id=<id>`. The server renders:
    - the turns, escaped
    - Open Graph tags: the first question as title, the first reply as
      description, `og.png` as image
    - `noindex`
    - a link to `/privacy` for reports
-   - **Ask it yourself**, which goes to `/?s=<id>`
+   - **Ask it the same thing**, which goes to `/?s=<id>#ask=<first question>`
+     (at most 350 characters; the part after `#` never reaches a server), and
+     **or ask your own question**, which goes to `/?s=<id>`
 6. `share-page.js` on that page:
    - sends `landing_viewed` with `shareId` and `page: 'share'`, under the same
      opt-out and Global Privacy Control rules as the app
    - shows **Delete this share** only where the delete key is stored
-7. The app reads `?s=<id>` and adds `shareId` and `page: 'app'` to its own
-   `landing_viewed`. It then takes `s` out of the address, like UTM words.
+7. The app puts an `#ask=` question in the box, unsent, reads `?s=<id>` and
+   adds `shareId` and `page: 'app'` to its own `landing_viewed`. It then takes
+   `#ask`, and `s` like UTM words, out of the address.
 8. Deleting a share, by its creator or at expiry (`delete_expired_shares`,
    once a day per server), removes its turns and sets `deleted_at`. The row
    stays, without content, so past attribution and K do not change. Rows older

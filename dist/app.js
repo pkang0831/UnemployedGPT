@@ -28,7 +28,7 @@ import {
 import { createEventLog } from './events.js'
 import { createSilentTracker, createTracker } from './analytics.js'
 import { readCampaign, readReferrerHost, readShareId } from './analytics-schema.js'
-import { rememberShareKey } from './share-keys.js'
+import { findShareKey, forgetShareKey, rememberShareKey } from './share-keys.js'
 import { APP_VERSION } from './version.js'
 import { containsHangul } from './text.js'
 import { buildClaudeMessages, chooseLanguageHint } from './context.js'
@@ -731,6 +731,8 @@ export function startApp({
       window.history.replaceState(null, '', window.location.pathname)
     }
     await loadAccount()
+    // Before trackLanding, which rewrites the address and so drops the #ask.
+    prefillSharedQuestion()
     trackLanding({ isReturnFromLoginOrPayment: Boolean(loginResult || purchaseResult) })
 
     if (loginResult === 'ok' && state.account.status === 'signed_in') {
@@ -1518,6 +1520,36 @@ export function startApp({
     removeCampaignFromAddress()
   }
 
+  // "Ask the same thing" on a share page links to /?s=<id>#ask=<question>.
+  // The question goes into the box, unsent, and out of the address. The part
+  // after # never reaches a server.
+  function prefillSharedQuestion() {
+    const hash = window.location.hash ?? ''
+    if (!hash.startsWith('#ask=')) return
+    let question = ''
+    try {
+      question = decodeURIComponent(hash.slice('#ask='.length))
+    } catch {
+      // A malformed address: nothing to fill in.
+    }
+    const query = window.location.search ?? ''
+    window.history.replaceState(null, '', window.location.pathname + query)
+    if (!question.trim() || input.value) return
+    input.value = clipToLength(question, input.maxLength)
+    resizeInput()
+  }
+
+  // At most maxLength UTF-16 units, as the textarea counts them, without
+  // splitting a character in two.
+  function clipToLength(text, maxLength) {
+    let clipped = ''
+    for (const character of text) {
+      if (clipped.length + character.length > maxLength) break
+      clipped += character
+    }
+    return clipped
+  }
+
   function removeCampaignFromAddress() {
     const query = new URLSearchParams(window.location.search)
     const campaignNames =
@@ -1736,23 +1768,44 @@ export function startApp({
 
   function chooseShareScope(turn) {
     openDialog(t('Share as a link', '링크로 공유'))
-    const note = document.createElement('p')
-    note.textContent = t(
-      `Anyone with the link can read what you share. It is not listed by search ` +
-        `engines and is deleted after ${SHARE_LINK_DAYS} days; you can delete it ` +
-        'sooner from the link, in this browser.',
-      `링크를 가진 사람은 누구나 볼 수 있어. 검색에는 안 나오고 ${SHARE_LINK_DAYS}일 ` +
-        '뒤 지워져. 그 전에 지우려면 이 브라우저에서 링크를 열어 지우면 돼.'
-    )
-    dialogOptions.append(note)
     createButton(dialogOptions, 'share', t('This reply', '이 답변만'),
-      () => createShareLinkFor(turn, 'reply'), false)
+      () => previewShareLink(turn, 'reply'))
     if (sharedChatTurns(turn).length > 1) {
       createButton(dialogOptions, 'share',
         t(`The whole chat (up to ${MAX_SHARED_TURNS})`,
           `대화 전체 (최대 ${MAX_SHARED_TURNS}개)`),
-        () => createShareLinkFor(turn, 'chat'), false)
+        () => previewShareLink(turn, 'chat'))
     }
+  }
+
+  // Exactly what the public page will show, before anything is sent.
+  function previewShareLink(turn, scope) {
+    const turns = scope === 'reply' ? [turn] : sharedChatTurns(turn)
+    openDialog(t('Check before you share', '공유 전에 확인해 줘'))
+    const preview = document.createElement('div')
+    preview.className = 'share-preview'
+    for (const sharedTurn of turns) {
+      const question = document.createElement('p')
+      question.className = 'question'
+      question.textContent = sharedTurn.prompt
+      const reply = document.createElement('p')
+      reply.textContent = sharedTurn.reply
+      preview.append(question, reply)
+    }
+    const note = document.createElement('p')
+    note.textContent = t(
+      `Anyone with the link can read this. It is not listed by search engines ` +
+        `and is deleted after ${SHARE_LINK_DAYS} days; you can delete it sooner ` +
+        'in this browser.',
+      `링크를 가진 사람은 누구나 볼 수 있어. 검색에는 안 나오고 ${SHARE_LINK_DAYS}일 ` +
+        '뒤 지워져. 그 전에 지우려면 이 브라우저에서 지우면 돼.'
+    )
+    dialogOptions.append(preview, note)
+    const publishButton = createButton(dialogOptions, 'up',
+      t('Create public link', '공개 링크 만들기'),
+      () => createShareLinkFor(turn, scope, turns))
+    publishButton.className = 'orange'
+    createButton(dialogOptions, null, t('Back', '뒤로'), () => chooseShareScope(turn))
   }
 
   // The chat's saved turns up to this one, oldest first, at most
@@ -1765,10 +1818,9 @@ export function startApp({
     return upToTurn.slice(-MAX_SHARED_TURNS)
   }
 
-  async function createShareLinkFor(turn, scope) {
+  async function createShareLinkFor(turn, scope, turns) {
     if (shareLinkPending) return
     shareLinkPending = true
-    const turns = scope === 'reply' ? [turn] : sharedChatTurns(turn)
     const result = await sharing.createShareLink({
       scope,
       language: turn.language,
@@ -1784,30 +1836,52 @@ export function startApp({
     const turnFacts = { jokeId: turn.jokeId, responseSource: turn.generator }
     trackTurn('share_link_created', turn,
       { ...turnFacts, scope, turnCount: turns.length })
-    showShareLink(result.url)
-    if (window.navigator.share) {
-      window.navigator.share({ url: result.url })
-        .then(() => trackTurn('share_completed', turn,
-          { ...turnFacts, method: 'link_share' }))
-        // Cancelling the share sheet rejects; nothing was shared.
-        .catch(() => {})
-      return
-    }
-    try {
-      await window.navigator.clipboard.writeText(result.url)
-      notify(t('Link copied.', '링크를 복사했어.'))
-      trackTurn('share_link_copied', turn, turnFacts)
-    } catch {
-      // The link stays on screen to copy by hand.
-    }
+    showShareLink(turn, result, turnFacts)
   }
 
-  function showShareLink(url) {
+  // The new link with its own buttons. The share sheet opens from a click
+  // here, not after the request: browsers allow it only right after a click.
+  function showShareLink(turn, { shareId, url }, turnFacts) {
     openDialog(t('Your link', '공유 링크'))
     const link = document.createElement('a')
     link.href = url
     link.textContent = url
     dialogOptions.append(link)
+    if (window.navigator.share) {
+      const shareButton = createButton(dialogOptions, 'share', t('Share link', '링크 공유'),
+        () => window.navigator.share({ url })
+          .then(() => trackTurn('share_completed', turn,
+            { ...turnFacts, method: 'link_share' }))
+          // Cancelling the share sheet rejects; nothing was shared.
+          .catch(() => {}))
+      shareButton.className = 'orange'
+    }
+    createButton(dialogOptions, 'copy', t('Copy link', '링크 복사'), async () => {
+      try {
+        await window.navigator.clipboard.writeText(url)
+        notify(t('Link copied.', '링크를 복사했어.'))
+        trackTurn('share_link_copied', turn, turnFacts)
+      } catch {
+        notify(t('Copy the link above by hand.', '위 링크를 직접 복사해 줘.'))
+      }
+    })
+    createButton(dialogOptions, null, t('Delete link', '링크 지우기'),
+      () => deleteShareLinkFor(shareId))
+  }
+
+  async function deleteShareLinkFor(shareId) {
+    const savedKey = findShareKey(storage, shareId, now())
+    const deleted = savedKey
+      ? await sharing.deleteShareLink(shareId, savedKey.deleteKey)
+      : false
+    if (!deleted) {
+      notify(t("Couldn't delete the link. Try again.", '링크를 못 지웠어. 다시 해 봐.'),
+        TIMING.errorToastMs)
+      return
+    }
+    forgetShareKey(storage, shareId, now())
+    dialog.close()
+    notify(t('Link deleted.', '링크를 지웠어.'))
   }
 
   function shareLinkErrorMessage(code) {

@@ -212,15 +212,25 @@ describe('the shared page', () => {
     assert.ok(page.body.includes(
       `<meta property="og:description" content="${description}">`))
     assert.ok(page.body.includes(`<meta property="og:image" content="${SITE}/og.png">`))
-    assert.ok(page.body.includes(`href="/?s=${made.body.shareId}"`), 'Ask it yourself')
+    assert.ok(page.body.includes(`href="/?s=${made.body.shareId}"`), 'ask your own')
+    // The first question rides after #, encoded, so the page stays safe HTML.
+    const askSame = `/?s=${made.body.shareId}#ask=` +
+      encodeURIComponent('Is <script>alert(1)</script> a good idea?')
+    assert.ok(page.body.includes(`href="${askSame}"`), 'ask the same thing')
     assert.ok(page.body.includes('ChatWTF'), 'the name that answered')
     assert.ok(page.body.includes('src="/share-page.js"'))
+  })
+
+  test('"Ask it the same thing" carries at most 350 characters', async () => {
+    const { page } = await makeAndOpen([sharedTurn({ prompt: 'x'.repeat(1000) })])
+    const askLink = /href="(\/\?s=[^"#]+#ask=[^"]*)"/.exec(page.body)[1]
+    assert.equal(decodeURIComponent(askLink.split('#ask=')[1]), 'x'.repeat(350))
   })
 
   test('a Korean share gets a Korean page', async () => {
     const { page } = await makeAndOpen([sharedTurn()], 'ko')
     assert.ok(page.body.includes('<html lang="ko">'))
-    assert.ok(page.body.includes('나도 물어보기'))
+    assert.ok(page.body.includes('나도 똑같이 물어보기'))
   })
 
   test('a missing, malformed or expired link shows "gone" with 404', async () => {
@@ -283,21 +293,37 @@ describe('sharing config', () => {
 describe('share links in the app', () => {
   const LINK = 'https://unemployedgpt.example/s/AbCdEfGhIjKl'
 
-  async function bootHosted({ sharing, navigator = {}, search = '', clipboard } = {}) {
+  async function bootHosted({
+    sharing, navigator = {}, search = '', hash = '', clipboard
+  } = {}) {
     const { bootApp } = await import('./harness.mjs')
     const createRequests = []
+    const deleteRequests = []
     const sharingClient = sharing ?? {
       createShareLink: async share => {
         createRequests.push(structuredClone(share))
         return {
-          shareId: 'AbCdEfGhIjKl', url: LINK, deleteKey: 'k'.repeat(64),
+          shareId: 'AbCdEfGhIjKl', url: LINK, deleteKey: 'a'.repeat(64),
           expiresAt: '2099-01-01T00:00:00.000Z'
         }
+      },
+      deleteShareLink: async (shareId, deleteKey) => {
+        deleteRequests.push({ shareId, deleteKey })
+        return true
       }
     }
     const batches = []
     const replacements = []
     const storage = new Map()
+    // Like a browser, replaceState changes what location says.
+    const location = { search, hash, pathname: '/', hostname: 'unemployedgpt.example',
+      origin: 'https://unemployedgpt.example' }
+    const replaceState = (data, unused, url) => {
+      replacements.push(url)
+      const address = new URL(url, location.origin)
+      location.search = address.search
+      location.hash = address.hash
+    }
     const app = bootApp({
       storage,
       sharing: sharingClient,
@@ -315,9 +341,8 @@ describe('share links in the app', () => {
         browserAsksNotToTrack: false
       },
       browserWindow: {
-        location: { search, pathname: '/', hostname: 'unemployedgpt.example',
-          origin: 'https://unemployedgpt.example' },
-        history: { replaceState: (data, unused, url) => replacements.push(url) },
+        location,
+        history: { replaceState },
         navigator: { clipboard, ...navigator }
       }
     })
@@ -327,7 +352,16 @@ describe('share links in the app', () => {
       app.setTabHidden(false)
       return batches.flat()
     }
-    return { app, createRequests, storage, sentEvents, replacements }
+    return { app, createRequests, deleteRequests, storage, sentEvents, replacements }
+  }
+
+  // Share a link → a scope → the preview → "Create public link".
+  async function publishLatestReply(app, scopeTitle = 'This reply') {
+    app.shareLatestReply()
+    app.clickButton('Share a link')
+    app.clickButton(scopeTitle)
+    await app.clickButton('Create public link')
+    await settle()
   }
 
   const settle = () => new Promise(resolve => setImmediate(resolve))
@@ -345,18 +379,39 @@ describe('share links in the app', () => {
     assert.ok(!temporary.app.buttonTitles().includes('Share a link'))
   })
 
-  test('"This reply" sends only that turn\'s five fields and opens the share sheet',
+  test('the preview shows exactly what the link will show; nothing is sent before',
+    async () => {
+      const { app, createRequests } = await bootHosted()
+      await app.send('do my homework')
+      app.shareLatestReply()
+      app.clickButton('Share a link')
+      assert.ok(!app.buttonTitles().includes('The whole chat (up to 10)'),
+        'one saved turn: no whole-chat choice')
+      app.clickButton('This reply')
+
+      const previewTexts = app.dialogTexts()
+      assert.ok(previewTexts.some(text => text.startsWith('Anyone with the link')))
+      assert.equal(createRequests.length, 0)
+      const { reply } = app.lastTurn()
+      const previewLines = app.createdTexts()
+      assert.ok(previewLines.includes('do my homework'))
+      assert.ok(previewLines.includes(reply))
+
+      app.clickButton('Back')
+      assert.ok(app.buttonTitles().includes('This reply'))
+      assert.equal(createRequests.length, 0)
+    })
+
+  test('"This reply" sends only that turn\'s five fields; Share link opens the sheet',
     async () => {
       const shared = []
       const { app, createRequests, storage, sentEvents } = await bootHosted({
         navigator: { share: async data => { shared.push(data) } }
       })
       await app.send('do my homework')
-      app.shareLatestReply()
-      app.clickButton('Share a link')
-      assert.ok(!app.buttonTitles().includes('The whole chat (up to 10)'),
-        'one saved turn: no whole-chat choice')
-      await app.clickButton('This reply')
+      await publishLatestReply(app)
+      assert.deepEqual(shared, [], 'the sheet opens only from a click')
+      await app.clickButton('Share link')
       await settle()
 
       assert.equal(createRequests.length, 1)
@@ -373,16 +428,15 @@ describe('share links in the app', () => {
       assert.ok(types.includes('share_completed'))
     })
 
-  test('without a share sheet the link is copied, which is not counted as shared',
-    async () => {
+  test('Copy link copies it, which is not counted as shared', async () => {
       const copied = []
       const { app, sentEvents } = await bootHosted({
         clipboard: { writeText: async text => { copied.push(text) } }
       })
       await app.send('do my homework')
-      app.shareLatestReply()
-      app.clickButton('Share a link')
-      await app.clickButton('This reply')
+      await publishLatestReply(app)
+      assert.ok(!app.buttonTitles().includes('Share link'), 'no share sheet here')
+      await app.clickButton('Copy link')
 
       assert.deepEqual(copied, [LINK])
       assert.equal(app.toast(), 'Link copied.')
@@ -398,9 +452,7 @@ describe('share links in the app', () => {
     await app.send('first question')
     app.advanceClock(60_000)
     await app.send('second question')
-    app.shareLatestReply()
-    app.clickButton('Share a link')
-    await app.clickButton('The whole chat (up to 10)')
+    await publishLatestReply(app, 'The whole chat (up to 10)')
 
     assert.equal(createRequests[0].scope, 'chat')
     assert.deepEqual(createRequests[0].turns.map(turn => turn.prompt),
@@ -412,10 +464,41 @@ describe('share links in the app', () => {
       sharing: { createShareLink: async () => ({ code: 'serious_content' }) }
     })
     await app.send('do my homework')
-    app.shareLatestReply()
-    app.clickButton('Share a link')
-    await app.clickButton('This reply')
+    await publishLatestReply(app)
     assert.equal(app.toast(), "This conversation can't be shared.")
+  })
+
+  test('Delete link deletes it with this browser\'s key and forgets the key',
+    async () => {
+      const { app, deleteRequests, storage } = await bootHosted()
+      await app.send('do my homework')
+      await publishLatestReply(app)
+      await app.clickButton('Delete link')
+
+      assert.deepEqual(deleteRequests,
+        [{ shareId: 'AbCdEfGhIjKl', deleteKey: 'a'.repeat(64) }])
+      assert.deepEqual(JSON.parse(storage.get('unemployedgpt.shares.v1')), [])
+      assert.equal(app.toast(), 'Link deleted.')
+      assert.equal(app.isDialogOpen(), false)
+    })
+
+  test('"Ask it the same thing" puts the question in the box, unsent', async () => {
+    const question = 'Is <b>this</b> a "good" idea? 😀'
+    const { app, createRequests, replacements } = await bootHosted({
+      search: '?s=AbCdEfGhIjKl', hash: '#ask=' + encodeURIComponent(question)
+    })
+    assert.equal(app.draft(), question)
+    assert.equal(app.lastTurn(), undefined, 'nothing was sent')
+    assert.deepEqual(replacements, ['/?s=AbCdEfGhIjKl', '/'])
+    assert.equal(createRequests.length, 0)
+
+    // One letter first, so the 350th unit falls inside an emoji.
+    const longQuestion = '#ask=' + encodeURIComponent('a' + '😀'.repeat(200))
+    const long = await bootHosted({ hash: longQuestion })
+    assert.equal(long.app.draft(), 'a' + '😀'.repeat(174),
+      'at most 350 UTF-16 units, no half emoji')
+    const broken = await bootHosted({ hash: '#ask=%E0%A4%A' })
+    assert.equal(broken.app.draft(), '')
   })
 
   test('"Ask it yourself" from a share page: the landing names the share', async () => {
@@ -424,6 +507,40 @@ describe('share links in the app', () => {
     assert.equal(landing.properties.shareId, 'AbCdEfGhIjKl')
     assert.equal(landing.properties.page, 'app')
     assert.deepEqual(replacements, ['/'])
+  })
+})
+
+describe('the shared image', () => {
+  test('carries a quiet unemployedgpt.com watermark in its bottom corner', async () => {
+    const { drawShareCard, WATERMARK } = await import('../dist/share-card.js')
+    const drawnTexts = []
+    const context = new Proxy({}, {
+      get: (target, property) => {
+        if (property === 'fillText') {
+          return (text, x, y) => drawnTexts.push({ text, y, font: target.font })
+        }
+        if (property === 'measureText') return () => ({ width: 0 })
+        return property in target ? target[property] : () => {}
+      },
+      set: (target, property, value) => { target[property] = value; return true }
+    })
+    const canvas = { getContext: () => context, width: 0, height: 0 }
+    const card = drawShareCard({
+      document: { createElement: () => canvas },
+      mascotCanvas: {},
+      prompt: 'Can you do my taxes?',
+      reply: 'Later.',
+      moodName: 'ChatLazy',
+      personaName: 'Lazy',
+      footerText: 'AI parody.',
+      dark: false
+    })
+
+    const watermark = drawnTexts.find(drawn => drawn.text === WATERMARK)
+    assert.equal(WATERMARK, 'unemployedgpt.com')
+    assert.ok(watermark, 'drawn')
+    assert.equal(watermark.font, '24px Arial', 'smaller than the footer')
+    assert.ok(watermark.y > card.height - 60, 'below the footer line')
   })
 })
 

@@ -32,6 +32,8 @@ const MAX_REPLY_LENGTH = 2000
 const GENERATORS = ['scripted', 'model', 'claude']
 const LANGUAGES = ['en', 'ko']
 const DELETE_KEY_PATTERN = /^[a-f0-9]{64}$/
+// The app's question box takes 350 characters (dist/index.html).
+const MAX_ASKED_LENGTH = 350
 
 export function createShares({ supabase, auth, siteOrigin, now, log = () => {} }) {
   let lastCleanupDay = null
@@ -249,14 +251,20 @@ export function sharePage(share, siteOrigin) {
     return `<div class="question">${escapeHtml(turn.prompt)}</div>
 <div class="reply"><div class="speaker">${speaker}</div>${escapeHtml(turn.reply)}</div>`
   }).join('\n')
+  // The first question goes after #, which browsers never send to a server;
+  // the app puts it in the box, unsent.
+  const askSameLink = `/?s=${share.share_id}#ask=` +
+    encodeURIComponent(Array.from(firstTurn.prompt).slice(0, MAX_ASKED_LENGTH).join(''))
   const body = `<main data-share-id="${escapeHtml(share.share_id)}">
 <p class="brand">UnemployedGPT</p>
 <p class="muted">${t(
     'A shared conversation with a chatbot that answers with jokes, not help.',
     '도움 대신 농담으로 답하는 챗봇과 나눈 대화를 공유했어.')}</p>
 ${turnsHtml}
-<a class="cta" href="/?s=${escapeHtml(share.share_id)}">${
-  t('Ask it yourself', '나도 물어보기')}</a>
+<a class="cta" href="${escapeHtml(askSameLink)}">${
+  t('Ask it the same thing', '나도 똑같이 물어보기')}</a>
+<p><a href="/?s=${escapeHtml(share.share_id)}">${
+  t('or ask your own question', '아니면 내 질문 하기')}</a></p>
 <p class="muted">${t(`Shared by a visitor. Gone after ${SHARE_DAYS} days.`,
     `방문자가 공유한 대화야. ${SHARE_DAYS}일 뒤 사라져.`)}
 <a href="/privacy">${t('Report it or read the privacy policy',
