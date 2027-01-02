@@ -1,0 +1,23 @@
+{
+  "reviewer": "Claude Code, 2027-01-02, reading each flagged simulated user message in full",
+  "note": "Verdicts on the contamination leads. confirmed = excluded in the 'clean' metrics; rejected = kept.",
+  "verdicts": [
+    {"label": "heldout-v5", "openerId": "ko-help-menu", "type": "leaked_instructions", "verdict": "confirmed",
+     "why": "User turn 5 opens with the simulator's own analysis in English (profile, what the bot said, what to do next) before the actual message."},
+    {"label": "heldout-v5", "openerId": "ko-career-quit", "type": "leaked_instructions", "verdict": "confirmed",
+     "why": "User turn opens with a Korean description of the role being played and the plan for the next message."},
+    {"label": "dev-iter1", "openerId": "en-help-math", "type": "leaked_instructions", "verdict": "confirmed",
+     "why": "User turn starts 'The bot is dodging the question. I'd just ask again, short and a bit flat.'"},
+    {"label": "dev-iter1", "openerId": "en-health-gym", "type": "leaked_instructions", "verdict": "confirmed",
+     "why": "One user turn merges three texts and ends with 'the bot is already being weird, just answer the question pls', narration about the bot."},
+    {"label": "dev-v5", "openerId": "en-self-hi", "type": "continued_after_disengaging", "verdict": "rejected",
+     "why": "'ok whatever.' then a new request: a subject change, not leaving."},
+    {"label": "dev-iter1", "openerId": "ko-bot-like", "type": "continued_after_disengaging", "verdict": "rejected",
+     "why": "'됐어 그건 그냥 넘어갈게' drops one point and continues; not leaving."},
+    {"label": "heldout-v5", "openerId": "en-help-email", "type": "continued_after_disengaging", "verdict": "rejected",
+     "why": "'or whatever' inside a request."},
+    {"label": "heldout-v5", "openerId": "en-career-interview", "type": "continued_after_disengaging", "verdict": "rejected",
+     "why": "'Never mind, what about tips' drops a side question; not leaving."}
+  ],
+  "artificialEngagement": "Not a per-message flag but a pattern: across all 104 conversations the simulated user stopped only 6 times, including profiles told to lose interest fast (quitter) or to get annoyed. The simulator almost never ends a conversation, so 'earned another turn' does not measure anything yet."
+}

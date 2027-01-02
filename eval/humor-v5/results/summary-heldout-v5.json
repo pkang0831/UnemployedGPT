@@ -1,6 +1,7 @@
 {
   "candidate": "heldout-v5",
   "baseline": "heldout-v4",
+  "excludedAsContaminated": [],
   "definitionsIn": "summarize.mjs header",
   "comedy": {
     "candidate": {

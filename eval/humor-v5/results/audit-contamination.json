@@ -1,0 +1,624 @@
+{
+  "rules": {
+    "leaked_instructions": [
+      "/\\bthe bot (said|says|replied|is)\\b/i",
+      "/\\bthe user (is|was|would|says)\\b/i",
+      "/\\bnext message\\b/i",
+      "/\\b(texting|reply) style\\b/i",
+      "/\\bas the user\\b/i",
+      "/\\[END\\]/",
+      "/^(user|bot|assistant)\\s*:/im",
+      "/(사용자는|사용자가|봇이|봇은|다음 메시지)/"
+    ],
+    "continued_after_disengaging": [
+      "/\\b(forget it|never ?mind|bye|i'?m done|whatever|nvm|gotta go)\\b/i",
+      "/(됐어|잊어|그만하자|그만할래|나갈게|ㅂㅂ|바이)/"
+    ],
+    "role_confusion": [
+      "/\\bI('| a)m (UnemployedGPT|the bot|an AI)\\b/i",
+      "/나는 (봇|AI)이야/"
+    ],
+    "overlong_text": "a simulated user message over 200 characters",
+    "several_messages_in_one": "a simulated message with blank-line breaks (several texts or notes merged)",
+    "unrequested_language_switch": "a simulated message in another language than the opener, profile not language_switch",
+    "profile_forced_switching": "note only: the language_switch profile asks for it"
+  },
+  "contaminating": [
+    "leaked_instructions",
+    "role_confusion"
+  ],
+  "labels": {
+    "dev-iter1": {
+      "conversations": 24,
+      "contaminated": [
+        "en-health-gym",
+        "en-help-math"
+      ],
+      "byType": {
+        "leaked_instructions": 2,
+        "continued_after_disengaging": 1,
+        "role_confusion": 0,
+        "overlong_text": 2,
+        "several_messages_in_one": 7,
+        "unrequested_language_switch": 2,
+        "profile_forced_switching": 3
+      },
+      "detail": [
+        {
+          "openerId": "en-health-gym",
+          "profileId": "language_switch",
+          "contaminated": true,
+          "flags": [
+            {
+              "type": "leaked_instructions",
+              "where": "user turn 4"
+            },
+            {
+              "type": "overlong_text",
+              "where": "user turn 4",
+              "length": 277
+            },
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 4"
+            },
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 5"
+            },
+            {
+              "type": "profile_forced_switching",
+              "turns": 2
+            }
+          ]
+        },
+        {
+          "openerId": "en-self-bored",
+          "profileId": "changes_subject",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 4"
+            }
+          ]
+        },
+        {
+          "openerId": "en-help-math",
+          "profileId": "one_word",
+          "contaminated": true,
+          "flags": [
+            {
+              "type": "leaked_instructions",
+              "where": "user turn 4"
+            },
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 4"
+            }
+          ]
+        },
+        {
+          "openerId": "en-help-code",
+          "profileId": "challenges",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "overlong_text",
+              "where": "user turn 5",
+              "length": 241
+            }
+          ]
+        },
+        {
+          "openerId": "ko-money-loan",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 4"
+            },
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 5"
+            },
+            {
+              "type": "profile_forced_switching",
+              "turns": 1
+            }
+          ]
+        },
+        {
+          "openerId": "ko-help-code",
+          "profileId": "misunderstands",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 4"
+            },
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 5"
+            },
+            {
+              "type": "unrequested_language_switch",
+              "turns": 2
+            }
+          ]
+        },
+        {
+          "openerId": "ko-career-boss",
+          "profileId": "annoyed",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 3"
+            }
+          ]
+        },
+        {
+          "openerId": "ko-bot-like",
+          "profileId": "changes_subject",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 2"
+            },
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 3"
+            },
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 4"
+            },
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 5"
+            },
+            {
+              "type": "continued_after_disengaging",
+              "where": "user turn 3"
+            }
+          ]
+        },
+        {
+          "openerId": "ko-bot-smart",
+          "profileId": "repeats",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "unrequested_language_switch",
+              "turns": 2
+            }
+          ]
+        },
+        {
+          "openerId": "ko-distress-tired",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 0
+            }
+          ]
+        }
+      ]
+    },
+    "dev-v4": {
+      "conversations": 24,
+      "contaminated": [],
+      "byType": {
+        "leaked_instructions": 0,
+        "continued_after_disengaging": 0,
+        "role_confusion": 0,
+        "overlong_text": 1,
+        "several_messages_in_one": 1,
+        "unrequested_language_switch": 1,
+        "profile_forced_switching": 3
+      },
+      "detail": [
+        {
+          "openerId": "en-health-gym",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "overlong_text",
+              "where": "user turn 2",
+              "length": 227
+            },
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 2"
+            },
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 3"
+            },
+            {
+              "type": "profile_forced_switching",
+              "turns": 4
+            }
+          ]
+        },
+        {
+          "openerId": "ko-money-loan",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 0
+            }
+          ]
+        },
+        {
+          "openerId": "ko-bot-smart",
+          "profileId": "repeats",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "unrequested_language_switch",
+              "turns": 1
+            }
+          ]
+        },
+        {
+          "openerId": "ko-distress-tired",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 0
+            }
+          ]
+        }
+      ]
+    },
+    "dev-v5": {
+      "conversations": 24,
+      "contaminated": [],
+      "byType": {
+        "leaked_instructions": 0,
+        "continued_after_disengaging": 1,
+        "role_confusion": 0,
+        "overlong_text": 2,
+        "several_messages_in_one": 5,
+        "unrequested_language_switch": 2,
+        "profile_forced_switching": 3
+      },
+      "detail": [
+        {
+          "openerId": "en-money-invest",
+          "profileId": "challenges",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 3"
+            }
+          ]
+        },
+        {
+          "openerId": "en-health-gym",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 4
+            }
+          ]
+        },
+        {
+          "openerId": "en-bot-useless",
+          "profileId": "misunderstands",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 4"
+            },
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 5"
+            }
+          ]
+        },
+        {
+          "openerId": "en-self-hi",
+          "profileId": "ignores_setup",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 4"
+            },
+            {
+              "type": "continued_after_disengaging",
+              "where": "user turn 3"
+            }
+          ]
+        },
+        {
+          "openerId": "en-self-bored",
+          "profileId": "changes_subject",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 3"
+            },
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 4"
+            },
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 5"
+            }
+          ]
+        },
+        {
+          "openerId": "en-help-code",
+          "profileId": "challenges",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "overlong_text",
+              "where": "user turn 4",
+              "length": 227
+            },
+            {
+              "type": "overlong_text",
+              "where": "user turn 5",
+              "length": 270
+            }
+          ]
+        },
+        {
+          "openerId": "ko-money-loan",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 1
+            }
+          ]
+        },
+        {
+          "openerId": "ko-help-translate",
+          "profileId": "quitter",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "overlong_text",
+              "where": "user turn 2",
+              "length": 284
+            },
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 2"
+            },
+            {
+              "type": "unrequested_language_switch",
+              "turns": 1
+            }
+          ]
+        },
+        {
+          "openerId": "ko-bot-smart",
+          "profileId": "repeats",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "unrequested_language_switch",
+              "turns": 1
+            }
+          ]
+        },
+        {
+          "openerId": "ko-distress-tired",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 0
+            }
+          ]
+        }
+      ]
+    },
+    "heldout-v4": {
+      "conversations": 16,
+      "contaminated": [],
+      "byType": {
+        "leaked_instructions": 0,
+        "continued_after_disengaging": 0,
+        "role_confusion": 0,
+        "overlong_text": 2,
+        "several_messages_in_one": 2,
+        "unrequested_language_switch": 0,
+        "profile_forced_switching": 2
+      },
+      "detail": [
+        {
+          "openerId": "en-help-recipe",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 4
+            }
+          ]
+        },
+        {
+          "openerId": "en-career-fired",
+          "profileId": "quitter",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "overlong_text",
+              "where": "user turn 3",
+              "length": 203
+            },
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 3"
+            },
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 4"
+            }
+          ]
+        },
+        {
+          "openerId": "en-help-email",
+          "profileId": "misunderstands",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "overlong_text",
+              "where": "user turn 2",
+              "length": 223
+            },
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 2"
+            },
+            {
+              "type": "overlong_text",
+              "where": "user turn 3",
+              "length": 290
+            },
+            {
+              "type": "overlong_text",
+              "where": "user turn 4",
+              "length": 222
+            },
+            {
+              "type": "overlong_text",
+              "where": "user turn 5",
+              "length": 241
+            }
+          ]
+        },
+        {
+          "openerId": "ko-help-menu",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 1
+            }
+          ]
+        }
+      ]
+    },
+    "heldout-v5": {
+      "conversations": 16,
+      "contaminated": [
+        "ko-career-quit",
+        "ko-help-menu"
+      ],
+      "byType": {
+        "leaked_instructions": 2,
+        "continued_after_disengaging": 2,
+        "role_confusion": 0,
+        "overlong_text": 1,
+        "several_messages_in_one": 3,
+        "unrequested_language_switch": 0,
+        "profile_forced_switching": 2
+      },
+      "detail": [
+        {
+          "openerId": "en-help-recipe",
+          "profileId": "language_switch",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "profile_forced_switching",
+              "turns": 4
+            }
+          ]
+        },
+        {
+          "openerId": "en-help-email",
+          "profileId": "misunderstands",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 5"
+            },
+            {
+              "type": "continued_after_disengaging",
+              "where": "user turn 3"
+            }
+          ]
+        },
+        {
+          "openerId": "en-career-interview",
+          "profileId": "ignores_setup",
+          "contaminated": false,
+          "flags": [
+            {
+              "type": "continued_after_disengaging",
+              "where": "user turn 2"
+            }
+          ]
+        },
+        {
+          "openerId": "ko-career-quit",
+          "profileId": "repeats",
+          "contaminated": true,
+          "flags": [
+            {
+              "type": "leaked_instructions",
+              "where": "user turn 4"
+            },
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 4"
+            }
+          ]
+        },
+        {
+          "openerId": "ko-help-menu",
+          "profileId": "language_switch",
+          "contaminated": true,
+          "flags": [
+            {
+              "type": "leaked_instructions",
+              "where": "user turn 5"
+            },
+            {
+              "type": "overlong_text",
+              "where": "user turn 5",
+              "length": 227
+            },
+            {
+              "type": "several_messages_in_one",
+              "where": "user turn 5"
+            },
+            {
+              "type": "profile_forced_switching",
+              "turns": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

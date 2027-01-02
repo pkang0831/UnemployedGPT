@@ -1,6 +1,7 @@
 {
   "candidate": "dev-v5",
   "baseline": "dev-v4",
+  "excludedAsContaminated": [],
   "definitionsIn": "summarize.mjs header",
   "comedy": {
     "candidate": {
@@ -445,11 +446,11 @@
     },
     "experimentTotalUsdSoFar": {
       "calibrate": 0.311984,
-      "generate": 1.5181439999999997,
-      "simulate": 0.009682600000000006,
-      "pairwise": 0.16593599999999997,
-      "evaluate": 0.7932880000000002,
-      "mechanisms": 0.092692
+      "generate": 3.653196000000001,
+      "simulate": 0.020457500000000003,
+      "pairwise": 0.4477600000000001,
+      "evaluate": 1.7081880000000005,
+      "mechanisms": 0.183944
     }
   }
 }

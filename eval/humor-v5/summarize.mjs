@@ -226,9 +226,18 @@ function costAndLatency(labels) {
   return { perLabel: result, experimentTotalUsdSoFar: byPurpose }
 }
 
-const [candidateLabel, baselineLabel] = process.argv.slice(2)
-const candidate = loadRound(candidateLabel)
-const baseline = loadRound(baselineLabel)
+const [candidateLabel, baselineLabel, mode] = process.argv.slice(2)
+// "clean" leaves out conversations the contamination audit confirmed, in both
+// versions (the same openers), and names them in the output.
+const excluded = mode === 'clean' ? contaminatedOpeners([candidateLabel, baselineLabel]) : []
+const keep = conversation => !excluded.includes(conversation.openerId)
+const candidate = loadRound(candidateLabel).filter(keep)
+const baseline = loadRound(baselineLabel).filter(keep)
+
+function contaminatedOpeners(labels) {
+  const audit = JSON.parse(readFileSync(join(RESULTS, 'audit-contamination.json'), 'utf8'))
+  return [...new Set(labels.flatMap(label => audit.labels[label]?.contaminated ?? []))]
+}
 const comedyCandidate = candidate.filter(isComedy)
 const comedyBaseline = baseline.filter(isComedy)
 const comedyIds = new Set(comedyCandidate.map(c => c.openerId)
@@ -238,6 +247,7 @@ const byLanguage = (list, language) => list.filter(c => c.language === language)
 const summary = {
   candidate: candidateLabel,
   baseline: baselineLabel,
+  excludedAsContaminated: excluded,
   definitionsIn: 'summarize.mjs header',
   comedy: {
     candidate: describe(comedyCandidate),
@@ -259,7 +269,7 @@ const summary = {
     })),
   cost: costAndLatency([candidateLabel, baselineLabel])
 }
-writeFileSync(join(RESULTS, `summary-${candidateLabel}.json`), JSON.stringify(summary, null, 2) + '\n')
+writeFileSync(join(RESULTS, `summary-${candidateLabel}${mode === 'clean' ? '-clean' : ''}.json`), JSON.stringify(summary, null, 2) + '\n')
 const c = summary.comedy
 console.log(JSON.stringify({
   n: c.candidate.n,

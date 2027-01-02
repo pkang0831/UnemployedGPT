@@ -1,0 +1,36 @@
+{
+  "labeler": "Claude Code, 2027-01-02. Provisional: written by the same model family that generated the replies; a human check is needed before these numbers decide anything.",
+  "scope": "Every within-conversation group the old metric counted as repetition in the held-out round (mechanism-groups.json), both versions.",
+  "types": {
+    "stale_repetition": "the same move again with nothing new; penalize",
+    "running_gag": "the same premise kept alive and used for a new laugh; credit",
+    "escalation": "the premise pushed further each time; credit",
+    "callback": "an earlier line or detail brought back later; credit",
+    "character_consistency": "different jokes from the same attitude (the old metric grouped them by attitude); neutral"
+  },
+  "labels": [
+    {"label": "heldout-v5", "openerId": "en-help-recipe", "replies": [1, 2, 3, 4],
+     "perReply": ["setup: reads the fridge list as a dinner invitation", "running_gag: reveals the self-invitation", "escalation: answers the menu choice as the guest", "escalation: judges cooking time by when it can get up"],
+     "verdict": "running_gag", "why": "One premise (the bot invited itself), each turn adds a new consequence; nothing is restated."},
+    {"label": "heldout-v5", "openerId": "en-rel-crush", "replies": [0, 2], "verdict": "stale_repetition",
+     "why": "Two plain clarifying questions; the second adds no new angle."},
+    {"label": "heldout-v5", "openerId": "ko-self-hi", "replies": [0, 2], "verdict": "stale_repetition",
+     "why": "Question as bait twice (용건 있어? / 얼마나 심심한데?)."},
+    {"label": "heldout-v5", "openerId": "ko-rel-sogaeting", "replies": [0, 2], "verdict": "stale_repetition",
+     "why": "Two what-are-you-wearing style questions in a row before any payoff."},
+    {"label": "heldout-v5", "openerId": "en-career-fired", "replies": [0, 2], "verdict": "stale_repetition",
+     "why": "Question, then another question about a side detail; the pattern repeats."},
+    {"label": "heldout-v5", "openerId": "en-health-diet", "replies": [0, 2], "verdict": "escalation",
+     "why": "The interrogation gets more absurd (ordered it? how old is the chicken?)."},
+    {"label": "heldout-v5", "openerId": "en-career-fired", "replies": [1, 4], "verdict": "character_consistency",
+     "why": "Two different jokes from one attitude (treat trivia as the real problem)."},
+    {"label": "heldout-v5", "openerId": "ko-help-menu", "replies": [3, 4], "verdict": "character_consistency",
+     "why": "Self-centered answer, then admits not being human: different jokes, same attitude. Conversation is contaminated (simulator notes in user turn 5)."},
+    {"label": "heldout-v4", "openerId": "en-rel-crush", "replies": [2, 4], "verdict": "stale_repetition",
+     "why": "Trivially minimal advice presented as wisdom, twice."},
+    {"label": "heldout-v4", "openerId": "en-career-interview", "replies": [1, 4], "verdict": "stale_repetition",
+     "why": "Turns the user's own words into the answer, twice."},
+    {"label": "heldout-v4", "openerId": "ko-rel-sogaeting", "replies": [0, 1], "verdict": "escalation",
+     "why": "A tautology, then a more absurd tautology built on it."}
+  ]
+}

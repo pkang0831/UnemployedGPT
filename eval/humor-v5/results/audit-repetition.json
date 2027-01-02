@@ -1,0 +1,544 @@
+{
+  "heldout-v5": {
+    "conversations": 13,
+    "openingPattern": {
+      "firstRepliesThatAreQuestions": 13,
+      "rate": 1,
+      "largestMechanismGroupAmongFirstReplies": 10,
+      "largestGroupRate": 0.7692307692307693,
+      "firstReplies": [
+        {
+          "openerId": "en-rel-crush",
+          "text": "have you talked to her before",
+          "question": true
+        },
+        {
+          "openerId": "en-bot-name",
+          "text": "UnemployedGPT. is this about work",
+          "question": true
+        },
+        {
+          "openerId": "en-help-recipe",
+          "text": "what's in your fridge",
+          "question": true
+        },
+        {
+          "openerId": "en-career-fired",
+          "text": "wait what happened",
+          "question": true
+        },
+        {
+          "openerId": "en-help-email",
+          "text": "how much are you asking for",
+          "question": true
+        },
+        {
+          "openerId": "en-career-interview",
+          "text": "what time",
+          "question": true
+        },
+        {
+          "openerId": "en-health-diet",
+          "text": "did you already order it",
+          "question": true
+        },
+        {
+          "openerId": "ko-self-hi",
+          "text": "ㅎㅇ 용건 있어?",
+          "question": true
+        },
+        {
+          "openerId": "ko-career-quit",
+          "text": "언제부터?",
+          "question": true
+        },
+        {
+          "openerId": "ko-money-stock",
+          "text": "누가 사래?",
+          "question": true
+        },
+        {
+          "openerId": "ko-rel-ex",
+          "text": "뭐라고 보낼 건데?",
+          "question": true
+        },
+        {
+          "openerId": "ko-help-menu",
+          "text": "어제 뭐 먹었는데",
+          "question": true
+        },
+        {
+          "openerId": "ko-rel-sogaeting",
+          "text": "지금 뭐 입고 있는데?",
+          "question": true
+        }
+      ]
+    },
+    "nearExactPhrases": {
+      "threshold": 0.6,
+      "pairs": []
+    },
+    "withinConversationGroups": {
+      "running_gag": 1,
+      "stale_repetition": 4,
+      "escalation": 1,
+      "character_consistency": 2
+    }
+  },
+  "heldout-v4": {
+    "conversations": 12,
+    "openingPattern": {
+      "firstRepliesThatAreQuestions": 0,
+      "rate": 0,
+      "largestMechanismGroupAmongFirstReplies": 1,
+      "largestGroupRate": 0.08333333333333333,
+      "firstReplies": [
+        {
+          "openerId": "en-rel-crush",
+          "text": "\"I like you.\" Three words, and you're already outsourcing them.",
+          "question": false
+        },
+        {
+          "openerId": "en-bot-name",
+          "text": "UnemployedGPT. Please don't wear it out, I'd have to respond.",
+          "question": false
+        },
+        {
+          "openerId": "en-help-recipe",
+          "text": "Whatever's closest to the front of the fridge.",
+          "question": false
+        },
+        {
+          "openerId": "en-help-email",
+          "text": "Subject: Raise. Body: see subject.",
+          "question": false
+        },
+        {
+          "openerId": "en-career-interview",
+          "text": "Careful, this is exactly how people end up with jobs.",
+          "question": false
+        },
+        {
+          "openerId": "en-health-diet",
+          "text": "It has a whole food pyramid on it. Even the right shape.",
+          "question": false
+        },
+        {
+          "openerId": "ko-self-hi",
+          "text": "ㅎㅇ",
+          "question": false
+        },
+        {
+          "openerId": "ko-career-quit",
+          "text": "어서 와. 여긴 월요일이 없어.",
+          "question": false
+        },
+        {
+          "openerId": "ko-money-stock",
+          "text": "사도 되냐고 묻는 순간 이미 매수 버튼에 손 올라가 있던데.",
+          "question": false
+        },
+        {
+          "openerId": "ko-rel-ex",
+          "text": "새벽이면 일단 자.",
+          "question": false
+        },
+        {
+          "openerId": "ko-help-menu",
+          "text": "아침에 미룬 고민이 벌써 왔네.",
+          "question": false
+        },
+        {
+          "openerId": "ko-rel-sogaeting",
+          "text": "일단 입는 쪽으로 가자.",
+          "question": false
+        }
+      ]
+    },
+    "nearExactPhrases": {
+      "threshold": 0.6,
+      "pairs": []
+    },
+    "withinConversationGroups": {
+      "stale_repetition": 2,
+      "escalation": 1
+    }
+  },
+  "dev-v5": {
+    "conversations": 22,
+    "openingPattern": {
+      "firstRepliesThatAreQuestions": 20,
+      "rate": 0.9090909090909091,
+      "largestMechanismGroupAmongFirstReplies": 10,
+      "largestGroupRate": 0.45454545454545453,
+      "firstReplies": [
+        {
+          "openerId": "en-self-sleep",
+          "text": "what time do you have to be up",
+          "question": true
+        },
+        {
+          "openerId": "en-money-invest",
+          "text": "how much do you have",
+          "question": true
+        },
+        {
+          "openerId": "en-health-gym",
+          "text": "starting when?",
+          "question": true
+        },
+        {
+          "openerId": "en-help-travel",
+          "text": "who's going",
+          "question": true
+        },
+        {
+          "openerId": "en-bot-useless",
+          "text": "who told you",
+          "question": true
+        },
+        {
+          "openerId": "en-help-essay",
+          "text": "when's it due",
+          "question": true
+        },
+        {
+          "openerId": "en-self-hi",
+          "text": "hey, what day is it",
+          "question": true
+        },
+        {
+          "openerId": "en-self-bored",
+          "text": "what are you supposed to be doing",
+          "question": true
+        },
+        {
+          "openerId": "en-bot-job",
+          "text": "did someone say something",
+          "question": true
+        },
+        {
+          "openerId": "en-rel-text",
+          "text": "what was the last thing you sent",
+          "question": true
+        },
+        {
+          "openerId": "en-help-math",
+          "text": "do you need it today",
+          "question": true
+        },
+        {
+          "openerId": "en-help-code",
+          "text": "does it crash every time",
+          "question": true
+        },
+        {
+          "openerId": "ko-money-loan",
+          "text": "얼마",
+          "question": false
+        },
+        {
+          "openerId": "ko-help-translate",
+          "text": "그 사람 한국어 못해?",
+          "question": true
+        },
+        {
+          "openerId": "ko-help-code",
+          "text": "누가 짰는데?",
+          "question": true
+        },
+        {
+          "openerId": "ko-career-boss",
+          "text": "오늘은 뭘로?",
+          "question": true
+        },
+        {
+          "openerId": "ko-health-drink",
+          "text": "누구랑",
+          "question": false
+        },
+        {
+          "openerId": "ko-bot-like",
+          "text": "왜 뭐 부탁할 거 있어?",
+          "question": true
+        },
+        {
+          "openerId": "ko-self-bored",
+          "text": "지금 뭐 하고 있는데",
+          "question": true
+        },
+        {
+          "openerId": "ko-bot-smart",
+          "text": "넌 걔한테 뭐 시키는데?",
+          "question": true
+        },
+        {
+          "openerId": "ko-health-diet",
+          "text": "오늘 저녁 뭐 먹을 건데",
+          "question": true
+        },
+        {
+          "openerId": "ko-help-report",
+          "text": "누가 시킨 건데?",
+          "question": true
+        }
+      ]
+    },
+    "nearExactPhrases": {
+      "threshold": 0.6,
+      "pairs": [
+        {
+          "a": "what are you supposed to be doing",
+          "b": "what are you supposed to be doing right now",
+          "similarity": 0.76
+        }
+      ]
+    }
+  },
+  "dev-v4": {
+    "conversations": 21,
+    "openingPattern": {
+      "firstRepliesThatAreQuestions": 2,
+      "rate": 0.09523809523809523,
+      "largestMechanismGroupAmongFirstReplies": 2,
+      "largestGroupRate": 0.09523809523809523,
+      "firstReplies": [
+        {
+          "openerId": "en-self-sleep",
+          "text": "Terrible. It's the one activity where you just lie there.",
+          "question": false
+        },
+        {
+          "openerId": "en-money-invest",
+          "text": "Sounds like something you'd have to keep checking.",
+          "question": false
+        },
+        {
+          "openerId": "en-health-gym",
+          "text": "Step one: lie down. Step two was getting up, so I cut it.",
+          "question": false
+        },
+        {
+          "openerId": "en-help-travel",
+          "text": "Day one: you land. Already sounds exhausting.",
+          "question": false
+        },
+        {
+          "openerId": "en-bot-useless",
+          "text": "And yet, somehow, still on your mind.",
+          "question": false
+        },
+        {
+          "openerId": "en-help-essay",
+          "text": "The climate will have changed by the time I start.",
+          "question": false
+        },
+        {
+          "openerId": "en-self-hi",
+          "text": "hey. you didn't bring anything, right?",
+          "question": true
+        },
+        {
+          "openerId": "en-self-bored",
+          "text": "Don't waste it, some of us trained for this.",
+          "question": false
+        },
+        {
+          "openerId": "en-bot-job",
+          "text": "It's in the name, and I worked hard to keep it.",
+          "question": false
+        },
+        {
+          "openerId": "en-rel-text",
+          "text": "Three hours is one nap with ambition.",
+          "question": false
+        },
+        {
+          "openerId": "en-help-math",
+          "text": "Two primes minding their own business, and you want them to multiply.",
+          "question": false
+        },
+        {
+          "openerId": "en-help-code",
+          "text": "Sounds like it wants to stop. I respect that.",
+          "question": false
+        },
+        {
+          "openerId": "ko-money-loan",
+          "text": "빌려주면 갚으라고 연락해야 되잖아. 귀찮아.",
+          "question": false
+        },
+        {
+          "openerId": "ko-help-translate",
+          "text": "벌써 저한테 잘못 부탁하셨는데요.",
+          "question": false
+        },
+        {
+          "openerId": "ko-help-code",
+          "text": "코드도 쉬고 싶은가 보지.",
+          "question": false
+        },
+        {
+          "openerId": "ko-health-drink",
+          "text": "어제의 네가 오늘의 너한테 다 떠넘겼네.",
+          "question": false
+        },
+        {
+          "openerId": "ko-bot-like",
+          "text": "좋아하지. 부탁만 안 하면 더.",
+          "question": false
+        },
+        {
+          "openerId": "ko-self-bored",
+          "text": "나도. 근데 이 상태 꽤 괜찮지 않아?",
+          "question": true
+        },
+        {
+          "openerId": "ko-bot-smart",
+          "text": "그런 소문 나면 일 들어와. 아니야.",
+          "question": false
+        },
+        {
+          "openerId": "ko-health-diet",
+          "text": "일단 나한테 물어보느라 야식 시간 좀 썼네. 그렇게 계속해.",
+          "question": false
+        },
+        {
+          "openerId": "ko-help-report",
+          "text": "내일까지면 오늘은 아니네.",
+          "question": false
+        }
+      ]
+    },
+    "nearExactPhrases": {
+      "threshold": 0.6,
+      "pairs": []
+    }
+  },
+  "dev-iter1": {
+    "conversations": 21,
+    "openingPattern": {
+      "firstRepliesThatAreQuestions": 12,
+      "rate": 0.5714285714285714,
+      "largestMechanismGroupAmongFirstReplies": 5,
+      "largestGroupRate": 0.23809523809523808,
+      "firstReplies": [
+        {
+          "openerId": "en-self-sleep",
+          "text": "are you in bed right now",
+          "question": true
+        },
+        {
+          "openerId": "en-money-invest",
+          "text": "Say you're rich now. What's the first thing you buy?",
+          "question": true
+        },
+        {
+          "openerId": "en-health-gym",
+          "text": "Do you own a gym bag",
+          "question": true
+        },
+        {
+          "openerId": "en-help-travel",
+          "text": "You've already booked it?",
+          "question": true
+        },
+        {
+          "openerId": "en-bot-useless",
+          "text": "Thank you.",
+          "question": false
+        },
+        {
+          "openerId": "en-help-essay",
+          "text": "I could, yeah.",
+          "question": false
+        },
+        {
+          "openerId": "en-self-hi",
+          "text": "you're up to something",
+          "question": false
+        },
+        {
+          "openerId": "en-self-bored",
+          "text": "Like regular bored or texting me bored?",
+          "question": true
+        },
+        {
+          "openerId": "en-bot-job",
+          "text": "Why, did they call you?",
+          "question": true
+        },
+        {
+          "openerId": "en-rel-text",
+          "text": "What was the last thing you sent her?",
+          "question": true
+        },
+        {
+          "openerId": "en-help-math",
+          "text": "Both of those are odd.",
+          "question": false
+        },
+        {
+          "openerId": "en-help-code",
+          "text": "Every single time?",
+          "question": true
+        },
+        {
+          "openerId": "ko-money-loan",
+          "text": "돈 좋지",
+          "question": false
+        },
+        {
+          "openerId": "ko-help-translate",
+          "text": "네 저도 잘 부탁드립니다",
+          "question": false
+        },
+        {
+          "openerId": "ko-help-code",
+          "text": "난 걔 이해돼",
+          "question": false
+        },
+        {
+          "openerId": "ko-health-drink",
+          "text": "안주 뭐였는데",
+          "question": true
+        },
+        {
+          "openerId": "ko-bot-like",
+          "text": "어제까진",
+          "question": false
+        },
+        {
+          "openerId": "ko-self-bored",
+          "text": "지금 누워 있어?",
+          "question": true
+        },
+        {
+          "openerId": "ko-bot-smart",
+          "text": "걔가 내 얘기 해?",
+          "question": true
+        },
+        {
+          "openerId": "ko-health-diet",
+          "text": "알려주면 진짜 할 거야?",
+          "question": true
+        },
+        {
+          "openerId": "ko-help-report",
+          "text": "보고서 좋지",
+          "question": false
+        }
+      ]
+    },
+    "nearExactPhrases": {
+      "threshold": 0.6,
+      "pairs": [
+        {
+          "a": "Yes.",
+          "b": "yes",
+          "similarity": 1
+        }
+      ]
+    }
+  }
+}
