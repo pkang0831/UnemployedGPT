@@ -32,11 +32,8 @@ const MAX_REPLY_LENGTH = 2000
 const GENERATORS = ['scripted', 'model', 'claude']
 const LANGUAGES = ['en', 'ko']
 const DELETE_KEY_PATTERN = /^[a-f0-9]{64}$/
-const MAX_TRACKED_VISITORS = 5_000
 
 export function createShares({ supabase, auth, siteOrigin, now, log = () => {} }) {
-  // Memory only, so with several servers each one counts its own.
-  const recentShareTimes = new Map()
   let lastCleanupDay = null
 
   function handles(path) {
@@ -62,7 +59,14 @@ export function createShares({ supabase, auth, siteOrigin, now, log = () => {} }
       return sendJson(response, 400, errorBody('serious_content'))
     }
     const visitorKey = sha256(readVisitorId(request, response))
-    if (!takeShareSlot(visitorKey)) {
+    // Counted in the table, deleted links included, so every server sees the
+    // same number.
+    const recentShareCount = await supabase.countSharesSince({
+      creatorVisitorKey: visitorKey,
+      since: new Date(now() - HOUR_MS).toISOString(),
+      limit: SHARES_PER_VISITOR_PER_HOUR
+    })
+    if (recentShareCount >= SHARES_PER_VISITOR_PER_HOUR) {
       return sendJson(response, 429, errorBody('rate_limited'))
     }
     const user = await auth.findUser(request)
@@ -110,21 +114,6 @@ export function createShares({ supabase, auth, siteOrigin, now, log = () => {} }
       return sendHtml(response, 404, missingPage())
     }
     return sendHtml(response, 200, sharePage(share, siteOrigin))
-  }
-
-  function takeShareSlot(visitorKey) {
-    const currentTime = now()
-    const isRecent = time => currentTime - time < HOUR_MS
-    if (recentShareTimes.size > MAX_TRACKED_VISITORS) {
-      for (const [key, times] of recentShareTimes) {
-        if (!times.some(isRecent)) recentShareTimes.delete(key)
-      }
-    }
-    const recentTimes = (recentShareTimes.get(visitorKey) ?? []).filter(isRecent)
-    if (recentTimes.length >= SHARES_PER_VISITOR_PER_HOUR) return false
-    recentTimes.push(currentTime)
-    recentShareTimes.set(visitorKey, recentTimes)
-    return true
   }
 
   // At most once per UTC day per server. A failure waits for the next day.

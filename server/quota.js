@@ -1,7 +1,10 @@
 // Who pays for one Claude reply on the hosted app, and the record of what it
 // cost (docs/cost-accounting.md). Everyone gets free replies each UTC day: a
 // logged-in user per account; anyone else per browser (an HttpOnly visitor
-// cookie) and per network address; a total cap counts everyone. Past their
+// cookie) and per network address; a total cap counts everyone. Each person
+// (and each network address) may also have one request in progress and a few
+// a minute. All of it is counted in Supabase, so every server sees the same
+// numbers. Past their
 // own free replies, a logged-in user with credits pays the reply's cost times
 // 1.5 (meter.js). Before each request reserve_reply checks the kill switch and
 // the USD budgets and reserves the request's worst-case cost; settle_reply
@@ -12,11 +15,23 @@
 import { createHmac } from 'node:crypto'
 import { cookie, randomToken, readCookie, sha256 } from './auth.js'
 
+// The default free replies per account and per browser; FREE_REPLY_ENV can
+// set each.
 export const FREE_REPLIES_PER_PERSON = 20
 // Several people can share one address (an office, a mobile network), so an
-// address gets three people's worth.
-export const FREE_REPLIES_PER_ADDRESS = 3 * FREE_REPLIES_PER_PERSON
+// address gets three browsers' worth.
+const ADDRESS_SHARE = 3
+export const FREE_REPLIES_PER_ADDRESS = ADDRESS_SHARE * FREE_REPLIES_PER_PERSON
 export const DEFAULT_FREE_REPLIES_TOTAL = 500
+export const FREE_REPLY_ENV = {
+  perAccount: 'FREE_REPLIES_PER_ACCOUNT',
+  perBrowser: 'FREE_REPLIES_PER_BROWSER',
+  total: 'FREE_DAILY_TOTAL'
+}
+// Requests that go to Claude, per UTC minute.
+export const REPLIES_PER_PERSON_PER_MINUTE = 10
+export const REPLIES_PER_ADDRESS_PER_MINUTE =
+  ADDRESS_SHARE * REPLIES_PER_PERSON_PER_MINUTE
 export const VISITOR_COOKIE = '__Host-visitor'
 export const CLIENT_ADDRESS_HEADER = 'x-client-ip'
 export const BUDGET_ENV = {
@@ -31,12 +46,15 @@ const ADDRESS_PATTERN = /^[0-9A-Fa-f:.]{2,45}$/
 const NANO_USD_PER_USD = 1_000_000_000
 const USD_AMOUNT_PATTERN = /^(\d{1,7})(?:\.(\d{1,9}))?$/
 // What reserve_reply answers when a request may not go to Claude, and what
-// the page is told. The page answers all four locally.
+// the page is told. The page answers the first four locally; for busy and
+// rate_limited it keeps the message and asks the person to wait.
 const REFUSALS = {
   free_limit: { statusCode: 402, code: 'free_limit' },
   free_budget: { statusCode: 402, code: 'free_budget' },
   budget: { statusCode: 503, code: 'budget_exhausted' },
-  paused: { statusCode: 503, code: 'claude_paused' }
+  paused: { statusCode: 503, code: 'claude_paused' },
+  busy: { statusCode: 429, code: 'busy' },
+  rate_limited: { statusCode: 429, code: 'rate_limited' }
 }
 
 // FREE_DAILY_TOTAL: free replies for everyone together per UTC day.
@@ -46,6 +64,30 @@ export function readFreeRepliesTotal(env) {
     throw new Error('FREE_DAILY_TOTAL must be a positive whole number.')
   }
   return total
+}
+
+// Free replies per UTC day: per account, per browser (anyone not logged in),
+// per network address (three browsers' worth) and in all. 0 per browser
+// means only logged-in people get free Claude replies. A wrong value stops
+// the server at start.
+export function readFreeReplyLimits(env) {
+  const perBrowser = readFreeCount(env, FREE_REPLY_ENV.perBrowser)
+  return {
+    perAccount: readFreeCount(env, FREE_REPLY_ENV.perAccount),
+    perBrowser,
+    perAddress: ADDRESS_SHARE * perBrowser,
+    total: readFreeRepliesTotal(env)
+  }
+}
+
+function readFreeCount(env, name) {
+  const text = env[name]
+  if (text === undefined || text === '') return FREE_REPLIES_PER_PERSON
+  const count = Number(text)
+  if (!/^\d{1,6}$/.test(text) || !Number.isSafeInteger(count)) {
+    throw new Error(`${name} must be a whole number of replies, like 20.`)
+  }
+  return count
 }
 
 // The USD budgets in nano-US-dollars, null when not set. BUDGET_MODE is
@@ -89,12 +131,13 @@ export function usdToNanoUsd(text) {
 // web proxy, whose client address header can then be trusted; without it,
 // addresses are not counted.
 export function createQuota({
-  supabase, auth, freeRepliesTotal, addressKey, budgets = readBudgets({})
+  supabase, auth, freeLimits = readFreeReplyLimits({}), addressKey,
+  budgets = readBudgets({})
 }) {
   // Who is asking: the logged-in user, or else this browser. personKey names
-  // the person for the chat API's memory-only limits; subjects and limits are
-  // what one free reply is counted against. Rejects when Supabase cannot be
-  // asked.
+  // the person; subjects and limits are what one free reply is counted
+  // against; rateKeys and rateLimits are the per-minute limits, the person
+  // first. Rejects when Supabase cannot be asked.
   async function identify(request, response) {
     const user = await auth.findUser(request)
     if (user) {
@@ -103,19 +146,28 @@ export function createQuota({
         user,
         personKey,
         subjects: ['total', personKey],
-        limits: [freeRepliesTotal, FREE_REPLIES_PER_PERSON]
+        limits: [freeLimits.total, freeLimits.perAccount],
+        rateKeys: [personKey],
+        rateLimits: [REPLIES_PER_PERSON_PER_MINUTE]
       }
     }
     const visitorKey = sha256(readVisitorId(request, response))
     const personKey = 'browser:' + visitorKey
     const subjects = ['total', personKey]
-    const limits = [freeRepliesTotal, FREE_REPLIES_PER_PERSON]
+    const limits = [freeLimits.total, freeLimits.perBrowser]
+    const rateKeys = [personKey]
+    const rateLimits = [REPLIES_PER_PERSON_PER_MINUTE]
     const address = trustedClientAddress(request)
     if (address) {
-      subjects.push('ip:' + keyedHash(address))
-      limits.push(FREE_REPLIES_PER_ADDRESS)
+      const addressSubject = 'ip:' + keyedHash(address)
+      subjects.push(addressSubject)
+      limits.push(freeLimits.perAddress)
+      rateKeys.push(addressSubject)
+      rateLimits.push(REPLIES_PER_ADDRESS_PER_MINUTE)
     }
-    return { user: null, visitorKey, personKey, subjects, limits }
+    return {
+      user: null, visitorKey, personKey, subjects, limits, rateKeys, rateLimits
+    }
   }
 
   // For a person from identify and the request's worst case (cost.js):
@@ -127,6 +179,8 @@ export function createQuota({
       userId: person.user?.userId ?? null,
       subjects: person.subjects,
       limits: person.limits,
+      rateKeys: person.rateKeys,
+      rateLimits: person.rateLimits,
       reservedCostNanoUsd: reservation.reservedCostNanoUsd,
       heldCreditNanoUsd: reservation.heldCreditNanoUsd,
       budgets

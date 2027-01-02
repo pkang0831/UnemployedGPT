@@ -29,18 +29,20 @@ function sharedTurn(overrides = {}) {
 }
 
 function bootShares() {
-  const supabaseFake = fakeSupabase()
   const clock = { now: NOW }
+  const supabaseFake = fakeSupabase({ now: () => clock.now })
   const logLines = []
   const auth =
     createAuth({ supabase: supabaseFake.client, siteOrigin: SITE, now: () => 0 })
-  const shares = createShares({
+  // Two servers with one Supabase; call uses the first unless told otherwise.
+  const servers = [0, 1].map(() => createShares({
     supabase: supabaseFake.client, auth, siteOrigin: SITE,
     now: () => clock.now, log: line => logLines.push(line)
-  })
+  }))
 
   async function call(method, path, options = {}) {
-    const { body, loggedIn = false, visitorId = VISITOR_ID } = options
+    const { body, loggedIn = false, visitorId = VISITOR_ID, server = 0 } = options
+    const shares = servers[server]
     const request = Readable.from(body === undefined ? [] : [Buffer.from(body)])
     request.method = method
     request.url = path
@@ -150,13 +152,26 @@ describe('making a share link', () => {
 
   test(`a browser makes at most ${SHARES_PER_VISITOR_PER_HOUR} links an hour`,
     async () => {
-    const { create, clock } = bootShares()
+    const { create, call, clock } = bootShares()
     const share = { scope: 'reply', language: 'en', turns: [sharedTurn()] }
-    for (let made = 0; made < SHARES_PER_VISITOR_PER_HOUR; made++) {
+    for (let made = 0; made < SHARES_PER_VISITOR_PER_HOUR - 1; made++) {
       assert.equal((await create(share)).status, 200)
     }
+    // Deleting a link does not give it back.
+    const last = await create(share)
+    const { shareId, deleteKey } = last.body
+    await call('POST', '/api/shares/delete',
+      { body: JSON.stringify({ shareId, deleteKey }) })
+    // Counted in Supabase, so the other server refuses too.
+    const onOtherServer = await call('POST', '/api/shares/create',
+      { body: JSON.stringify(share), server: 1 })
+    assert.equal(onOtherServer.status, 429)
+    assert.deepEqual(onOtherServer.body, { status: 'error', code: 'rate_limited' })
     assert.equal((await create(share)).status, 429)
-    clock.now += 60 * 60 * 1000
+    assert.equal((await create(share, { visitorId: 'b'.repeat(64) })).status, 200)
+    clock.now += 30 * 60 * 1000
+    assert.equal((await create(share)).status, 429)
+    clock.now += 30 * 60 * 1000
     assert.equal((await create(share)).status, 200)
     })
 

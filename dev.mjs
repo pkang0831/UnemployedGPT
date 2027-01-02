@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { createChatApi } from './server/chat-api.js'
 import { createAuth } from './server/auth.js'
 import { createSupabaseClient, readSupabaseConfig } from './server/supabase.js'
-import { createQuota, readBudgets, readFreeRepliesTotal } from './server/quota.js'
+import { createQuota, readBudgets, readFreeReplyLimits } from './server/quota.js'
 import { createBilling } from './server/billing.js'
 import { createHistory } from './server/history.js'
 import { createAnalytics, readOwnerUserIds } from './server/analytics.js'
@@ -66,10 +66,13 @@ const auth = createAuth({
   log: line => console.log(line)
 })
 // With login set up, free replies, credits and the USD budgets replace the
-// beta's daily call budget. A wrong budget setting stops the server here.
+// beta's daily call budget. A wrong budget or free reply setting stops the
+// server here.
 let budgets = null
+let freeLimits = null
 try {
   budgets = readBudgets(process.env)
+  freeLimits = readFreeReplyLimits(process.env)
 } catch (error) {
   console.error(error.message)
   process.exit(1)
@@ -77,11 +80,14 @@ try {
 const quota = supabase && createQuota({
   supabase,
   auth,
-  freeRepliesTotal: readFreeRepliesTotal(process.env),
+  freeLimits,
   addressKey: process.env.PROXY_SECRET || null,
   budgets
 })
-if (quota) console.log(budgetSummary(budgets))
+if (quota) {
+  console.log(budgetSummary(budgets))
+  console.log(freeReplySummary(freeLimits))
+}
 const billing = stripeConfig && createBilling({
   stripe: createStripeClient(stripeConfig),
   webhookSecret: stripeConfig.webhookSecret,
@@ -179,6 +185,13 @@ createServer(async (request, response) => {
     : `off (no ANTHROPIC_API_KEY; model would be ${claudeModel})`
   console.log((beta?.origin ?? 'http://127.0.0.1:' + port) + '  Claude chat: ' + claudeState)
 })
+
+// "Free replies per UTC day: 20 per account, 20 per browser, 60 per address,
+// 500 in all"
+function freeReplySummary({ perAccount, perBrowser, perAddress, total }) {
+  return `Free replies per UTC day: ${perAccount} per account, ` +
+    `${perBrowser} per browser, ${perAddress} per address, ${total} in all`
+}
 
 // "Budgets (alert only): free 5 USD/day, total 20 USD/day, 300 USD/month"
 function budgetSummary(budgets) {

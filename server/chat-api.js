@@ -11,6 +11,7 @@ import { buildSystemPrompt, PROMPT_VERSION } from './claude-prompt.js'
 import { ALLOWED_CLAUDE_MODELS, DEFAULT_CLAUDE_MODEL } from './anthropic.js'
 import { planReservation, usageRecord } from './cost.js'
 import { priceUsage } from './meter.js'
+import { REPLIES_PER_PERSON_PER_MINUTE } from './quota.js'
 
 export const CHAT_PATH = '/api/chat'
 export const STATUS_PATH = '/api/status'
@@ -25,9 +26,11 @@ export const UPSTREAM_TIMEOUT_MS = 15_000
 // in progress and REQUESTS_PER_PERSON_PER_MINUTE a minute, and the server at
 // most MAX_REQUESTS_IN_FLIGHT at once. Without login nobody can be told
 // apart, so everyone shares one person's allowance: one at a time and
-// REQUESTS_PER_MINUTE a minute.
+// REQUESTS_PER_MINUTE a minute. These counts are this server's own; with
+// login reserve_reply also enforces the per-person ones in Supabase for
+// every server together, and this first check keeps floods off Supabase.
 export const REQUESTS_PER_MINUTE = 20
-export const REQUESTS_PER_PERSON_PER_MINUTE = 10
+export const REQUESTS_PER_PERSON_PER_MINUTE = REPLIES_PER_PERSON_PER_MINUTE
 export const MAX_REQUESTS_IN_FLIGHT = 30
 const EVERYONE = 'everyone'
 // Old per-person windows are swept once there are this many.
@@ -63,7 +66,7 @@ export function createChatApi({
   const allowedHosts = beta ? [new URL(beta.origin).host] : [`127.0.0.1:${port}`, `localhost:${port}`]
   const allowedOrigins = beta ? [beta.origin] : allowedHosts.map(host => 'http://' + host)
   const requestsPerMinute = quota ? REQUESTS_PER_PERSON_PER_MINUTE : REQUESTS_PER_MINUTE
-  // Memory only, so with several servers each one counts its own.
+  // This server's own counts (see above).
   const peopleInFlight = new Set()
   const recentRequestTimes = new Map()
 

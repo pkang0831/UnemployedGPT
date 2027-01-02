@@ -258,7 +258,9 @@ export function createSupabaseClient({
         p_reserved_cost_nano_usd: reservation.reservedCostNanoUsd,
         p_held_credit_nano_usd: reservation.heldCreditNanoUsd,
         ...budgetArguments(reservation.budgets),
-        p_enforce_budgets: reservation.budgets.enforce
+        p_enforce_budgets: reservation.budgets.enforce,
+        p_rate_keys: reservation.rateKeys,
+        p_rate_limits: reservation.rateLimits
       }
     })
     if (!response.ok) throw new Error('Reserving a reply failed')
@@ -325,6 +327,22 @@ export function createSupabaseClient({
       prefer: 'return=minimal'
     })
     if (!response.ok) throw new Error('Saving a share failed')
+  }
+
+  // How many share links this browser made after the given time, deleted
+  // ones included; at most limit are counted.
+  async function countSharesSince({ creatorVisitorKey, since, limit }) {
+    const query = new URLSearchParams({
+      creator_visitor_key: 'eq.' + creatorVisitorKey,
+      created_at: 'gt.' + since,
+      select: 'share_id',
+      limit: String(limit)
+    })
+    const path = `/rest/v1/shared_conversations?${query}`
+    const response = await send(path, { key: secretKey })
+    if (!response.ok) throw new Error('Counting shares failed')
+    const rows = await response.json()
+    return rows.length
   }
 
   // The share's row, or null when it is unknown or deleted.
@@ -461,6 +479,7 @@ export function createSupabaseClient({
 
   return {
     createShare,
+    countSharesSince,
     findShare,
     deleteShare,
     deleteExpiredShares,
