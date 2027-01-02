@@ -275,6 +275,17 @@ describe('the page queues and batches usage stats', () => {
     assert.equal(page.sentEvents().length, 2)
   })
 
+  test('turned off in another tab, what this tab queued is dropped', () => {
+    const sharedStorage = new Map()
+    const thisTab = bootTracker({ storage: sharedStorage })
+    const otherTab = bootTracker({ storage: sharedStorage })
+    thisTab.track('landing_viewed')
+    otherTab.tracker.setTurnedOn(false)
+    thisTab.fireFlushTimer()
+    thisTab.tracker.flush({ keepalive: true })
+    assert.deepEqual(thisTab.batches, [])
+  })
+
   test('a browser that sends Global Privacy Control sends nothing', () => {
     const page = bootTracker({ browserAsksNotToTrack: true })
     page.track('landing_viewed')

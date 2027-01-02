@@ -110,6 +110,11 @@ export function createTracker({
   function flush({ keepalive = false } = {}) {
     clearTimeout(flushTimerId)
     flushTimerId = null
+    // Another tab may have turned usage stats off since these were queued.
+    if (!isSending()) {
+      queue = []
+      return
+    }
     while (queue.length > 0) {
       const batch = queue.slice(0, MAX_EVENTS_PER_BATCH)
       queue = queue.slice(MAX_EVENTS_PER_BATCH)
