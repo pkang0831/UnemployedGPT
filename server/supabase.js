@@ -400,6 +400,17 @@ export function createSupabaseClient({
     return response.json()
   }
 
+  // The launch funnel, activation, sharing, campaigns and daily cost.
+  async function ownerGrowth({ from, to, ownerUserIds }) {
+    const response = await send('/rest/v1/rpc/owner_growth', {
+      key: secretKey,
+      method: 'POST',
+      body: { p_from: from, p_to: to, p_owner_ids: ownerUserIds }
+    })
+    if (!response.ok) throw new Error('Growth query failed')
+    return response.json()
+  }
+
   // The owner dashboard's counts and sums (owner.js).
   async function ownerDashboard({ from, to, ownerUserIds, filters }) {
     const response = await send('/rest/v1/rpc/owner_dashboard', {
@@ -484,6 +495,7 @@ export function createSupabaseClient({
     deleteShare,
     deleteExpiredShares,
     ownerVirality,
+    ownerGrowth,
     ownerDashboard,
     setClaudeEnabled,
     addOperatingExpense,

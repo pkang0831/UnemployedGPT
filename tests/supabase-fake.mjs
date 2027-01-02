@@ -40,7 +40,8 @@ export function fakeSupabase({ failingPaths = [], now = () => 0 } = {}) {
   const shares = new Map()
   const owner = {
     dashboardRequests: [], dashboardAnswer: { acquisition: {} }, expenses: [],
-    viralityRequests: [], viralityAnswer: { linksCreated: 0 }
+    viralityRequests: [], viralityAnswer: { linksCreated: 0 },
+    growthRequests: [], growthAnswer: { activatedVisitors: 0 }
   }
 
   function unreadableErrorResponse() {
@@ -292,6 +293,10 @@ export function fakeSupabase({ failingPaths = [], now = () => 0 } = {}) {
     if (pathname === '/rest/v1/rpc/delete_expired_shares') {
       counts.shareCleanups = (counts.shareCleanups ?? 0) + 1
       return Response.json(0)
+    }
+    if (pathname === '/rest/v1/rpc/owner_growth') {
+      owner.growthRequests.push(body)
+      return Response.json(owner.growthAnswer)
     }
     if (pathname === '/rest/v1/rpc/owner_virality') {
       owner.viralityRequests.push(body)

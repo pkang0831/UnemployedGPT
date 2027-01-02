@@ -53,7 +53,7 @@ The server adds these columns:
 
 | Type | Sent when | Properties |
 | --- | --- | --- |
-| `landing_viewed` | each page load on the hosted app | `referrerHost` (host only; null on a return from login or payment), `utmSource`, `utmMedium`, `utmCampaign` (lowercase words or null) |
+| `landing_viewed` | each page load on the hosted app | `referrerHost` (host only; null on a return from login or payment), `utmSource`, `utmMedium`, `utmCampaign` (lowercase words or null). Only when present: `utmContent` (`utm_content`), `referralId` (`?ref=`, else `?referral_id=`), `shareId` and `page` (docs/sharing.md). All are taken out of the address once read. |
 | `session_started` | the first event of a session | none |
 | `conversation_started` | the first saved turn of a chat | `chatMode` (`claude` or `local`) |
 | `message_sent` | a saved turn, together with its reply | `turnNumber`, `promptLength` (characters), `language`, `personaId`, `isRetry` |
@@ -75,6 +75,25 @@ The server adds these columns:
 - `turnNumber` counts each question once. A retry gets the number of the question it asked again. Only saved turns count, so in a chat longer than the saved history (60 turns) the numbers start later.
 - `jokeId` is the app's own id for a written joke, such as `homework.lazy.en`. It shows which topic the scripted ranking matched, never the user's words.
 - `reply_received` may later carry `experimentId`, `experimentAssignment`, `generationStrategy`, `humorStrategy` and `selectedCandidateId`. They appear only when a real value exists; they are never filled with a guess.
+
+## Launch funnel events, worked out from these
+
+The launch plan names eleven events. None is sent as its own event; each is
+counted from the events above by `owner_growth` and `owner_virality`, so no
+fact is stored twice (docs/dashboard-metrics.md, Growth).
+
+| Launch name | Counted as |
+| --- | --- |
+| `landing_view` | `landing_viewed` |
+| `first_message_sent` | a browser's first `message_sent` ever |
+| `first_response_received` | a browser's first `reply_received` ever |
+| `conversation_started` | `conversation_started` |
+| `conversation_5_messages`, `conversation_10_messages` | a chat's `message_sent` with `turnNumber` 5 or 10 |
+| `share_clicked` | `share_clicked` |
+| `share_created` | `share_link_created` |
+| `shared_link_opened` | `landing_viewed` with `page: 'share'` |
+| `referred_user_activated` | a new browser whose first landing carries a `shareId` and that sent a message within 24 hours |
+| `returning_user` | a browser seen on a later UTC day than its first |
 
 ## What comes from the server, not from page events
 
