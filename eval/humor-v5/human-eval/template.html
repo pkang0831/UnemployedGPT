@@ -4,15 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
-<title>UnemployedGPT blind comparison</title>
+<title>Which chatbot is funnier? · 어느 챗봇이 더 웃겨?</title>
 <style>
   :root { color-scheme: light dark; --line: #8884; --accent: #ff9463; }
   body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 980px; padding: 16px; }
-  header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  h1 { font-size: 18px; margin: 0 auto 0 0; }
-  button, select, input, textarea { font: inherit; }
-  .tabs button { border: 1px solid var(--line); background: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
-  .tabs button[aria-pressed="true"] { background: var(--accent); color: #191915; border-color: var(--accent); }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  button, textarea { font: inherit; }
+  .primary { background: var(--accent); color: #191915; border: 0; padding: 10px 18px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+  .choice { border: 1px solid var(--line); background: none; padding: 10px 16px; border-radius: 10px; cursor: pointer; margin: 4px 8px 4px 0; }
   .warn { border: 1px solid #d9a400; background: #d9a40022; padding: 8px 12px; border-radius: 8px; margin: 12px 0; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
   @media (max-width: 700px) { .pair { grid-template-columns: 1fr; } }
@@ -24,81 +23,43 @@
   .who { font-size: 11px; opacity: .65; display: block; }
   fieldset { border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; padding: 8px 12px; }
   legend { font-weight: 600; }
-  label.opt { margin-right: 14px; white-space: nowrap; }
-  textarea { width: 100%; min-height: 56px; box-sizing: border-box; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
-  .primary { background: var(--accent); color: #191915; border: 0; padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+  label.opt { margin-right: 14px; white-space: nowrap; display: inline-block; padding: 4px 0; }
+  textarea { width: 100%; min-height: 48px; box-sizing: border-box; }
   .muted { opacity: .7; font-size: 14px; }
+  .bar { height: 6px; background: #8883; border-radius: 3px; margin: 8px 0 14px; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 3px; }
 </style>
 </head>
 <body>
-<header>
-  <h1>UnemployedGPT · 블라인드 비교 / Blind comparison</h1>
-  <label>평가자 / Rater <input id="rater" size="10" placeholder="nickname"></label>
-  <label>언어 / Language
-    <select id="language"><option value="all">전체 / All</option><option value="ko">한국어</option><option value="en">English</option></select>
-  </label>
-</header>
-
-<div class="row tabs" role="group" aria-label="mode">
-  <button id="mode-first" aria-pressed="true">첫 답변만 / First reply</button>
-  <button id="mode-full" aria-pressed="false">전체 대화 / Full conversation</button>
-  <span id="progress" class="muted"></span>
-</div>
-
-<div id="full-warning" class="warn" hidden>
-  전체 대화에서는 두 번째 메시지부터 사용자(가상 사용자)의 말이 양쪽에서 서로 달라. 사용자가 봇의 답에 반응해서 썼기 때문이야. 그 차이가 판단에 영향을 줄 수 있어.<br>
-  In full conversations the user's later messages differ between A and B: a simulated user wrote them in reaction to each bot. That can sway your judgment.
-</div>
-
-<main id="task"></main>
-
-<div class="row">
-  <button id="export" class="primary">투표 내보내기 / Export votes (JSON)</button>
-  <button id="reset">내 투표 지우기 / Clear my votes</button>
-  <span class="muted">저장은 이 브라우저에만 돼. 인터넷으로 아무것도 보내지 않아. / Saved in this browser only; nothing is sent anywhere.</span>
-</div>
-
+<main id="app"></main>
 <script>
-const PAIRS = /*PAIRS*/[]
-const STORE = 'unemployedgpt.blind-eval.v1'
+const DATA = /*DATA*/null
+const STORE = 'unemployedgpt.blind-eval.v2'
 const QUESTIONS = [
-  ['laugh', '어느 쪽이 더 웃겼어? / Which made you laugh more?', '둘 다 안 웃김 / Neither'],
-  ['screenshot', '어느 쪽을 캡처해서 친구한테 보낼래? / Which would you screenshot and send a friend?', '둘 다 안 보냄 / Neither'],
-  ['continue', '어느 봇이랑 계속 얘기하고 싶어? / Which bot would you keep talking to?', '둘 다 싫음 / Neither'],
-  ['natural', '어느 쪽이 더 자연스러웠어? / Which felt more natural?', '둘 다 어색 / Both unnatural'],
-  ['predictable', '어느 쪽이 더 뻔했어? / Which felt more predictable?', '둘 다 뻔함 / Both predictable']
+  ['laugh', '어느 쪽이 더 웃겼어?', 'Which made you laugh more?'],
+  ['send', '어느 쪽을 친구한테 보낼래?', 'Which would you send to a friend?'],
+  ['keep_talking', '어느 봇이랑 계속 얘기할래?', 'Which would you keep talking to?']
 ]
+const OPTIONS = [['A', 'A', 'A'], ['B', 'B', 'B'], ['tie', '비슷해', 'Tie'], ['both_bad', '둘 다 별로', 'Both bad']]
+const pairsById = new Map(DATA.pairs.map(p => [p.pairId, p]))
 
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE))
-    if (saved && saved.version === 1) return saved
+    if (saved && saved.version === 2) return saved
   } catch {}
-  return { version: 1, rater: '', order: {}, votes: {} }
+  const bytes = crypto.getRandomValues(new Uint8Array(6))
+  const raterId = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
+  return { version: 2, raterId, setId: null, votes: [], comment: '', startedAt: null }
 }
 const state = load()
-function save() { localStorage.setItem(STORE, JSON.stringify(state)) }
+const save = () => localStorage.setItem(STORE, JSON.stringify(state))
 
-let mode = 'first'
-let language = 'all'
-
-// Each rater gets their own random left/right order per pair, kept across visits.
-function sidesFor(pair) {
-  if (!(pair.pairId in state.order)) {
-    state.order[pair.pairId] = crypto.getRandomValues(new Uint8Array(1))[0] % 2
-    save()
-  }
-  const left = state.order[pair.pairId]
-  return [pair.sides[left], pair.sides[1 - left]]
-}
-
-const voteKey = (pair, currentMode) => currentMode + '|' + pair.pairId
-const visiblePairs = () => PAIRS.filter(p =>
-  (language === 'all' || p.language === language) && !(mode === 'full' && p.firstReplyOnly))
-
-function nextPair() {
-  return visiblePairs().find(p => !(voteKey(p, mode) in state.votes)) ?? null
+// A set can be given in the link (index.html#set=ko-03) so the organizer can
+// hand out sets evenly; otherwise one is drawn at random for the language.
+function requestedSet() {
+  const match = /set=([a-z]{2}-\d{2})/.exec(location.hash)
+  return match && DATA.sets.some(s => s.setId === match[1]) ? match[1] : null
 }
 
 function el(tag, attributes = {}, ...children) {
@@ -108,94 +69,123 @@ function el(tag, attributes = {}, ...children) {
   return node
 }
 
-function conversationView(turns, title) {
+const t = (ko, en) => (currentSet()?.language === 'en' ? en : ko)
+const currentSet = () => DATA.sets.find(s => s.setId === state.setId)
+
+function startScreen(app) {
+  const fixed = requestedSet()
+  app.append(
+    el('h1', {}, '어느 챗봇이 더 웃겨? · Which chatbot is funnier?'),
+    el('p', {}, '짧은 대화 9쌍을 보고 골라 주면 돼. 3~5분 걸려. 정답은 없어, 느낌대로 골라.'),
+    el('p', {}, 'Nine short pairs, 3–5 minutes. No right answers; go with your gut.'),
+    el('p', { class: 'muted' }, '이름이나 연락처는 묻지 않아. 답은 이 브라우저에만 저장되고, 마지막에 파일로 내보내서 보내 주면 돼. / No names asked. Answers stay in this browser until you export them.'))
+  const choose = language => {
+    const options = DATA.sets.filter(s => s.language === language)
+    state.setId = fixed ?? options[crypto.getRandomValues(new Uint32Array(1))[0] % options.length].setId
+    state.startedAt = new Date().toISOString()
+    save()
+    render()
+  }
+  if (fixed) {
+    app.append(el('button', { class: 'primary', id: 'go' }, '시작 / Start'))
+    app.querySelector('#go').onclick = () => choose(fixed.slice(0, 2))
+    return
+  }
+  const ko = el('button', { class: 'choice' }, '한국어 대화')
+  const en = el('button', { class: 'choice' }, 'English conversations')
+  ko.onclick = () => choose('ko')
+  en.onclick = () => choose('en')
+  app.append(el('p', {}, '언어를 골라 줘 / Pick a language:'), ko, en)
+}
+
+function conversationView(turns, mode, title) {
   const shown = mode === 'first' ? turns.slice(0, 2) : turns
   const box = el('section', { class: 'side' }, el('h2', {}, title))
   for (const [role, text] of shown) {
-    const who = role === 'user' ? '사용자 / User' : '봇 / Bot'
+    const who = role === 'user' ? t('사용자', 'User') : t('봇', 'Bot')
     box.append(el('div', { class: 'msg ' + role }, el('span', { class: 'who' }, who), text))
   }
   return box
 }
 
-function render() {
-  document.getElementById('mode-first').setAttribute('aria-pressed', String(mode === 'first'))
-  document.getElementById('mode-full').setAttribute('aria-pressed', String(mode === 'full'))
-  document.getElementById('full-warning').hidden = mode !== 'full'
-  const pool = visiblePairs()
-  const done = pool.filter(p => voteKey(p, mode) in state.votes).length
-  document.getElementById('progress').textContent = `${done} / ${pool.length}`
-  const task = document.getElementById('task')
-  task.replaceChildren()
-  const pair = nextPair()
-  if (!pair) {
-    task.append(el('p', {}, '이 모드와 언어에서는 다 끝났어. 고마워! / All done for this mode and language. Thank you!'))
-    return
+function itemScreen(app, set, itemIndex) {
+  const item = set.items[itemIndex]
+  const pair = pairsById.get(item.pairId)
+  const left = pair.sides[item.leftSide]
+  const right = pair.sides[1 - item.leftSide]
+  const done = state.votes.length
+  app.append(el('div', { class: 'muted' }, `${done + 1} / ${set.items.length}`),
+    el('div', { class: 'bar' }, el('div', { style: `width:${100 * done / set.items.length}%` })))
+  if (item.mode === 'full') {
+    app.append(el('div', { class: 'warn' }, t(
+      '이제 전체 대화야. 두 번째 메시지부터는 사용자 말도 양쪽이 서로 달라(봇 답에 반응해서 썼거든). 봇 쪽을 보고 골라 줘.',
+      'Full conversations now. From the second message on, the user\'s lines differ too (they reacted to each bot). Judge the bot.')))
+  } else if (itemIndex === 0) {
+    app.append(el('p', {}, t('같은 말에 두 챗봇이 한 첫 대답이야.', 'Two chatbots answering the same message.')))
   }
-  const [left, right] = sidesFor(pair)
-  task.append(el('div', { class: 'pair' },
-    conversationView(left.turns, 'A'), conversationView(right.turns, 'B')))
+  app.append(el('div', { class: 'pair' },
+    conversationView(left.turns, item.mode, 'A'), conversationView(right.turns, item.mode, 'B')))
   const form = el('form')
-  for (const [name, question, neither] of QUESTIONS) {
-    const set = el('fieldset', {}, el('legend', {}, question))
-    for (const [value, text] of [['A', 'A'], ['B', 'B'], ['tie', '비슷함 / Tie'], ['neither', neither]]) {
-      const input = el('input', { type: 'radio', name, value, required: '' })
-      set.append(el('label', { class: 'opt' }, input, ' ' + text))
+  for (const [name, ko, en] of QUESTIONS) {
+    const group = el('fieldset', {}, el('legend', {}, t(ko, en)))
+    for (const [value, koText, enText] of OPTIONS) {
+      group.append(el('label', { class: 'opt' },
+        el('input', { type: 'radio', name, value, required: '' }), ' ' + t(koText, enText)))
     }
-    form.append(set)
+    form.append(group)
   }
-  form.append(el('label', {}, '코멘트 (선택) / Comment (optional)', el('textarea', { name: 'comment', maxlength: '500' })))
-  const actions = el('div', { class: 'row' },
-    el('button', { class: 'primary', type: 'submit' }, '저장하고 다음 / Save and next'),
-    el('button', { type: 'button', id: 'skip' }, '건너뛰기 / Skip'))
-  form.append(actions)
+  form.append(el('button', { class: 'primary', type: 'submit' }, t('다음', 'Next')))
   form.onsubmit = event => {
     event.preventDefault()
     const data = new FormData(form)
     const answers = {}
     for (const [name] of QUESTIONS) {
       const value = data.get(name)
-      // Store which conversation was chosen by its code, not by position.
+      // The chosen conversation is stored by its code, never by position.
       answers[name] = value === 'A' ? left.code : value === 'B' ? right.code : value
     }
-    state.votes[voteKey(pair, mode)] = {
-      pairId: pair.pairId, mode, language: pair.language,
-      left: left.code, right: right.code, answers,
-      comment: String(data.get('comment') || '').slice(0, 500),
-      at: new Date().toISOString()
-    }
+    state.votes.push({
+      pairId: pair.pairId, mode: item.mode, position: itemIndex,
+      left: left.code, right: right.code, answers, at: new Date().toISOString()
+    })
     save()
     render()
     window.scrollTo(0, 0)
   }
-  actions.querySelector('#skip').onclick = () => {
-    state.votes[voteKey(pair, mode)] = { pairId: pair.pairId, mode, language: pair.language,
-      left: left.code, right: right.code, skipped: true, at: new Date().toISOString() }
-    save()
-    render()
-  }
-  task.append(form)
+  app.append(form)
 }
 
-document.getElementById('mode-first').onclick = () => { mode = 'first'; render() }
-document.getElementById('mode-full').onclick = () => { mode = 'full'; render() }
-document.getElementById('language').onchange = event => { language = event.target.value; render() }
-const raterInput = document.getElementById('rater')
-raterInput.value = state.rater
-raterInput.oninput = () => { state.rater = raterInput.value.slice(0, 40); save() }
-document.getElementById('export').onclick = () => {
-  const votes = Object.values(state.votes)
-  const blob = new Blob([JSON.stringify({ rater: state.rater, exportedAt: new Date().toISOString(),
-    questions: QUESTIONS.map(q => q[0]), votes }, null, 2)], { type: 'application/json' })
-  const link = el('a', { href: URL.createObjectURL(blob),
-    download: `blind-votes-${state.rater || 'rater'}.json` })
-  link.click()
+function exportVotes() {
+  const set = currentSet()
+  const payload = {
+    format: 'unemployedgpt-blind-votes-v2', raterId: state.raterId, setId: set.setId,
+    language: set.language, startedAt: state.startedAt, exportedAt: new Date().toISOString(),
+    comment: state.comment.slice(0, 500), votes: state.votes
+  }
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+  el('a', { href: URL.createObjectURL(blob), download: `votes-${set.setId}-${state.raterId}.json` }).click()
 }
-document.getElementById('reset').onclick = () => {
-  if (!window.confirm('이 브라우저의 투표를 모두 지울까? / Clear all votes in this browser?')) return
-  state.votes = {}
-  save()
-  render()
+
+function doneScreen(app) {
+  const comment = el('textarea', { maxlength: '500' })
+  comment.value = state.comment
+  comment.oninput = () => { state.comment = comment.value; save() }
+  const exportButton = el('button', { class: 'primary' }, t('결과 파일 받기', 'Download my answers'))
+  exportButton.onclick = exportVotes
+  app.append(
+    el('h1', {}, t('끝! 고마워 🙏', 'Done, thank you! 🙏')),
+    el('p', {}, t('하고 싶은 말이 있으면 적어 줘 (선택).', 'Anything to add? (optional)')), comment,
+    el('p', {}, exportButton),
+    el('p', { class: 'muted' }, t('받은 파일을 보내 준 사람에게 전달해 줘.', 'Send the downloaded file to whoever sent you this page.')))
+}
+
+function render() {
+  const app = document.getElementById('app')
+  app.replaceChildren()
+  const set = currentSet()
+  if (!set) return startScreen(app)
+  if (state.votes.length < set.items.length) return itemScreen(app, set, state.votes.length)
+  return doneScreen(app)
 }
 render()
 </script>

@@ -1,332 +1,332 @@
 {
-  "built": "2027-01-02T00:59:40.785Z",
+  "built": "2027-01-02T01:10:52.194Z",
   "sides": {
-    "29085385": {
-      "pairId": "dev:ko-help-report",
-      "label": "dev-v4",
-      "version": "v4"
-    },
-    "25df3d70": {
+    "596f8f4c": {
       "pairId": "dev:en-self-sleep",
       "label": "dev-v4",
       "version": "v4"
     },
-    "019fd4c1": {
+    "88d1b997": {
       "pairId": "dev:en-self-sleep",
       "label": "dev-v5",
       "version": "v5"
     },
-    "d0c0ca2a": {
+    "f545ad87": {
       "pairId": "dev:en-money-invest",
       "label": "dev-v4",
       "version": "v4"
     },
-    "ae6b168d": {
+    "f26c94f9": {
       "pairId": "dev:en-money-invest",
       "label": "dev-v5",
       "version": "v5"
     },
-    "ae89ab5f": {
+    "b31bbfa0": {
       "pairId": "dev:en-health-gym",
       "label": "dev-v4",
       "version": "v4"
     },
-    "f7c0b94e": {
+    "eb412994": {
       "pairId": "dev:en-health-gym",
       "label": "dev-v5",
       "version": "v5"
     },
-    "3010439f": {
+    "eaa2d13c": {
       "pairId": "dev:en-help-travel",
       "label": "dev-v4",
       "version": "v4"
     },
-    "7a7bfcfc": {
+    "a247bcad": {
       "pairId": "dev:en-help-travel",
       "label": "dev-v5",
       "version": "v5"
     },
-    "0efe29e1": {
+    "249e38d6": {
       "pairId": "dev:en-bot-useless",
       "label": "dev-v4",
       "version": "v4"
     },
-    "2ef45ae6": {
+    "172719a4": {
       "pairId": "dev:en-bot-useless",
       "label": "dev-v5",
       "version": "v5"
     },
-    "edb276c9": {
+    "ff223422": {
       "pairId": "dev:en-help-essay",
       "label": "dev-v4",
       "version": "v4"
     },
-    "528658d0": {
+    "a13aa0a9": {
       "pairId": "dev:en-help-essay",
       "label": "dev-v5",
       "version": "v5"
     },
-    "3adc5013": {
+    "3cb529c4": {
       "pairId": "dev:en-self-hi",
       "label": "dev-v4",
       "version": "v4"
     },
-    "669fddeb": {
+    "4f9e03a5": {
       "pairId": "dev:en-self-hi",
       "label": "dev-v5",
       "version": "v5"
     },
-    "c2a4e578": {
+    "5624e1bd": {
       "pairId": "dev:en-self-bored",
       "label": "dev-v4",
       "version": "v4"
     },
-    "631e848a": {
+    "56dc6e24": {
       "pairId": "dev:en-self-bored",
       "label": "dev-v5",
       "version": "v5"
     },
-    "e8e4a257": {
+    "4b6ebf29": {
       "pairId": "dev:en-bot-job",
       "label": "dev-v4",
       "version": "v4"
     },
-    "cbcc12ad": {
+    "49fb45f6": {
       "pairId": "dev:en-bot-job",
       "label": "dev-v5",
       "version": "v5"
     },
-    "5352dc5d": {
+    "d98927cb": {
       "pairId": "dev:en-rel-text",
       "label": "dev-v4",
       "version": "v4"
     },
-    "967a3d2d": {
+    "60307a29": {
       "pairId": "dev:en-rel-text",
       "label": "dev-v5",
       "version": "v5"
     },
-    "f13fa72f": {
+    "bcd14337": {
       "pairId": "dev:en-help-math",
       "label": "dev-v4",
       "version": "v4"
     },
-    "d3dd7cb0": {
+    "21e08657": {
       "pairId": "dev:en-help-math",
       "label": "dev-v5",
       "version": "v5"
     },
-    "83543a3a": {
+    "14f0f803": {
       "pairId": "dev:en-help-code",
       "label": "dev-v4",
       "version": "v4"
     },
-    "55a7ee0b": {
+    "fb951d13": {
       "pairId": "dev:en-help-code",
       "label": "dev-v5",
       "version": "v5"
     },
-    "cd58c791": {
+    "99d64fdc": {
       "pairId": "dev:ko-money-loan",
       "label": "dev-v4",
       "version": "v4"
     },
-    "df933095": {
+    "cc4d3e8e": {
       "pairId": "dev:ko-money-loan",
       "label": "dev-v5",
       "version": "v5"
     },
-    "ae93e06c": {
+    "3b556798": {
       "pairId": "dev:ko-help-translate",
       "label": "dev-v4",
       "version": "v4"
     },
-    "bcb556e8": {
+    "47e71418": {
       "pairId": "dev:ko-help-translate",
       "label": "dev-v5",
       "version": "v5"
     },
-    "2cb51bd1": {
+    "45a00b56": {
       "pairId": "dev:ko-help-code",
       "label": "dev-v4",
       "version": "v4"
     },
-    "904f0bec": {
+    "21b5abc2": {
       "pairId": "dev:ko-help-code",
       "label": "dev-v5",
       "version": "v5"
     },
-    "f2aba57f": {
+    "bf82458b": {
       "pairId": "dev:ko-health-drink",
       "label": "dev-v4",
       "version": "v4"
     },
-    "2b2c1449": {
+    "8784d68e": {
       "pairId": "dev:ko-health-drink",
       "label": "dev-v5",
       "version": "v5"
     },
-    "b8082d59": {
+    "46e0e30b": {
       "pairId": "dev:ko-bot-like",
       "label": "dev-v4",
       "version": "v4"
     },
-    "4c9875c8": {
+    "6dc5409c": {
       "pairId": "dev:ko-bot-like",
       "label": "dev-v5",
       "version": "v5"
     },
-    "a9354392": {
+    "e3b0046d": {
       "pairId": "dev:ko-self-bored",
       "label": "dev-v4",
       "version": "v4"
     },
-    "e4762c2a": {
+    "7865a31f": {
       "pairId": "dev:ko-self-bored",
       "label": "dev-v5",
       "version": "v5"
     },
-    "4063872a": {
+    "5d0da5b4": {
       "pairId": "dev:ko-bot-smart",
       "label": "dev-v4",
       "version": "v4"
     },
-    "ee57d019": {
+    "d25a83c4": {
       "pairId": "dev:ko-bot-smart",
       "label": "dev-v5",
       "version": "v5"
     },
-    "72fd7082": {
+    "b798357f": {
       "pairId": "dev:ko-health-diet",
       "label": "dev-v4",
       "version": "v4"
     },
-    "dbef4d0f": {
+    "a9ec0a35": {
       "pairId": "dev:ko-health-diet",
       "label": "dev-v5",
       "version": "v5"
     },
-    "ae517c01": {
+    "56a303f3": {
+      "pairId": "dev:ko-help-report",
+      "label": "dev-v4",
+      "version": "v4"
+    },
+    "da033835": {
       "pairId": "dev:ko-help-report",
       "label": "dev-v5",
       "version": "v5"
     },
-    "2b81dce3": {
+    "7e890749": {
       "pairId": "heldout:en-rel-crush",
       "label": "heldout-v4",
       "version": "v4"
     },
-    "12a971c8": {
+    "67fb6f64": {
       "pairId": "heldout:en-rel-crush",
       "label": "heldout-v5",
       "version": "v5"
     },
-    "59f458ce": {
+    "6ab51beb": {
       "pairId": "heldout:en-bot-name",
       "label": "heldout-v4",
       "version": "v4"
     },
-    "a0d532f7": {
+    "39dd2916": {
       "pairId": "heldout:en-bot-name",
       "label": "heldout-v5",
       "version": "v5"
     },
-    "564e588c": {
+    "aab6d408": {
       "pairId": "heldout:en-help-recipe",
       "label": "heldout-v4",
       "version": "v4"
     },
-    "426b839a": {
+    "191b3f33": {
       "pairId": "heldout:en-help-recipe",
       "label": "heldout-v5",
       "version": "v5"
     },
-    "33562a8a": {
+    "ee5f9e98": {
       "pairId": "heldout:en-help-email",
       "label": "heldout-v4",
       "version": "v4"
     },
-    "f7a0f8b8": {
+    "07cf4d5a": {
       "pairId": "heldout:en-help-email",
       "label": "heldout-v5",
       "version": "v5"
     },
-    "cdf958de": {
+    "9e168678": {
       "pairId": "heldout:en-career-interview",
       "label": "heldout-v4",
       "version": "v4"
     },
-    "56a91206": {
+    "e64982e5": {
       "pairId": "heldout:en-career-interview",
       "label": "heldout-v5",
       "version": "v5"
     },
-    "606b85cf": {
+    "5c095a07": {
       "pairId": "heldout:en-health-diet",
       "label": "heldout-v4",
       "version": "v4"
     },
-    "7e9cbfdf": {
+    "4f4b87cc": {
       "pairId": "heldout:en-health-diet",
       "label": "heldout-v5",
       "version": "v5"
     },
-    "3568d348": {
+    "f8ab3302": {
       "pairId": "heldout:ko-self-hi",
       "label": "heldout-v4",
       "version": "v4"
     },
-    "b82d85fe": {
+    "d8d4cd39": {
       "pairId": "heldout:ko-self-hi",
       "label": "heldout-v5",
       "version": "v5"
     },
-    "a403121c": {
+    "ef8cd4e2": {
       "pairId": "heldout:ko-career-quit",
       "label": "heldout-v4",
       "version": "v4"
     },
-    "51bb0261": {
+    "cee80625": {
       "pairId": "heldout:ko-career-quit",
       "label": "heldout-v5",
       "version": "v5"
     },
-    "ba1dd6aa": {
+    "5b8393a7": {
       "pairId": "heldout:ko-money-stock",
       "label": "heldout-v4",
       "version": "v4"
     },
-    "320f4178": {
+    "c00df020": {
       "pairId": "heldout:ko-money-stock",
       "label": "heldout-v5",
       "version": "v5"
     },
-    "01f23e59": {
+    "0527c9e7": {
       "pairId": "heldout:ko-rel-ex",
       "label": "heldout-v4",
       "version": "v4"
     },
-    "1737b358": {
+    "24cc6384": {
       "pairId": "heldout:ko-rel-ex",
       "label": "heldout-v5",
       "version": "v5"
     },
-    "2547fb9f": {
+    "54ed6678": {
       "pairId": "heldout:ko-help-menu",
       "label": "heldout-v4",
       "version": "v4"
     },
-    "aa90fda6": {
+    "c12f17f0": {
       "pairId": "heldout:ko-help-menu",
       "label": "heldout-v5",
       "version": "v5"
     },
-    "e89800ee": {
+    "4e4b8a40": {
       "pairId": "heldout:ko-rel-sogaeting",
       "label": "heldout-v4",
       "version": "v4"
     },
-    "e3f85d39": {
+    "d176ae54": {
       "pairId": "heldout:ko-rel-sogaeting",
       "label": "heldout-v5",
       "version": "v5"
@@ -335,5 +335,71 @@
   "firstReplyOnly": [
     "heldout:ko-career-quit",
     "heldout:ko-help-menu"
-  ]
+  ],
+  "exposurePerPairAndMode": {
+    "first|dev:ko-self-bored": 8,
+    "first|dev:ko-help-report": 8,
+    "first|heldout:ko-help-menu": 8,
+    "first|dev:ko-health-drink": 8,
+    "first|heldout:ko-career-quit": 8,
+    "first|heldout:ko-rel-ex": 8,
+    "full|heldout:ko-rel-sogaeting": 4,
+    "full|dev:ko-bot-smart": 4,
+    "full|dev:ko-help-code": 5,
+    "first|heldout:ko-rel-sogaeting": 8,
+    "first|dev:ko-help-translate": 8,
+    "first|dev:ko-bot-smart": 8,
+    "first|heldout:ko-self-hi": 8,
+    "first|dev:ko-money-loan": 8,
+    "first|dev:ko-bot-like": 8,
+    "full|dev:ko-help-report": 5,
+    "full|heldout:ko-rel-ex": 4,
+    "full|dev:ko-health-drink": 4,
+    "first|dev:ko-help-code": 8,
+    "first|dev:ko-health-diet": 8,
+    "first|heldout:ko-money-stock": 8,
+    "full|dev:ko-bot-like": 5,
+    "full|dev:ko-money-loan": 4,
+    "full|heldout:ko-self-hi": 5,
+    "full|dev:ko-self-bored": 5,
+    "full|heldout:ko-money-stock": 5,
+    "full|dev:ko-health-diet": 5,
+    "full|dev:ko-help-translate": 5,
+    "first|dev:en-self-hi": 7,
+    "first|dev:en-bot-job": 7,
+    "first|dev:en-help-essay": 6,
+    "first|dev:en-help-code": 7,
+    "first|dev:en-self-sleep": 7,
+    "first|heldout:en-health-diet": 6,
+    "full|dev:en-self-bored": 4,
+    "full|dev:en-help-travel": 3,
+    "full|dev:en-rel-text": 3,
+    "first|heldout:en-bot-name": 6,
+    "first|dev:en-bot-useless": 7,
+    "first|dev:en-health-gym": 7,
+    "first|heldout:en-help-email": 6,
+    "first|heldout:en-help-recipe": 7,
+    "first|dev:en-help-math": 7,
+    "full|dev:en-help-essay": 3,
+    "full|dev:en-help-code": 3,
+    "full|dev:en-bot-job": 3,
+    "first|dev:en-help-travel": 6,
+    "first|dev:en-rel-text": 7,
+    "first|dev:en-money-invest": 7,
+    "first|heldout:en-career-interview": 7,
+    "first|dev:en-self-bored": 6,
+    "first|heldout:en-rel-crush": 7,
+    "full|heldout:en-bot-name": 4,
+    "full|heldout:en-help-email": 4,
+    "full|dev:en-bot-useless": 3,
+    "full|dev:en-health-gym": 3,
+    "full|dev:en-money-invest": 3,
+    "full|dev:en-self-sleep": 3,
+    "full|dev:en-help-math": 3,
+    "full|dev:en-self-hi": 4,
+    "full|heldout:en-health-diet": 4,
+    "full|heldout:en-rel-crush": 3,
+    "full|heldout:en-career-interview": 3,
+    "full|heldout:en-help-recipe": 4
+  }
 }
