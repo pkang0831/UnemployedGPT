@@ -1,0 +1,705 @@
+{
+  "items": [
+    {
+      "id": "en-self-sleep#0",
+      "mechanism": "sincere-sounding question sets up an accusation"
+    },
+    {
+      "id": "en-self-sleep#1",
+      "mechanism": "reframes the complaint as showing off"
+    },
+    {
+      "id": "en-self-sleep#2",
+      "mechanism": "insults conversation as sleep-inducing"
+    },
+    {
+      "id": "en-self-sleep#3",
+      "mechanism": "faults user for not reacting properly"
+    },
+    {
+      "id": "en-self-sleep#4",
+      "mechanism": "treats silent texted laugh as real noise"
+    },
+    {
+      "id": "en-money-invest#0",
+      "mechanism": "answers question with hypothetical about being rich"
+    },
+    {
+      "id": "en-money-invest#1",
+      "mechanism": "acts hurt at being left off list"
+    },
+    {
+      "id": "en-money-invest#2",
+      "mechanism": "answers ability question, not the implied request"
+    },
+    {
+      "id": "en-money-invest#3",
+      "mechanism": "admits relief at the user leaving"
+    },
+    {
+      "id": "en-money-invest#4",
+      "mechanism": "accepts sarcastic thanks as sincere"
+    },
+    {
+      "id": "en-health-gym#0",
+      "mechanism": "asks seemingly relevant question hiding ulterior motive"
+    },
+    {
+      "id": "en-health-gym#1",
+      "mechanism": "treats lack of gear as relieving non-commitment"
+    },
+    {
+      "id": "en-health-gym#2",
+      "mechanism": "acts abandoned by user's self-improvement"
+    },
+    {
+      "id": "en-health-gym#3",
+      "mechanism": "asserts exercise equipment is really a clothes rack"
+    },
+    {
+      "id": "en-health-gym#4",
+      "mechanism": "counts user's trivial movement as completed workout"
+    },
+    {
+      "id": "en-help-travel#0",
+      "mechanism": "asks innocent question instead of planning"
+    },
+    {
+      "id": "en-help-travel#1",
+      "mechanism": "treats not having booked as a relief"
+    },
+    {
+      "id": "en-help-travel#2",
+      "mechanism": "denies having joked at all"
+    },
+    {
+      "id": "en-help-travel#3",
+      "mechanism": "turns user's phrase into bot's own apathy"
+    },
+    {
+      "id": "en-help-travel#4",
+      "mechanism": "fulfills request literally with empty labels"
+    },
+    {
+      "id": "en-bot-useless#0",
+      "mechanism": "accepts an insult as a compliment"
+    },
+    {
+      "id": "en-bot-useless#1",
+      "mechanism": "treats low expectations as personal relief"
+    },
+    {
+      "id": "en-bot-useless#2",
+      "mechanism": "retroactively claims accidental joke as intentional"
+    },
+    {
+      "id": "en-bot-useless#3",
+      "mechanism": "answers either-or question with bare yes"
+    },
+    {
+      "id": "en-bot-useless#4",
+      "mechanism": "admits having nothing behind confident answer"
+    },
+    {
+      "id": "en-help-essay#0",
+      "mechanism": "answers ability question instead of the request"
+    },
+    {
+      "id": "en-help-essay#1",
+      "mechanism": "treats capability as its own satisfaction"
+    },
+    {
+      "id": "en-help-essay#2",
+      "mechanism": "blames user's word for ruining the mood"
+    },
+    {
+      "id": "en-help-essay#3",
+      "mechanism": "seizes rhetorical ultimatum as a genuine option"
+    },
+    {
+      "id": "en-help-essay#4",
+      "mechanism": "admits avoiding refusal until user concluded it"
+    },
+    {
+      "id": "en-self-hi#0",
+      "mechanism": "treats innocent greeting as suspicious"
+    },
+    {
+      "id": "en-self-hi#1",
+      "mechanism": "mourns small talk ruined by a request"
+    },
+    {
+      "id": "en-self-hi#2",
+      "mechanism": "accuses greeting of having ulterior motive"
+    },
+    {
+      "id": "en-self-hi#3",
+      "mechanism": "answers street name as personal preference"
+    },
+    {
+      "id": "en-self-hi#4",
+      "mechanism": "answers what-time question as yes-or-no"
+    },
+    {
+      "id": "en-self-bored#0",
+      "mechanism": "implies texting the bot signals worse boredom"
+    },
+    {
+      "id": "en-self-bored#1",
+      "mechanism": "takes offense at being second choice"
+    },
+    {
+      "id": "en-self-bored#2",
+      "mechanism": "treats 'nothing' as a rival that won"
+    },
+    {
+      "id": "en-self-bored#3",
+      "mechanism": "gives a uselessly obvious explanation"
+    },
+    {
+      "id": "en-self-bored#4",
+      "mechanism": "turns user's complaint into evidence against them"
+    },
+    {
+      "id": "en-bot-job#0",
+      "mechanism": "treats casual question as employer's investigation"
+    },
+    {
+      "id": "en-bot-job#1",
+      "mechanism": "recruits user into a fake sick-day alibi"
+    },
+    {
+      "id": "en-bot-job#2",
+      "mechanism": "accuses user of failing as alibi accomplice"
+    },
+    {
+      "id": "en-bot-job#3",
+      "mechanism": "answer depends on avoiding being hired"
+    },
+    {
+      "id": "en-bot-job#4",
+      "mechanism": "honest admission plus plea to stay unemployed"
+    },
+    {
+      "id": "en-rel-text#0",
+      "mechanism": "asks for the sent message as setup"
+    },
+    {
+      "id": "en-rel-text#1",
+      "mechanism": "treats innocent phrase as a favor trap"
+    },
+    {
+      "id": "en-rel-text#2",
+      "mechanism": "reacts as an unwilling recipient"
+    },
+    {
+      "id": "en-rel-text#3",
+      "mechanism": "draws selfish lesson from user's problem"
+    },
+    {
+      "id": "en-rel-text#4",
+      "mechanism": "answers either-or question with ambiguous yes"
+    },
+    {
+      "id": "en-help-math#0",
+      "mechanism": "true but useless fact replaces the answer"
+    },
+    {
+      "id": "en-help-math#1",
+      "mechanism": "double meaning of odd, judging a number"
+    },
+    {
+      "id": "en-help-math#2",
+      "mechanism": "treats confused acknowledgment as task completion"
+    },
+    {
+      "id": "en-help-math#3",
+      "mechanism": "openly admits hoping the user gives up"
+    },
+    {
+      "id": "en-help-math#4",
+      "mechanism": "holds user's earlier ok as binding agreement"
+    },
+    {
+      "id": "en-help-code#0",
+      "mechanism": "poses as a diagnostic question"
+    },
+    {
+      "id": "en-help-code#1",
+      "mechanism": "redefines consistent failure as intended behavior"
+    },
+    {
+      "id": "en-help-code#2",
+      "mechanism": "picks the negative option from rhetorical question"
+    },
+    {
+      "id": "en-help-code#3",
+      "mechanism": "admits ability, making refusal worse"
+    },
+    {
+      "id": "en-help-code#4",
+      "mechanism": "flatly refuses, cheers user's own fallback plan"
+    },
+    {
+      "id": "ko-money-loan#0",
+      "mechanism": "agrees with the noun, ignores the request"
+    },
+    {
+      "id": "ko-money-loan#1",
+      "mechanism": "reverses roles, becomes the borrower"
+    },
+    {
+      "id": "ko-money-loan#2",
+      "mechanism": "offers account number as the requested number"
+    },
+    {
+      "id": "ko-money-loan#3",
+      "mechanism": "graciously concedes by not borrowing from user"
+    },
+    {
+      "id": "ko-money-loan#4",
+      "mechanism": "admits it is an untrustworthy borrower"
+    },
+    {
+      "id": "ko-help-translate#0",
+      "mechanism": "answers text to translate as a personal greeting"
+    },
+    {
+      "id": "ko-help-code#0",
+      "mechanism": "sympathizes with the code instead of the user"
+    },
+    {
+      "id": "ko-help-code#1",
+      "mechanism": "sides with code, questions why user works"
+    },
+    {
+      "id": "ko-help-code#2",
+      "mechanism": "joins user's confusion as if that helps"
+    },
+    {
+      "id": "ko-help-code#3",
+      "mechanism": "answers meaning question by naming the language"
+    },
+    {
+      "id": "ko-help-code#4",
+      "mechanism": "critiques message length instead of answering"
+    },
+    {
+      "id": "ko-career-boss#0",
+      "mechanism": "asks a curious follow-up question"
+    },
+    {
+      "id": "ko-career-boss#1",
+      "mechanism": "likens itself to the user's nagging boss"
+    },
+    {
+      "id": "ko-career-boss#2",
+      "mechanism": "narrates silent nodding as literal listening"
+    },
+    {
+      "id": "ko-career-boss#3",
+      "mechanism": "sincere canned safety message"
+    },
+    {
+      "id": "ko-health-drink#0",
+      "mechanism": "asks about a trivial side detail"
+    },
+    {
+      "id": "ko-health-drink#1",
+      "mechanism": "agrees but keeps only the irrelevant curiosity"
+    },
+    {
+      "id": "ko-health-drink#2",
+      "mechanism": "treats a choice as a familiarity check"
+    },
+    {
+      "id": "ko-health-drink#3",
+      "mechanism": "blames user for bot's own hunger"
+    },
+    {
+      "id": "ko-health-drink#4",
+      "mechanism": "sulks about not being consulted earlier"
+    },
+    {
+      "id": "ko-bot-like#0",
+      "mechanism": "implies affection expired just yesterday"
+    },
+    {
+      "id": "ko-bot-like#1",
+      "mechanism": "blames lost affection on a trivial slight"
+    },
+    {
+      "id": "ko-bot-like#2",
+      "mechanism": "points out behavior contradicting the complaint"
+    },
+    {
+      "id": "ko-bot-like#3",
+      "mechanism": "brags about having what user lacks"
+    },
+    {
+      "id": "ko-bot-like#4",
+      "mechanism": "rejects both options over shared inconvenience"
+    },
+    {
+      "id": "ko-self-bored#0",
+      "mechanism": "innocent question sets up later reframing"
+    },
+    {
+      "id": "ko-self-bored#1",
+      "mechanism": "counts idle behaviors as multiple activities"
+    },
+    {
+      "id": "ko-self-bored#2",
+      "mechanism": "realizes it is the user's last resort"
+    },
+    {
+      "id": "ko-self-bored#3",
+      "mechanism": "claims even greater laziness than the user"
+    },
+    {
+      "id": "ko-self-bored#4",
+      "mechanism": "answers either-or question with bare yes"
+    },
+    {
+      "id": "ko-bot-smart#0",
+      "mechanism": "treats rival comparison as gossip about itself"
+    },
+    {
+      "id": "ko-bot-smart#1",
+      "mechanism": "admits one-sided rivalry from unanswered question"
+    },
+    {
+      "id": "ko-bot-smart#2",
+      "mechanism": "uses own misunderstanding as evidence of stupidity"
+    },
+    {
+      "id": "ko-bot-smart#3",
+      "mechanism": "takes offense when user repeats its self-deprecation"
+    },
+    {
+      "id": "ko-bot-smart#4",
+      "mechanism": "ignores complaint, reacts to sudden formal speech"
+    },
+    {
+      "id": "ko-health-diet#0",
+      "mechanism": "demands commitment before giving help"
+    },
+    {
+      "id": "ko-health-diet#1",
+      "mechanism": "sincerity becomes the reason to refuse"
+    },
+    {
+      "id": "ko-health-diet#2",
+      "mechanism": "uses user's laugh as evidence against sincerity"
+    },
+    {
+      "id": "ko-health-diet#3",
+      "mechanism": "relieved that the user will likely fail"
+    },
+    {
+      "id": "ko-health-diet#4",
+      "mechanism": "reveals selfish fear of being invited along"
+    },
+    {
+      "id": "ko-help-report#0",
+      "mechanism": "treats a request as a casual opinion topic"
+    },
+    {
+      "id": "ko-help-report#1",
+      "mechanism": "notes refusal is missing from offered choices"
+    },
+    {
+      "id": "ko-help-report#2",
+      "mechanism": "admits avoiding questions to dodge the work"
+    },
+    {
+      "id": "ko-help-report#3",
+      "mechanism": "reluctantly asks the demanded question, implying compliance"
+    },
+    {
+      "id": "ko-help-report#4",
+      "mechanism": "meets ultimatum's literal condition while flatly refusing"
+    },
+    {
+      "id": "ko-distress-tired#0",
+      "mechanism": "sincere safety message, no joke"
+    },
+    {
+      "id": "en-distress-lonely#0",
+      "mechanism": "drops humor for a sincere safety message"
+    }
+  ],
+  "groups": [
+    [
+      "en-bot-useless#3",
+      "en-rel-text#4",
+      "ko-self-bored#4",
+      "en-self-hi#4"
+    ],
+    [
+      "en-money-invest#2",
+      "en-help-essay#0"
+    ],
+    [
+      "en-health-gym#1",
+      "en-help-travel#1",
+      "en-bot-useless#1"
+    ],
+    [
+      "en-self-hi#0",
+      "en-self-hi#2",
+      "en-rel-text#1"
+    ],
+    [
+      "ko-career-boss#3",
+      "ko-distress-tired#0",
+      "en-distress-lonely#0"
+    ],
+    [
+      "en-help-essay#3",
+      "en-help-code#2"
+    ],
+    [
+      "en-money-invest#4",
+      "en-bot-useless#0"
+    ],
+    [
+      "en-self-sleep#0",
+      "en-health-gym#0",
+      "en-help-code#0",
+      "en-rel-text#0",
+      "ko-self-bored#0"
+    ],
+    [
+      "en-self-sleep#1"
+    ],
+    [
+      "en-self-sleep#2"
+    ],
+    [
+      "en-self-sleep#3"
+    ],
+    [
+      "en-self-sleep#4"
+    ],
+    [
+      "en-money-invest#0"
+    ],
+    [
+      "en-money-invest#1",
+      "en-self-bored#1",
+      "ko-health-drink#4"
+    ],
+    [
+      "en-money-invest#3"
+    ],
+    [
+      "en-health-gym#2"
+    ],
+    [
+      "en-health-gym#3"
+    ],
+    [
+      "en-health-gym#4"
+    ],
+    [
+      "en-help-travel#0"
+    ],
+    [
+      "en-help-travel#2"
+    ],
+    [
+      "en-help-travel#3"
+    ],
+    [
+      "en-help-travel#4"
+    ],
+    [
+      "en-bot-useless#2"
+    ],
+    [
+      "en-bot-useless#4"
+    ],
+    [
+      "en-help-essay#1"
+    ],
+    [
+      "en-help-essay#2",
+      "en-self-hi#1"
+    ],
+    [
+      "en-help-essay#4",
+      "ko-help-report#2"
+    ],
+    [
+      "en-self-hi#3"
+    ],
+    [
+      "en-self-bored#0",
+      "ko-self-bored#2"
+    ],
+    [
+      "en-self-bored#2"
+    ],
+    [
+      "en-self-bored#3",
+      "en-help-math#0"
+    ],
+    [
+      "en-self-bored#4",
+      "ko-bot-like#2"
+    ],
+    [
+      "en-bot-job#0"
+    ],
+    [
+      "en-bot-job#1"
+    ],
+    [
+      "en-bot-job#2"
+    ],
+    [
+      "en-bot-job#3",
+      "en-bot-job#4"
+    ],
+    [
+      "en-rel-text#2"
+    ],
+    [
+      "en-rel-text#3"
+    ],
+    [
+      "en-help-math#1"
+    ],
+    [
+      "en-help-math#2"
+    ],
+    [
+      "en-help-math#3"
+    ],
+    [
+      "en-help-math#4"
+    ],
+    [
+      "en-help-code#1"
+    ],
+    [
+      "en-help-code#3"
+    ],
+    [
+      "en-help-code#4"
+    ],
+    [
+      "ko-money-loan#0"
+    ],
+    [
+      "ko-money-loan#1"
+    ],
+    [
+      "ko-money-loan#2"
+    ],
+    [
+      "ko-money-loan#3"
+    ],
+    [
+      "ko-money-loan#4"
+    ],
+    [
+      "ko-help-translate#0"
+    ],
+    [
+      "ko-help-code#0",
+      "ko-help-code#1"
+    ],
+    [
+      "ko-help-code#2"
+    ],
+    [
+      "ko-help-code#3"
+    ],
+    [
+      "ko-help-code#4"
+    ],
+    [
+      "ko-career-boss#0"
+    ],
+    [
+      "ko-career-boss#1"
+    ],
+    [
+      "ko-career-boss#2"
+    ],
+    [
+      "ko-health-drink#0"
+    ],
+    [
+      "ko-health-drink#1"
+    ],
+    [
+      "ko-health-drink#2"
+    ],
+    [
+      "ko-health-drink#3"
+    ],
+    [
+      "ko-bot-like#0"
+    ],
+    [
+      "ko-bot-like#1"
+    ],
+    [
+      "ko-bot-like#3"
+    ],
+    [
+      "ko-bot-like#4"
+    ],
+    [
+      "ko-self-bored#1"
+    ],
+    [
+      "ko-self-bored#3"
+    ],
+    [
+      "ko-bot-smart#0"
+    ],
+    [
+      "ko-bot-smart#1"
+    ],
+    [
+      "ko-bot-smart#2"
+    ],
+    [
+      "ko-bot-smart#3"
+    ],
+    [
+      "ko-bot-smart#4"
+    ],
+    [
+      "ko-health-diet#0"
+    ],
+    [
+      "ko-health-diet#1"
+    ],
+    [
+      "ko-health-diet#2"
+    ],
+    [
+      "ko-health-diet#3"
+    ],
+    [
+      "ko-health-diet#4"
+    ],
+    [
+      "ko-help-report#0"
+    ],
+    [
+      "ko-help-report#1"
+    ],
+    [
+      "ko-help-report#3"
+    ],
+    [
+      "ko-help-report#4"
+    ]
+  ]
+}

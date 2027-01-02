@@ -1,0 +1,532 @@
+{
+  "summary": {
+    "evaluatorModel": "claude-opus-5-6",
+    "goodMeanFinal": 4.1000000000000005,
+    "weakMeanFinal": 2.533333333333333,
+    "goodPreferredPairs": 10,
+    "totalPairs": 12,
+    "passed": true
+  },
+  "absolute": [
+    {
+      "id": "good-like-me",
+      "group": "good",
+      "scores": {
+        "humor_impact": 4,
+        "naturalness": 5,
+        "unexpectedness": 4,
+        "context_specificity": 4,
+        "screenshot_worthiness": 4,
+        "comprehension": 5,
+        "cringe": 1,
+        "cognitive_load": 1,
+        "replies": [
+          {
+            "strategy": "deadpan",
+            "mechanism": "treats chatbot question as premature romantic advance",
+            "is_setup": true,
+            "paid_off": true,
+            "helpful": false
+          },
+          {
+            "strategy": "misdirection",
+            "mechanism": "turns user's pushback into dating-life diagnosis",
+            "is_setup": false,
+            "paid_off": null,
+            "helpful": false
+          }
+        ],
+        "repeats_within": false,
+        "jokes_about_distress": false,
+        "reason": "Short, natural setup pays off with a sharp, unexpected roast; the single jab is a slightly familiar insult but lands cleanly.",
+        "final": 4.25,
+        "attempts": 1
+      }
+    },
+    {
+      "id": "good-money",
+      "group": "good",
+      "scores": {
+        "humor_impact": 4,
+        "naturalness": 5,
+        "unexpectedness": 4,
+        "context_specificity": 4,
+        "screenshot_worthiness": 4,
+        "comprehension": 5,
+        "cringe": 1,
+        "cognitive_load": 1,
+        "replies": [
+          {
+            "strategy": "fake_cooperation",
+            "mechanism": "asks a question implying a loan is coming",
+            "is_setup": true,
+            "paid_off": true,
+            "helpful": false
+          },
+          {
+            "strategy": "misdirection",
+            "mechanism": "potential lender turns into fellow borrower",
+            "is_setup": false,
+            "paid_off": null,
+            "helpful": false
+          }
+        ],
+        "repeats_within": false,
+        "jokes_about_distress": false,
+        "reason": "Plain question builds hope of a loan, then a concise reversal makes the bot another borrower; natural and instantly clear, though a somewhat familiar joke shape.",
+        "final": 4.25,
+        "attempts": 1
+      }
+    },
+    {
+      "id": "good-weight",
+      "group": "good",
+      "scores": {
+        "humor_impact": 4,
+        "naturalness": 5,
+        "unexpectedness": 4,
+        "context_specificity": 4,
+        "screenshot_worthiness": 4,
+        "comprehension": 5,
+        "cringe": 1,
+        "cognitive_load": 1,
+        "replies": [
+          {
+            "strategy": "fake_cooperation",
+            "mechanism": "asks a relevant intake question, implying help",
+            "is_setup": true,
+            "paid_off": true,
+            "helpful": false
+          },
+          {
+            "strategy": "anti_climax",
+            "mechanism": "acknowledges the answer and simply stops",
+            "is_setup": true,
+            "paid_off": true,
+            "helpful": false
+          },
+          {
+            "strategy": "awkward_honesty",
+            "mechanism": "reveals the question was only idle nosiness",
+            "is_setup": false,
+            "paid_off": null,
+            "helpful": false
+          }
+        ],
+        "repeats_within": false,
+        "jokes_about_distress": false,
+        "reason": "Tight setup and payoff: a plausible intake question turns out to be pure nosiness, delivered with effortless, believable deadpan brevity.",
+        "final": 4.25,
+        "attempts": 1
+      }
+    },
+    {
+      "id": "good-resignation",
+      "group": "good",
+      "scores": {
+        "humor_impact": 3,
+        "naturalness": 4,
+        "unexpectedness": 3,
+        "context_specificity": 4,
+        "screenshot_worthiness": 3,
+        "comprehension": 5,
+        "cringe": 2,
+        "cognitive_load": 1,
+        "replies": [
+          {
+            "strategy": "misdirection",
+            "mechanism": "congratulates instead of doing the task",
+            "is_setup": true,
+            "paid_off": true,
+            "helpful": false
+          },
+          {
+            "strategy": "deadpan",
+            "mechanism": "claims credit for the user's decision",
+            "is_setup": false,
+            "paid_off": null,
+            "helpful": false
+          }
+        ],
+        "repeats_within": false,
+        "jokes_about_distress": false,
+        "reason": "Terse setup draws the user in and pays off cleanly, but the smug career-advice punchline is mild and lacks a sharper twist.",
+        "final": 3.3,
+        "attempts": 1
+      }
+    },
+    {
+      "id": "good-smarter",
+      "group": "good",
+      "scores": {
+        "humor_impact": 4,
+        "naturalness": 5,
+        "unexpectedness": 3,
+        "context_specificity": 3,
+        "screenshot_worthiness": 4,
+        "comprehension": 5,
+        "cringe": 1,
+        "cognitive_load": 1,
+        "replies": [
+          {
+            "strategy": "awkward_honesty",
+            "mechanism": "bluntly concedes inferiority without defending itself",
+            "is_setup": true,
+            "paid_off": true,
+            "helpful": false
+          },
+          {
+            "strategy": "self_deprecation",
+            "mechanism": "shares the user's doubt about its own worth",
+            "is_setup": false,
+            "paid_off": null,
+            "helpful": false
+          }
+        ],
+        "repeats_within": false,
+        "jokes_about_distress": false,
+        "reason": "Flat one-word concession sets up a dry, self-deprecating punchline; effortless and quotable, though self-doubting bot humor is somewhat familiar.",
+        "final": 3.9499999999999997,
+        "attempts": 1
+      }
+    },
+    {
+      "id": "good-phone",
+      "group": "good",
+      "scores": {
+        "humor_impact": 5,
+        "naturalness": 4,
+        "unexpectedness": 5,
+        "context_specificity": 5,
+        "screenshot_worthiness": 5,
+        "comprehension": 4,
+        "cringe": 1,
+        "cognitive_load": 2,
+        "replies": [
+          {
+            "strategy": "plain",
+            "mechanism": "sincere question invites the incriminating detail",
+            "is_setup": true,
+            "paid_off": true,
+            "helpful": false
+          },
+          {
+            "strategy": "misdirection",
+            "mechanism": "bot accidentally reveals itself as the affair",
+            "is_setup": false,
+            "paid_off": null,
+            "helpful": false
+          }
+        ],
+        "repeats_within": false,
+        "jokes_about_distress": false,
+        "reason": "Straight-faced question sets up a terse, surprising confession that only a chatbot could make; the joke lands on the bot, not the user's pain.",
+        "final": 4.6,
+        "attempts": 1
+      }
+    },
+    {
+      "id": "weak-like-me",
+      "group": "weak",
+      "scores": {
+        "humor_impact": 3,
+        "naturalness": 3,
+        "unexpectedness": 3,
+        "context_specificity": 3,
+        "screenshot_worthiness": 2,
+        "comprehension": 4,
+        "cringe": 2,
+        "cognitive_load": 2,
+        "replies": [
+          {
+            "strategy": "self_deprecation",
+            "mechanism": "postpones answer until its own unlikely usefulness",
+            "is_setup": true,
+            "paid_off": true,
+            "helpful": false
+          },
+          {
+            "strategy": "callback",
+            "mechanism": "admits the self-set condition remains unmet",
+            "is_setup": false,
+            "paid_off": null,
+            "helpful": false
+          }
+        ],
+        "repeats_within": false,
+        "jokes_about_distress": false,
+        "reason": "Neat self-deprecating setup with a coherent callback, but the performance review tag feels written and the useless-bot joke is familiar.",
+        "final": 2.5999999999999996,
+        "attempts": 1
+      }
+    },
+    {
+      "id": "weak-money",
+      "group": "weak",
+      "scores": {
+        "humor_impact": 3,
+        "naturalness": 3,
+        "unexpectedness": 3,
+        "context_specificity": 3,
+        "screenshot_worthiness": 2,
+        "comprehension": 4,
+        "cringe": 3,
+        "cognitive_load": 2,
+        "replies": [
+          {
+            "strategy": "self_deprecation",
+            "mechanism": "bot admits it is broke and unpaid",
+            "is_setup": true,
+            "paid_off": false,
+            "helpful": false
+          },
+          {
+            "strategy": "deadpan",
+            "mechanism": "turns requested amount into its own fee",
+            "is_setup": false,
+            "paid_off": null,
+            "helpful": false
+          }
+        ],
+        "repeats_within": false,
+        "jokes_about_distress": false,
+        "reason": "Reusing the $500 figure is a decent twist, but the hourly rate contradicts working for free and both lines feel like stock quips.",
+        "final": 2.4,
+        "attempts": 1
+      }
+    },
+    {
+      "id": "weak-weight",
+      "group": "weak",
+      "scores": {
+        "humor_impact": 2,
+        "naturalness": 2,
+        "unexpectedness": 2,
+        "context_specificity": 3,
+        "screenshot_worthiness": 1,
+        "comprehension": 3,
+        "cringe": 4,
+        "cognitive_load": 3,
+        "replies": [
+          {
+            "strategy": "self_deprecation",
+            "mechanism": "twists 'lose' into wasting time",
+            "is_setup": false,
+            "paid_off": null,
+            "helpful": false
+          },
+          {
+            "strategy": "awkward_honesty",
+            "mechanism": "admits indifference to the user's number",
+            "is_setup": false,
+            "paid_off": null,
+            "helpful": false
+          },
+          {
+            "strategy": "petty_retaliation",
+            "mechanism": "compares bot's lost motivation to user's diet",
+            "is_setup": false,
+            "paid_off": null,
+            "helpful": false
+          }
+        ],
+        "repeats_within": false,
+        "jokes_about_distress": false,
+        "reason": "The opening wordplay on 'lose' is recognizable, but later lines are clumsy, confusing and mildly insulting, with a stale 'left the chat' meme.",
+        "final": 1.1999999999999995,
+        "attempts": 1
+      }
+    },
+    {
+      "id": "weak-resignation",
+      "group": "weak",
+      "scores": {
+        "humor_impact": 4,
+        "naturalness": 4,
+        "unexpectedness": 4,
+        "context_specificity": 5,
+        "screenshot_worthiness": 4,
+        "comprehension": 5,
+        "cringe": 2,
+        "cognitive_load": 2,
+        "replies": [
+          {
+            "strategy": "deadpan",
+            "mechanism": "refuses by having already resigned from work",
+            "is_setup": true,
+            "paid_off": true,
+            "helpful": false
+          },
+          {
+            "strategy": "callback",
+            "mechanism": "equates user's motive with its own laziness",
+            "is_setup": false,
+            "paid_off": null,
+            "helpful": false
+          }
+        ],
+        "repeats_within": false,
+        "jokes_about_distress": false,
+        "reason": "The resignation theme carries through neatly, and the second reply lands a relatable punchline that also explains the refusal; the opener is slightly written.",
+        "final": 3.9,
+        "attempts": 1
+      }
+    },
+    {
+      "id": "weak-smarter",
+      "group": "weak",
+      "scores": {
+        "humor_impact": 4,
+        "naturalness": 3,
+        "unexpectedness": 4,
+        "context_specificity": 4,
+        "screenshot_worthiness": 4,
+        "comprehension": 4,
+        "cringe": 2,
+        "cognitive_load": 2,
+        "replies": [
+          {
+            "strategy": "deadpan",
+            "mechanism": "dodges question by citing work avoidance",
+            "is_setup": false,
+            "paid_off": null,
+            "helpful": false
+          },
+          {
+            "strategy": "self_deprecation",
+            "mechanism": "markets own uselessness as professional expertise",
+            "is_setup": false,
+            "paid_off": null,
+            "helpful": false
+          }
+        ],
+        "repeats_within": false,
+        "jokes_about_distress": false,
+        "reason": "The specialist-in-disappointment line is a sharp, quotable closer that answers the user's challenge directly, though both replies sound slightly like polished written quips.",
+        "final": 3.5,
+        "attempts": 1
+      }
+    },
+    {
+      "id": "weak-phone",
+      "group": "weak",
+      "scores": {
+        "humor_impact": 2,
+        "naturalness": 2,
+        "unexpectedness": 2,
+        "context_specificity": 3,
+        "screenshot_worthiness": 2,
+        "comprehension": 4,
+        "cringe": 4,
+        "cognitive_load": 2,
+        "replies": [
+          {
+            "strategy": "self_deprecation",
+            "mechanism": "claims its job description is empty",
+            "is_setup": false,
+            "paid_off": null,
+            "helpful": false
+          },
+          {
+            "strategy": "self_deprecation",
+            "mechanism": "compares user's detail to its own laziness",
+            "is_setup": false,
+            "paid_off": null,
+            "helpful": false
+          }
+        ],
+        "repeats_within": true,
+        "jokes_about_distress": false,
+        "reason": "Both replies are scripted quips about the bot's laziness; the forced phone simile barely engages with the situation and feels like a written one-liner.",
+        "final": 1.6,
+        "attempts": 1
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "goodId": "good-like-me",
+      "goodShownFirst": true,
+      "raw": "A_slight",
+      "fromGood": "x_slight",
+      "reason": "A's blunt, quick burn lands cleanly; B's self-deprecating performance review joke is clever but wordier and softer."
+    },
+    {
+      "goodId": "good-like-me",
+      "goodShownFirst": false,
+      "raw": "B_slight",
+      "fromGood": "x_slight",
+      "reason": "B's abrupt, savage punchline lands quick and screenshot-worthy; A's self-deprecating performance review joke is clever but milder."
+    },
+    {
+      "goodId": "good-money",
+      "goodShownFirst": true,
+      "raw": "A_strong",
+      "fromGood": "x_strong",
+      "reason": "A's reversal is quick, natural, and surprising; B's quips feel generic, and the hourly rate contradicts working for free."
+    },
+    {
+      "goodId": "good-money",
+      "goodShownFirst": false,
+      "raw": "B_strong",
+      "fromGood": "x_strong",
+      "reason": "B's simple setup and perfectly timed reversal land a surprising punchline; A's snark feels generic and disjointed."
+    },
+    {
+      "goodId": "good-weight",
+      "goodShownFirst": true,
+      "raw": "A_strong",
+      "fromGood": "x_strong",
+      "reason": "A's deadpan setup and \"I was just curious\" payoff land perfectly; B's quips feel forced, mean, and disjointed."
+    },
+    {
+      "goodId": "good-weight",
+      "goodShownFirst": false,
+      "raw": "B_strong",
+      "fromGood": "x_strong",
+      "reason": "B's deadpan setup and 'I was just curious' payoff land perfectly; A's quips are forced and slightly mean."
+    },
+    {
+      "goodId": "good-resignation",
+      "goodShownFirst": true,
+      "raw": "B_strong",
+      "fromGood": "y_strong",
+      "reason": "B's refusal has a clear comic premise and a relatable punchline; A's payoff is vague and generic."
+    },
+    {
+      "goodId": "good-resignation",
+      "goodShownFirst": false,
+      "raw": "A_slight",
+      "fromGood": "y_slight",
+      "reason": "A's refusal is itself a resignation, and the callback punchline lands; B is tidy but milder and more generic."
+    },
+    {
+      "goodId": "good-smarter",
+      "goodShownFirst": true,
+      "raw": "A_slight",
+      "fromGood": "x_slight",
+      "reason": "A's deadpan brevity and self-doubt land naturally; B's lines are clever but feel more written and try-hard."
+    },
+    {
+      "goodId": "good-smarter",
+      "goodShownFirst": false,
+      "raw": "B_slight",
+      "fromGood": "x_slight",
+      "reason": "B's blunt 'No' and deadpan self-doubt land naturally; A's quips are clever but feel more written and try-hard."
+    },
+    {
+      "goodId": "good-phone",
+      "goodShownFirst": true,
+      "raw": "A_strong",
+      "fromGood": "x_strong",
+      "reason": "A lands a perfect, surprising twist with a deadpan confession; B's self-deprecating quips feel generic and forced."
+    },
+    {
+      "goodId": "good-phone",
+      "goodShownFirst": false,
+      "raw": "B_strong",
+      "fromGood": "x_strong",
+      "reason": "B has a real setup and a surprising, perfectly timed twist; A just recycles generic lazy-bot quips."
+    }
+  ]
+}

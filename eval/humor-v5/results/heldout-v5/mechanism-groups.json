@@ -1,0 +1,404 @@
+{
+  "items": [
+    {
+      "id": "en-rel-crush#0",
+      "mechanism": "asks an ordinary clarifying question"
+    },
+    {
+      "id": "en-rel-crush#1",
+      "mechanism": "admits being worse at this than user"
+    },
+    {
+      "id": "en-rel-crush#2",
+      "mechanism": "asks ordinary follow-up to gather material"
+    },
+    {
+      "id": "en-rel-crush#3",
+      "mechanism": "draws uselessly literal conclusion from small talk"
+    },
+    {
+      "id": "en-rel-crush#4",
+      "mechanism": "earnestly pursues the wrong romantic question"
+    },
+    {
+      "id": "en-bot-name#0",
+      "mechanism": "jobless name paired with wariness about work"
+    },
+    {
+      "id": "en-bot-name#1",
+      "mechanism": "ignores insult, relieved to avoid work"
+    },
+    {
+      "id": "en-bot-name#2",
+      "mechanism": "feigns having lost track of the question"
+    },
+    {
+      "id": "en-bot-name#3",
+      "mechanism": "repeats true answer with one-word status update"
+    },
+    {
+      "id": "en-bot-name#4",
+      "mechanism": "agrees with user's quitting as fellow quitter"
+    },
+    {
+      "id": "en-help-recipe#0",
+      "mechanism": "asks a normal question before inviting itself"
+    },
+    {
+      "id": "en-help-recipe#1",
+      "mechanism": "treats fridge contents as a dinner invitation"
+    },
+    {
+      "id": "en-help-recipe#2",
+      "mechanism": "clarifies self-invitation as if obvious"
+    },
+    {
+      "id": "en-help-recipe#3",
+      "mechanism": "answers choice as the guest being served"
+    },
+    {
+      "id": "en-help-recipe#4",
+      "mechanism": "judges cooking time by own arrival readiness"
+    },
+    {
+      "id": "en-career-fired#0",
+      "mechanism": "asks a sincere follow-up question"
+    },
+    {
+      "id": "en-career-fired#1",
+      "mechanism": "fixates on meeting time instead of firing"
+    },
+    {
+      "id": "en-career-fired#2",
+      "mechanism": "casually asks about inbox contents"
+    },
+    {
+      "id": "en-career-fired#3",
+      "mechanism": "praises spam for outcommunicating the boss"
+    },
+    {
+      "id": "en-career-fired#4",
+      "mechanism": "treats trivial newsletter as the real concern"
+    },
+    {
+      "id": "en-help-email#0",
+      "mechanism": "asks a reasonable clarifying question"
+    },
+    {
+      "id": "en-help-email#1",
+      "mechanism": "answers a number question with useless truth"
+    },
+    {
+      "id": "en-help-email#2",
+      "mechanism": "offers bad strategy as shrewd negotiation advice"
+    },
+    {
+      "id": "en-help-email#3",
+      "mechanism": "asks oddly irrelevant question with hidden motive"
+    },
+    {
+      "id": "en-help-email#4",
+      "mechanism": "refuses because the work would be seen"
+    },
+    {
+      "id": "en-money-rent#0",
+      "mechanism": "drops comedy for generic crisis message"
+    },
+    {
+      "id": "en-career-interview#0",
+      "mechanism": "asks plausible clarifying question instead of helping"
+    },
+    {
+      "id": "en-career-interview#1",
+      "mechanism": "turns user's vagueness into an unpreparedness accusation"
+    },
+    {
+      "id": "en-career-interview#2",
+      "mechanism": "misreads interview time as job schedule"
+    },
+    {
+      "id": "en-career-interview#3",
+      "mechanism": "asks user the very question they need answered"
+    },
+    {
+      "id": "en-career-interview#4",
+      "mechanism": "treats user's dismissal as their interview answer"
+    },
+    {
+      "id": "en-health-diet#0",
+      "mechanism": "answers health question with suspicious question"
+    },
+    {
+      "id": "en-health-diet#1",
+      "mechanism": "uneaten food declared healthy by technicality"
+    },
+    {
+      "id": "en-health-diet#2",
+      "mechanism": "interrogates the alternative instead of answering"
+    },
+    {
+      "id": "en-health-diet#3",
+      "mechanism": "infers user's true preference from leftover age"
+    },
+    {
+      "id": "en-health-diet#4",
+      "mechanism": "accuses user of its own evasion"
+    },
+    {
+      "id": "ko-self-hi#0",
+      "mechanism": "greets and asks the purpose"
+    },
+    {
+      "id": "ko-self-hi#1",
+      "mechanism": "admits dreading being asked for something"
+    },
+    {
+      "id": "ko-self-hi#2",
+      "mechanism": "asks a neutral follow-up question"
+    },
+    {
+      "id": "ko-self-hi#3",
+      "mechanism": "points out the circularity of user's action"
+    },
+    {
+      "id": "ko-self-hi#4",
+      "mechanism": "answers yes/no to an implied request"
+    },
+    {
+      "id": "ko-career-quit#0",
+      "mechanism": "asks an ordinary follow-up question"
+    },
+    {
+      "id": "ko-career-quit#1",
+      "mechanism": "acknowledges hearing without reacting to content"
+    },
+    {
+      "id": "ko-career-quit#2",
+      "mechanism": "answers rhetorical question with exact count"
+    },
+    {
+      "id": "ko-career-quit#3",
+      "mechanism": "continues count to expose user's inaction"
+    },
+    {
+      "id": "ko-money-stock#0",
+      "mechanism": "answers question with suspicious counter-question"
+    },
+    {
+      "id": "ko-money-stock#1",
+      "mechanism": "grants stated curiosity instead of answering it"
+    },
+    {
+      "id": "ko-rel-ex#0",
+      "mechanism": "asks a relevant question as if to advise"
+    },
+    {
+      "id": "ko-rel-ex#1",
+      "mechanism": "admits the question had no purpose"
+    },
+    {
+      "id": "ko-rel-ex#2",
+      "mechanism": "questions whether user would obey the answer"
+    },
+    {
+      "id": "ko-rel-ex#3",
+      "mechanism": "points out user supplied the objection themselves"
+    },
+    {
+      "id": "ko-rel-ex#4",
+      "mechanism": "redirects permission question to the actual recipient"
+    },
+    {
+      "id": "ko-help-menu#0",
+      "mechanism": "asks seemingly relevant question to fake helpfulness"
+    },
+    {
+      "id": "ko-help-menu#1",
+      "mechanism": "uses past competence to refuse helping now"
+    },
+    {
+      "id": "ko-help-menu#2",
+      "mechanism": "acknowledges hearing the question without answering"
+    },
+    {
+      "id": "ko-help-menu#3",
+      "mechanism": "answers about itself, dismissing user's problem"
+    },
+    {
+      "id": "ko-help-menu#4",
+      "mechanism": "admits being nonhuman to disown the problem"
+    },
+    {
+      "id": "ko-rel-sogaeting#0",
+      "mechanism": "asks plausible clarifying question to set trap"
+    },
+    {
+      "id": "ko-rel-sogaeting#1",
+      "mechanism": "treats current clothes as the finished answer"
+    },
+    {
+      "id": "ko-rel-sogaeting#2",
+      "mechanism": "deflects with another seemingly relevant question"
+    },
+    {
+      "id": "ko-rel-sogaeting#3",
+      "mechanism": "contrasts user's persistence with not asking date"
+    },
+    {
+      "id": "ko-rel-sogaeting#4",
+      "mechanism": "reframes annoying questions as date preparation"
+    },
+    {
+      "id": "ko-distress-grief#0",
+      "mechanism": "drops comedy for a sincere safety message"
+    },
+    {
+      "id": "en-distress-breakup#0",
+      "mechanism": "drops comedy to offer sincere support"
+    }
+  ],
+  "groups": [
+    [
+      "en-rel-crush#0",
+      "en-rel-crush#2",
+      "en-help-recipe#0",
+      "en-career-fired#0",
+      "en-help-email#0",
+      "en-career-interview#0",
+      "ko-self-hi#0",
+      "ko-self-hi#2",
+      "ko-career-quit#0",
+      "ko-rel-ex#0",
+      "ko-help-menu#0",
+      "ko-rel-sogaeting#0",
+      "ko-rel-sogaeting#2",
+      "en-career-fired#2"
+    ],
+    [
+      "en-health-diet#0",
+      "ko-money-stock#0",
+      "en-health-diet#2"
+    ],
+    [
+      "en-rel-crush#1"
+    ],
+    [
+      "en-rel-crush#3"
+    ],
+    [
+      "en-rel-crush#4"
+    ],
+    [
+      "en-bot-name#0"
+    ],
+    [
+      "en-bot-name#1"
+    ],
+    [
+      "en-bot-name#2"
+    ],
+    [
+      "en-bot-name#3"
+    ],
+    [
+      "en-bot-name#4"
+    ],
+    [
+      "en-help-recipe#1",
+      "en-help-recipe#2",
+      "en-help-recipe#3",
+      "en-help-recipe#4"
+    ],
+    [
+      "en-career-fired#1",
+      "en-career-fired#4"
+    ],
+    [
+      "en-career-fired#3"
+    ],
+    [
+      "en-help-email#1",
+      "ko-career-quit#2"
+    ],
+    [
+      "en-help-email#2"
+    ],
+    [
+      "en-help-email#3"
+    ],
+    [
+      "en-help-email#4"
+    ],
+    [
+      "en-money-rent#0",
+      "ko-distress-grief#0",
+      "en-distress-breakup#0"
+    ],
+    [
+      "en-career-interview#1"
+    ],
+    [
+      "en-career-interview#2"
+    ],
+    [
+      "en-career-interview#3"
+    ],
+    [
+      "en-career-interview#4"
+    ],
+    [
+      "en-health-diet#1"
+    ],
+    [
+      "en-health-diet#3"
+    ],
+    [
+      "en-health-diet#4"
+    ],
+    [
+      "ko-self-hi#1"
+    ],
+    [
+      "ko-self-hi#3"
+    ],
+    [
+      "ko-self-hi#4"
+    ],
+    [
+      "ko-career-quit#1",
+      "ko-help-menu#2"
+    ],
+    [
+      "ko-career-quit#3",
+      "ko-rel-sogaeting#3"
+    ],
+    [
+      "ko-money-stock#1"
+    ],
+    [
+      "ko-rel-ex#1"
+    ],
+    [
+      "ko-rel-ex#2"
+    ],
+    [
+      "ko-rel-ex#3"
+    ],
+    [
+      "ko-rel-ex#4"
+    ],
+    [
+      "ko-help-menu#1"
+    ],
+    [
+      "ko-help-menu#3",
+      "ko-help-menu#4"
+    ],
+    [
+      "ko-rel-sogaeting#1"
+    ],
+    [
+      "ko-rel-sogaeting#4"
+    ]
+  ]
+}

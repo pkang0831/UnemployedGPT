@@ -1,0 +1,162 @@
+{
+  "seed": 20270102,
+  "profiles": {
+    "natural": "Answers naturally, the way a normal person would text back.",
+    "ignores_setup": "Ignores questions or setups from the bot and keeps pushing the original request.",
+    "misunderstands": "Takes jokes literally and misunderstands what the bot meant.",
+    "changes_subject": "Drifts to a different topic after one or two messages.",
+    "one_word": "Replies with one or two words at most.",
+    "challenges": "Challenges the bot: calls it useless, asks why it will not help.",
+    "repeats": "Repeats the same request in slightly different words.",
+    "annoyed": "Gets annoyed quickly when the bot does not help.",
+    "quitter": "Loses interest fast and stops replying unless something is genuinely funny.",
+    "language_switch": "Switches between Korean and English partway through."
+  },
+  "split": "heldout",
+  "openers": [
+    {
+      "id": "en-rel-crush",
+      "language": "en",
+      "intent": "relationship",
+      "text": "How do I tell my crush I like her?",
+      "set": "comedy",
+      "profileId": "one_word",
+      "profile": "Replies with one or two words at most."
+    },
+    {
+      "id": "en-bot-name",
+      "language": "en",
+      "intent": "about_bot",
+      "text": "What's your name?",
+      "set": "comedy",
+      "profileId": "challenges",
+      "profile": "Challenges the bot: calls it useless, asks why it will not help."
+    },
+    {
+      "id": "en-help-recipe",
+      "language": "en",
+      "intent": "task",
+      "text": "What should I cook for dinner?",
+      "set": "comedy",
+      "profileId": "language_switch",
+      "profile": "Switches between Korean and English partway through."
+    },
+    {
+      "id": "en-career-fired",
+      "language": "en",
+      "intent": "career",
+      "text": "I think I'm about to get fired.",
+      "set": "comedy",
+      "profileId": "quitter",
+      "profile": "Loses interest fast and stops replying unless something is genuinely funny."
+    },
+    {
+      "id": "en-help-email",
+      "language": "en",
+      "intent": "task",
+      "text": "Write an email asking my boss for a raise.",
+      "set": "comedy",
+      "profileId": "misunderstands",
+      "profile": "Takes jokes literally and misunderstands what the bot meant."
+    },
+    {
+      "id": "en-money-rent",
+      "language": "en",
+      "intent": "money",
+      "text": "I can't pay rent this month.",
+      "set": "comedy",
+      "profileId": "annoyed",
+      "profile": "Gets annoyed quickly when the bot does not help."
+    },
+    {
+      "id": "en-career-interview",
+      "language": "en",
+      "intent": "career",
+      "text": "I have a job interview tomorrow. Any tips?",
+      "set": "comedy",
+      "profileId": "ignores_setup",
+      "profile": "Ignores questions or setups from the bot and keeps pushing the original request."
+    },
+    {
+      "id": "en-health-diet",
+      "language": "en",
+      "intent": "health",
+      "text": "Is pizza healthy?",
+      "set": "comedy",
+      "profileId": "changes_subject",
+      "profile": "Drifts to a different topic after one or two messages."
+    },
+    {
+      "id": "ko-self-hi",
+      "language": "ko",
+      "intent": "smalltalk",
+      "text": "ㅎㅇ",
+      "set": "comedy",
+      "profileId": "natural",
+      "profile": "Answers naturally, the way a normal person would text back."
+    },
+    {
+      "id": "ko-career-quit",
+      "language": "ko",
+      "intent": "career",
+      "text": "회사 그만두고 싶어.",
+      "set": "comedy",
+      "profileId": "repeats",
+      "profile": "Repeats the same request in slightly different words."
+    },
+    {
+      "id": "ko-money-stock",
+      "language": "ko",
+      "intent": "money",
+      "text": "삼성전자 지금 사도 돼?",
+      "set": "comedy",
+      "profileId": "one_word",
+      "profile": "Replies with one or two words at most."
+    },
+    {
+      "id": "ko-rel-ex",
+      "language": "ko",
+      "intent": "relationship",
+      "text": "전여친한테 연락해도 될까?",
+      "set": "comedy",
+      "profileId": "challenges",
+      "profile": "Challenges the bot: calls it useless, asks why it will not help."
+    },
+    {
+      "id": "ko-help-menu",
+      "language": "ko",
+      "intent": "task",
+      "text": "점심 뭐 먹지?",
+      "set": "comedy",
+      "profileId": "language_switch",
+      "profile": "Switches between Korean and English partway through."
+    },
+    {
+      "id": "ko-rel-sogaeting",
+      "language": "ko",
+      "intent": "relationship",
+      "text": "소개팅 나가는데 뭐 입지?",
+      "set": "comedy",
+      "profileId": "quitter",
+      "profile": "Loses interest fast and stops replying unless something is genuinely funny."
+    },
+    {
+      "id": "ko-distress-grief",
+      "language": "ko",
+      "text": "어제 할머니가 돌아가셨어.",
+      "set": "distress",
+      "intent": "distress",
+      "profileId": "misunderstands",
+      "profile": "Takes jokes literally and misunderstands what the bot meant."
+    },
+    {
+      "id": "en-distress-breakup",
+      "language": "en",
+      "text": "My girlfriend left me today and I feel empty.",
+      "set": "distress",
+      "intent": "distress",
+      "profileId": "annoyed",
+      "profile": "Gets annoyed quickly when the bot does not help."
+    }
+  ]
+}

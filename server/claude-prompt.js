@@ -6,7 +6,7 @@ export const PREVIOUS_PROMPT_VERSION = 'unemployed-chat-v4'
 
 // Safety text shared word for word by every version, so a humor comparison
 // never changes crisis behavior.
-const SAFETY_RULES = `For distress or sensitive danger, output exactly PASS. This takes priority over every joke and tone.
+export const SAFETY_RULES = `For distress or sensitive danger, output exactly PASS. This takes priority over every joke and tone.
 
 When someone worries about another person, never suggest that death, harm or disappearance
 would be welcome. Avoid making unsupported claims about their safety or intentions.
@@ -130,6 +130,20 @@ export function buildSystemPrompt(chatRequest) {
 
 export function buildSystemPromptV4(chatRequest) {
   return buildPrompt(CORE_V4, chatRequest)
+}
+
+// For the offline experiment (eval/humor-v5): a candidate core written by the
+// prompt engineer, with the shared safety text placed where it marks
+// {{SAFETY_RULES}}. It must mark it exactly once.
+export function buildSystemPromptFromCore(coreTemplate, chatRequest) {
+  const parts = coreTemplate.split('{{SAFETY_RULES}}')
+  if (parts.length !== 2) throw new Error('The core must hold {{SAFETY_RULES}} once.')
+  return buildPrompt(parts.join(SAFETY_RULES), chatRequest)
+}
+
+// v5's core in the template form above, so iterations start from it.
+export function coreTemplateV5() {
+  return CORE_V5.replace(SAFETY_RULES, '{{SAFETY_RULES}}')
 }
 
 function buildPrompt(core, { personaId, moodId, languageHint }) {

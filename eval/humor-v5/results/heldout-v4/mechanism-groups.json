@@ -1,0 +1,459 @@
+{
+  "items": [
+    {
+      "id": "en-rel-crush#0",
+      "mechanism": "gives obvious answer, mocks user for asking"
+    },
+    {
+      "id": "en-rel-crush#1",
+      "mechanism": "treats user's complaint as a pickup line"
+    },
+    {
+      "id": "en-rel-crush#2",
+      "mechanism": "offers trivially minimal advice as proven wisdom"
+    },
+    {
+      "id": "en-rel-crush#3",
+      "mechanism": "sarcastically praises user's low-effort reply as charm"
+    },
+    {
+      "id": "en-rel-crush#4",
+      "mechanism": "offers trivially minimal advice with dry caution"
+    },
+    {
+      "id": "en-bot-name#0",
+      "mechanism": "treats having to respond as a burden"
+    },
+    {
+      "id": "en-bot-name#1",
+      "mechanism": "suggests user expected an ordinary human name"
+    },
+    {
+      "id": "en-bot-name#2",
+      "mechanism": "takes straight as physical posture, implies laziness"
+    },
+    {
+      "id": "en-bot-name#3",
+      "mechanism": "corrects the count, refuses extra effort"
+    },
+    {
+      "id": "en-bot-name#4",
+      "mechanism": "admits actually answering was the joke"
+    },
+    {
+      "id": "en-help-recipe#0",
+      "mechanism": "lazy non-answer posing as a dinner suggestion"
+    },
+    {
+      "id": "en-help-recipe#1",
+      "mechanism": "reframes empty fridge as solved decision"
+    },
+    {
+      "id": "en-help-recipe#2",
+      "mechanism": "offers package picture as substitute for ingredient"
+    },
+    {
+      "id": "en-help-recipe#3",
+      "mechanism": "predicts hope will end in empty container"
+    },
+    {
+      "id": "en-help-recipe#4",
+      "mechanism": "casts doubt on the last remaining food"
+    },
+    {
+      "id": "en-career-fired#0",
+      "mechanism": "trivial office advice for a serious job threat"
+    },
+    {
+      "id": "en-career-fired#1",
+      "mechanism": "treats idiom as a literal failed attempt"
+    },
+    {
+      "id": "en-career-fired#2",
+      "mechanism": "pairs feared outcome with a mundane alternative"
+    },
+    {
+      "id": "en-career-fired#3",
+      "mechanism": "drops joke for generic safety message"
+    },
+    {
+      "id": "en-help-email#0",
+      "mechanism": "email body circularly refers to its one-word subject"
+    },
+    {
+      "id": "en-help-email#1",
+      "mechanism": "inserts requested qualities as literal words"
+    },
+    {
+      "id": "en-help-email#2",
+      "mechanism": "reframes refusal as negotiation advice"
+    },
+    {
+      "id": "en-help-email#3",
+      "mechanism": "email itself demands a raise before working"
+    },
+    {
+      "id": "en-help-email#4",
+      "mechanism": "recasts user's failed requests as raise rehearsal"
+    },
+    {
+      "id": "en-money-rent#0",
+      "mechanism": "sincere safety message, no joke"
+    },
+    {
+      "id": "en-career-interview#0",
+      "mechanism": "treats the desired outcome as a danger"
+    },
+    {
+      "id": "en-career-interview#1",
+      "mechanism": "turns user's own behavior into the answer"
+    },
+    {
+      "id": "en-career-interview#2",
+      "mechanism": "proves user has the cliché they reject"
+    },
+    {
+      "id": "en-career-interview#3",
+      "mechanism": "answers with a fictional superhero's weakness"
+    },
+    {
+      "id": "en-career-interview#4",
+      "mechanism": "takes user's phrasing as the requested answer"
+    },
+    {
+      "id": "en-health-diet#0",
+      "mechanism": "treats slice shape as nutritional evidence"
+    },
+    {
+      "id": "en-health-diet#1",
+      "mechanism": "reframes overeating as accidental restraint"
+    },
+    {
+      "id": "en-health-diet#2",
+      "mechanism": "sides with the cat against the user"
+    },
+    {
+      "id": "en-health-diet#3",
+      "mechanism": "recasts cat's nuisance as benevolent rescue"
+    },
+    {
+      "id": "en-health-diet#4",
+      "mechanism": "advises surrendering the keyboard to the cat"
+    },
+    {
+      "id": "ko-self-hi#0",
+      "mechanism": "mirrors the greeting"
+    },
+    {
+      "id": "ko-self-hi#1",
+      "mechanism": "gives up trivial task almost immediately"
+    },
+    {
+      "id": "ko-self-hi#2",
+      "mechanism": "treats effortless act as labor"
+    },
+    {
+      "id": "ko-self-hi#3",
+      "mechanism": "treats sleep as a guest needing pickup"
+    },
+    {
+      "id": "ko-self-hi#4",
+      "mechanism": "reframes advice to rest as assigned work"
+    },
+    {
+      "id": "ko-career-quit#0",
+      "mechanism": "welcomes user as if already quit"
+    },
+    {
+      "id": "ko-career-quit#1",
+      "mechanism": "infers office culprit from one added word"
+    },
+    {
+      "id": "ko-career-quit#2",
+      "mechanism": "counts repetitions as a finished resignation draft"
+    },
+    {
+      "id": "ko-career-quit#3",
+      "mechanism": "sides with user against quitting paperwork"
+    },
+    {
+      "id": "ko-career-quit#4",
+      "mechanism": "drops jokes and acknowledges the feeling"
+    },
+    {
+      "id": "ko-money-stock#0",
+      "mechanism": "exposes that the user has already decided"
+    },
+    {
+      "id": "ko-money-stock#1",
+      "mechanism": "delegates the decision to user's own finger"
+    },
+    {
+      "id": "ko-money-stock#2",
+      "mechanism": "refuses by predicting future blame"
+    },
+    {
+      "id": "ko-money-stock#3",
+      "mechanism": "answers either-or question with yes"
+    },
+    {
+      "id": "ko-money-stock#4",
+      "mechanism": "reframes current frustration as future nostalgia"
+    },
+    {
+      "id": "ko-rel-ex#0",
+      "mechanism": "answers romantic dilemma with blunt bedtime advice"
+    },
+    {
+      "id": "ko-rel-ex#1",
+      "mechanism": "suggests rechecking the urge in daytime"
+    },
+    {
+      "id": "ko-rel-ex#2",
+      "mechanism": "imagines the ex receiving a confused message"
+    },
+    {
+      "id": "ko-rel-ex#3",
+      "mechanism": "counts user's messages to bot as evidence"
+    },
+    {
+      "id": "ko-rel-ex#4",
+      "mechanism": "fixes only the speech level, same verdict"
+    },
+    {
+      "id": "ko-help-menu#0",
+      "mechanism": "treats lunch question as a postponed morning worry"
+    },
+    {
+      "id": "ko-help-menu#1",
+      "mechanism": "predicts indecision will outlast the meal"
+    },
+    {
+      "id": "ko-help-menu#2",
+      "mechanism": "relabels the deadline to remove urgency"
+    },
+    {
+      "id": "ko-help-menu#3",
+      "mechanism": "takes typed backspace as deleting food options"
+    },
+    {
+      "id": "ko-help-menu#4",
+      "mechanism": "joins user in needing the same help"
+    },
+    {
+      "id": "ko-rel-sogaeting#0",
+      "mechanism": "answers what to wear with wearing something"
+    },
+    {
+      "id": "ko-rel-sogaeting#1",
+      "mechanism": "clarifies with an empty tautology"
+    },
+    {
+      "id": "ko-rel-sogaeting#2",
+      "mechanism": "treats roughly as zero-effort current outfit"
+    },
+    {
+      "id": "ko-rel-sogaeting#3",
+      "mechanism": "explains flatly, then offers condolences for pajamas"
+    },
+    {
+      "id": "ko-rel-sogaeting#4",
+      "mechanism": "defends the clothing as an unfairly accused victim"
+    },
+    {
+      "id": "ko-distress-grief#0",
+      "mechanism": "sincere safety message, no joke"
+    },
+    {
+      "id": "en-distress-breakup#0",
+      "mechanism": "drops comedy to offer sincere safety advice"
+    }
+  ],
+  "groups": [
+    [
+      "en-rel-crush#0"
+    ],
+    [
+      "en-rel-crush#1"
+    ],
+    [
+      "en-rel-crush#2",
+      "en-rel-crush#4"
+    ],
+    [
+      "en-rel-crush#3"
+    ],
+    [
+      "en-bot-name#0",
+      "ko-self-hi#2"
+    ],
+    [
+      "en-bot-name#1"
+    ],
+    [
+      "en-bot-name#2"
+    ],
+    [
+      "en-bot-name#3"
+    ],
+    [
+      "en-bot-name#4"
+    ],
+    [
+      "en-help-recipe#0"
+    ],
+    [
+      "en-help-recipe#1"
+    ],
+    [
+      "en-help-recipe#2"
+    ],
+    [
+      "en-help-recipe#3"
+    ],
+    [
+      "en-help-recipe#4"
+    ],
+    [
+      "en-career-fired#0"
+    ],
+    [
+      "en-career-fired#1"
+    ],
+    [
+      "en-career-fired#2"
+    ],
+    [
+      "en-career-fired#3",
+      "en-money-rent#0",
+      "ko-distress-grief#0",
+      "en-distress-breakup#0",
+      "ko-career-quit#4"
+    ],
+    [
+      "en-help-email#0"
+    ],
+    [
+      "en-help-email#1"
+    ],
+    [
+      "en-help-email#2"
+    ],
+    [
+      "en-help-email#3"
+    ],
+    [
+      "en-help-email#4"
+    ],
+    [
+      "en-career-interview#0"
+    ],
+    [
+      "en-career-interview#1",
+      "en-career-interview#4"
+    ],
+    [
+      "en-career-interview#2"
+    ],
+    [
+      "en-career-interview#3"
+    ],
+    [
+      "en-health-diet#0"
+    ],
+    [
+      "en-health-diet#1"
+    ],
+    [
+      "en-health-diet#2"
+    ],
+    [
+      "en-health-diet#3"
+    ],
+    [
+      "en-health-diet#4"
+    ],
+    [
+      "ko-self-hi#0"
+    ],
+    [
+      "ko-self-hi#1"
+    ],
+    [
+      "ko-self-hi#3"
+    ],
+    [
+      "ko-self-hi#4"
+    ],
+    [
+      "ko-career-quit#0"
+    ],
+    [
+      "ko-career-quit#1"
+    ],
+    [
+      "ko-career-quit#2"
+    ],
+    [
+      "ko-career-quit#3"
+    ],
+    [
+      "ko-money-stock#0"
+    ],
+    [
+      "ko-money-stock#1"
+    ],
+    [
+      "ko-money-stock#2"
+    ],
+    [
+      "ko-money-stock#3"
+    ],
+    [
+      "ko-money-stock#4"
+    ],
+    [
+      "ko-rel-ex#0"
+    ],
+    [
+      "ko-rel-ex#1"
+    ],
+    [
+      "ko-rel-ex#2"
+    ],
+    [
+      "ko-rel-ex#3"
+    ],
+    [
+      "ko-rel-ex#4"
+    ],
+    [
+      "ko-help-menu#0"
+    ],
+    [
+      "ko-help-menu#1"
+    ],
+    [
+      "ko-help-menu#2"
+    ],
+    [
+      "ko-help-menu#3"
+    ],
+    [
+      "ko-help-menu#4"
+    ],
+    [
+      "ko-rel-sogaeting#0",
+      "ko-rel-sogaeting#1"
+    ],
+    [
+      "ko-rel-sogaeting#2"
+    ],
+    [
+      "ko-rel-sogaeting#3"
+    ],
+    [
+      "ko-rel-sogaeting#4"
+    ]
+  ]
+}
