@@ -320,6 +320,46 @@ test('the Vercel functions fit the Hobby plan limit of 12 per deployment', () =>
   assert.ok(functionFiles.length <= 12, functionFiles.join(', '))
 })
 
+test('a shared link reaches the share page route under its original address',
+  async () => {
+    const { default: shares } = await import('../api/shares/[action].js')
+    // A POST is refused by the page route (405) before any request leaves
+    // the machine, so these calls never reach the network.
+    const answer = async url => {
+      const req = Readable.from([])
+      req.method = 'POST'
+      req.url = url
+      req.headers = { host: 'app.example' }
+      const res = {
+        setHeader() {},
+        writeHead(status) { this.status = status; return this },
+        end() {}
+      }
+      await shares(req, res)
+      return { status: res.status, forwardedUrl: req.url }
+    }
+    // Vercel leaves req.url as /s/<id> after the vercel.json rewrite.
+    assert.deepEqual(await answer('/s/Ab-_0123456z'),
+      { status: 405, forwardedUrl: '/api/shares/page?id=Ab-_0123456z' })
+    assert.equal((await answer('/api/shares/page?id=Ab-_0123456z')).status, 405)
+    assert.equal((await answer('/s/too-short')).status, 404)
+    assert.equal((await answer('/s/Ab-_0123456z/extra')).status, 404)
+  })
+
+test('the share page passes on its id and its robots rule', async () => {
+  const pageHeaders = {
+    'content-type': 'text/html; charset=utf-8',
+    'x-robots-tag': 'noindex'
+  }
+  const { res, sent } = await runGet('sharePage',
+    { url: '/api/shares/page?id=Ab-_0123456z&extra=1' },
+    () => new Response('<p>shared</p>', { headers: pageHeaders }))
+  assert.equal(sent[0].target, 'https://unemployedgpt-production.up.railway.app' +
+    '/api/shares/page?id=Ab-_0123456z')
+  assert.equal(res.status, 200)
+  assert.equal(res['X-Robots-Tag'], 'noindex')
+})
+
 test('one login function serves all four login paths by their last segment',
   async () => {
     const { default: auth } = await import('../api/auth/[action].js')

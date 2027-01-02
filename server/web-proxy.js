@@ -189,6 +189,9 @@ export function endpoint(
         return stop(result.status)
       }
       res.setHeader('Content-Type', result.headers.get('content-type') || 'text/plain')
+      // Shared conversation pages ask search engines not to list them.
+      const robotsRule = result.headers.get('x-robots-tag')
+      if (robotsRule) res.setHeader('X-Robots-Tag', robotsRule)
       return res.writeHead(result.status).end(await result.text())
     } catch {
       return stop(502)
