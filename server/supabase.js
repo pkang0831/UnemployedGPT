@@ -307,6 +307,81 @@ export function createSupabaseClient({
     return { creditsNanoUsd, alerts }
   }
 
+  // A share link (shares.js).
+  async function createShare(share) {
+    const response = await send('/rest/v1/shared_conversations', {
+      key: secretKey,
+      method: 'POST',
+      body: {
+        share_id: share.shareId,
+        delete_key_hash: share.deleteKeyHash,
+        expires_at: share.expiresAt,
+        creator_visitor_key: share.creatorVisitorKey,
+        creator_user_id: share.creatorUserId,
+        language: share.language,
+        scope: share.scope,
+        turns: share.turns
+      },
+      prefer: 'return=minimal'
+    })
+    if (!response.ok) throw new Error('Saving a share failed')
+  }
+
+  // The share's row, or null when it is unknown or deleted.
+  async function findShare(shareId) {
+    const query = new URLSearchParams({
+      share_id: 'eq.' + shareId,
+      deleted_at: 'is.null',
+      select: 'share_id,language,scope,turns,expires_at'
+    })
+    const path = `/rest/v1/shared_conversations?${query}`
+    const response = await send(path, { key: secretKey })
+    if (!response.ok) throw new Error('Reading a share failed')
+    const rows = await response.json()
+    return Array.isArray(rows) && rows.length === 1 ? rows[0] : null
+  }
+
+  // Removes the turns of the share with this id and delete key, keeping the
+  // row for attribution. Resolves with whether a live share was deleted.
+  async function deleteShare({ shareId, deleteKeyHash }) {
+    const query = new URLSearchParams({
+      share_id: 'eq.' + shareId,
+      delete_key_hash: 'eq.' + deleteKeyHash,
+      deleted_at: 'is.null'
+    })
+    const response = await send(`/rest/v1/shared_conversations?${query}`, {
+      key: secretKey,
+      method: 'PATCH',
+      body: { turns: null, deleted_at: new Date().toISOString() },
+      prefer: 'return=representation'
+    })
+    if (!response.ok) throw new Error('Deleting a share failed')
+    const rows = await response.json()
+    return Array.isArray(rows) && rows.length > 0
+  }
+
+  async function deleteExpiredShares() {
+    const response = await send('/rest/v1/rpc/delete_expired_shares', {
+      key: secretKey,
+      method: 'POST',
+      body: {}
+    })
+    if (!response.ok) throw new Error('Deleting expired shares failed')
+    const deletedCount = await response.json()
+    return Number.isSafeInteger(deletedCount) ? deletedCount : 0
+  }
+
+  // Share links, the new visitors they brought and how many of those wrote.
+  async function ownerVirality({ from, to, ownerUserIds }) {
+    const response = await send('/rest/v1/rpc/owner_virality', {
+      key: secretKey,
+      method: 'POST',
+      body: { p_from: from, p_to: to, p_owner_ids: ownerUserIds }
+    })
+    if (!response.ok) throw new Error('Virality query failed')
+    return response.json()
+  }
+
   // The owner dashboard's counts and sums (owner.js).
   async function ownerDashboard({ from, to, ownerUserIds, filters }) {
     const response = await send('/rest/v1/rpc/owner_dashboard', {
@@ -385,6 +460,11 @@ export function createSupabaseClient({
   }
 
   return {
+    createShare,
+    findShare,
+    deleteShare,
+    deleteExpiredShares,
+    ownerVirality,
     ownerDashboard,
     setClaudeEnabled,
     addOperatingExpense,

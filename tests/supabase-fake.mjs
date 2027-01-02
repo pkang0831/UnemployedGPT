@@ -33,8 +33,11 @@ export function fakeSupabase({ failingPaths = [] } = {}) {
   const budgetAlerts = new Set()
   const costControls = { claudeEnabled: true }
   // The owner dashboard: what it was asked and what it answers.
+  // Share links by share_id, as table rows.
+  const shares = new Map()
   const owner = {
-    dashboardRequests: [], dashboardAnswer: { acquisition: {} }, expenses: []
+    dashboardRequests: [], dashboardAnswer: { acquisition: {} }, expenses: [],
+    viralityRequests: [], viralityAnswer: { linksCreated: 0 }
   }
 
   function unreadableErrorResponse() {
@@ -232,6 +235,31 @@ export function fakeSupabase({ failingPaths = [] } = {}) {
         : []
       return Response.json(rows)
     }
+    if (pathname === '/rest/v1/shared_conversations') {
+      const shareId = searchParams.get('share_id')?.replace(/^eq\./, '')
+      if (options.method === 'POST') {
+        shares.set(body.share_id, body)
+        return new Response(null, { status: 201 })
+      }
+      const row = shares.get(shareId)
+      const isLive = row !== undefined && row.deleted_at == null
+      if (options.method === 'PATCH') {
+        // Deleting a share: its turns go, the row stays (deleted_at is.null).
+        const keyHash = searchParams.get('delete_key_hash').replace(/^eq\./, '')
+        if (!isLive || row.delete_key_hash !== keyHash) return Response.json([])
+        Object.assign(row, body)
+        return Response.json([row])
+      }
+      return Response.json(isLive ? [row] : [])
+    }
+    if (pathname === '/rest/v1/rpc/delete_expired_shares') {
+      counts.shareCleanups = (counts.shareCleanups ?? 0) + 1
+      return Response.json(0)
+    }
+    if (pathname === '/rest/v1/rpc/owner_virality') {
+      owner.viralityRequests.push(body)
+      return Response.json(owner.viralityAnswer)
+    }
     if (pathname === '/rest/v1/rpc/owner_dashboard') {
       owner.dashboardRequests.push(body)
       return Response.json(owner.dashboardAnswer)
@@ -307,6 +335,6 @@ export function fakeSupabase({ failingPaths = [] } = {}) {
   return {
     client, requests, sessions, freeCounts, balances, ledger, chatTurns, counts,
     analyticsEvents, identityLinks, reservations, usageRecords, costControls, owner,
-    seedSession
+    shares, seedSession
   }
 }

@@ -80,6 +80,17 @@ const routes = {
     setCookies: ['__Host-visitor'],
     usageStats: true
   },
+  shareCreate: {
+    method: 'POST', path: '/api/shares/create', type: 'application/json', limit: 131072,
+    cookies: ['__Host-session', '__Host-visitor'],
+    setCookies: ['__Host-visitor']
+  },
+  shareDelete: {
+    method: 'POST', path: '/api/shares/delete', type: 'application/json', limit: 256
+  },
+  sharePage: {
+    method: 'GET', path: '/api/shares/page', query: ['id'], navigation: true
+  },
   ownerDashboard: {
     method: 'GET', path: '/api/owner/dashboard', cookies: ['__Host-session'],
     query: ['from', 'to', 'language', 'source', 'persona', 'model', 'prompt']

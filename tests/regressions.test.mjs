@@ -350,6 +350,8 @@ describe('found while testing: every module reaches the browser', () => {
   const devServerSource = readFileSync(new URL('../dev.mjs', import.meta.url), 'utf8')
   const indexHtml = readFileSync(new URL('index.html', distFolder), 'utf8')
   const ownerHtml = readFileSync(new URL('owner.html', distFolder), 'utf8')
+  const shareServerSource =
+    readFileSync(new URL('../server/shares.js', import.meta.url), 'utf8')
 
   for (const moduleName of moduleNames) {
     test(`${moduleName} is served and preloaded`, () => {
@@ -357,6 +359,12 @@ describe('found while testing: every module reaches the browser', () => {
       // The owner dashboard is a page of its own.
       if (moduleName === 'owner.js') {
         assert.ok(ownerHtml.includes('src="owner.js"'), 'missing from owner.html')
+        return
+      }
+      // A shared conversation's page is made by the server (server/shares.js).
+      if (moduleName === 'share-page.js') {
+        assert.ok(shareServerSource.includes('src="/share-page.js"'),
+          'missing from server/shares.js')
         return
       }
       assert.ok(indexHtml.includes(`href="${moduleName}"`), 'missing from index.html')

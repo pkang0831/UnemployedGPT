@@ -62,8 +62,12 @@ export function createOwner({
     const range = readRange(query, now())
     const filters = readFilters(query)
     if (!range || !filters) return sendJson(response, 400, errorBody('invalid_request'))
-    const dashboard = await supabase.ownerDashboard({ ...range, ownerUserIds, filters })
-    return sendJson(response, 200, { status: 'ok', dashboard, budgets })
+    const [dashboard, virality] = await Promise.all([
+      supabase.ownerDashboard({ ...range, ownerUserIds, filters }),
+      supabase.ownerVirality({ ...range, ownerUserIds })
+    ])
+    const answer = { status: 'ok', dashboard: { ...dashboard, virality }, budgets }
+    return sendJson(response, 200, answer)
   }
 
   async function switchClaude(request, response) {

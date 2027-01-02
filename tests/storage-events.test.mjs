@@ -501,6 +501,7 @@ describe('event privacy', () => {
           '/api/auth/email', '/api/auth/logout', '/api/chat', '/api/credits/checkout',
           '/api/events', '/api/history', '/api/history/clear', '/api/me',
           '/api/owner/claude', '/api/owner/dashboard', '/api/owner/expenses',
+          '/api/shares/create', '/api/shares/delete', '/api/shares/page',
           '/api/status', '/api/stripe/webhook',
           'https://', 'https://unemployedgpt-production.up.railway.app'
         ],
@@ -513,6 +514,10 @@ describe('event privacy', () => {
       'dist/analytics-client.js': {
         addresses: ['/api/events'],
         fetchTargets: ['EVENTS_URL']
+      },
+      'dist/share-client.js': {
+        addresses: ['/api/shares/create', '/api/shares/delete'],
+        fetchTargets: ['CREATE_URL', 'DELETE_URL']
       },
       'dist/owner.js': {
         addresses: ['/api/owner/claude', '/api/owner/dashboard', '/api/owner/expenses'],

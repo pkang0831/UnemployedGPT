@@ -19,6 +19,7 @@ const VERSION_PATTERN = /^[A-Za-z0-9_./:-]{1,80}$/
 const CODE_PATTERN = /^[a-z_]{1,32}$/
 const HOST_PATTERN = /^(?=.{1,100}$)[a-z0-9-]+(?:\.[a-z0-9-]+)*$/
 const CAMPAIGN_PATTERN = /^[a-z0-9._-]{1,64}$/
+const SHARE_ID_PATTERN = /^[A-Za-z0-9_-]{12}$/
 const ISO_TIME_PATTERN = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/
 
 const LANGUAGES = ['en', 'ko']
@@ -115,8 +116,18 @@ export const EVENT_PROPERTIES = {
     trigger: oneOf(['reply_button', 'header_button'])
   },
   share_image_downloaded: replyActionProperties,
-  // Only when the share sheet reported success.
-  share_completed: { ...replyActionProperties, method: oneOf(['web_share']) },
+  // Only when the share sheet reported success: the image, or a share link.
+  share_completed: {
+    ...replyActionProperties,
+    method: oneOf(['web_share', 'link_share'])
+  },
+  // A share link was made (docs/sharing.md); copying it is not sharing.
+  share_link_created: {
+    ...replyActionProperties,
+    scope: oneOf(['reply', 'chat']),
+    turnCount: wholeNumber(1, 10)
+  },
+  share_link_copied: replyActionProperties,
   // Monetization as the page sees it. Payments and spent credits are counted
   // from the server's credit ledger instead, never from these.
   free_limit_reached: {},
@@ -134,6 +145,16 @@ export const OPTIONAL_REPLY_PROPERTIES = {
   generationStrategy: isId,
   humorStrategy: isId,
   selectedCandidateId: isId
+}
+
+// Fields an event may leave out. A landing through a share link names the
+// share and whether it was the share page or the app.
+const OPTIONAL_PROPERTIES = {
+  reply_received: OPTIONAL_REPLY_PROPERTIES,
+  landing_viewed: {
+    shareId: matches(SHARE_ID_PATTERN),
+    page: oneOf(['app', 'share'])
+  }
 }
 
 const ENVELOPE_FIELDS = [
@@ -162,8 +183,7 @@ export function validateAnalyticsEvent(event, nowMs) {
 function propertiesFit(eventType, properties) {
   if (!isPlainObject(properties)) return false
   const requiredProperties = EVENT_PROPERTIES[eventType]
-  const optionalProperties =
-    eventType === 'reply_received' ? OPTIONAL_REPLY_PROPERTIES : {}
+  const optionalProperties = OPTIONAL_PROPERTIES[eventType] ?? {}
   for (const [name, value] of Object.entries(properties)) {
     let isValid = null
     if (Object.hasOwn(requiredProperties, name)) isValid = requiredProperties[name]
@@ -191,6 +211,13 @@ function hasExactKeys(value, fields) {
 }
 
 // ---- Acquisition ---------------------------------------------------------
+
+// The share id of a visit through a share link's "Ask it yourself" (?s=…),
+// or null.
+export function readShareId(searchText) {
+  const shareId = new URLSearchParams(searchText).get('s')
+  return shareId !== null && SHARE_ID_PATTERN.test(shareId) ? shareId : null
+}
 
 // Lowercased UTM words, or null when absent or not a plain word.
 export function readCampaign(searchText) {

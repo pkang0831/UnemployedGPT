@@ -59,6 +59,7 @@ export function bootApp({
   claude = null,
   account = null,
   analytics = null,
+  sharing = null,
   referrer = '',
   // Apps that share storage in one test need ids that do not collide.
   idPrefix = 'id-'
@@ -126,7 +127,8 @@ export function bootApp({
     clearTimeout(timerId) { pendingTimers.delete(timerId) },
     claude,
     account,
-    analytics
+    analytics,
+    sharing
   })
 
   function clickLatestButton(title) {
@@ -183,6 +185,11 @@ export function bootApp({
     logOut() {
       clickToolbarButton('#settings')
       return clickLatestButton('Log out')
+    },
+    clickButton(title) { return clickLatestButton(title) },
+    buttonTitles() {
+      return createdElements.filter(element => element.onclick && element.title)
+        .map(element => element.title)
     },
     clickSettingsItem(title) {
       clickToolbarButton('#settings')

@@ -153,7 +153,11 @@ describe('the owner API', () => {
       '&model=claude-opus-5-6&language=en')
 
     assert.equal(answer.status, 200)
-    assert.deepEqual(answer.body.dashboard, dashboardFixture())
+    assert.deepEqual(answer.body.dashboard,
+      { ...dashboardFixture(), virality: { linksCreated: 0 } })
+    assert.deepEqual(supabaseFake.owner.viralityRequests, [{
+      p_from: '2026-06-01', p_to: '2026-06-08', p_owner_ids: [USER_ID]
+    }])
     assert.equal(answer.body.budgets.totalMonthNanoUsd, 300_000_000_000)
     assert.deepEqual(supabaseFake.owner.dashboardRequests, [{
       p_from: '2026-06-01', p_to: '2026-06-08', p_owner_ids: [USER_ID],
